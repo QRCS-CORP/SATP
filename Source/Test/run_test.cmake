@@ -1,0 +1,12 @@
+# Allocate a fresh diagnostic workspace and retain it on failure.
+string(RANDOM LENGTH 24 ALPHABET 0123456789abcdef suffix)
+set(work "${TEST_ROOT}/satptest-${suffix}")
+if(EXISTS "${work}")
+    message(FATAL_ERROR "Unexpected existing test workspace")
+endif()
+file(MAKE_DIRECTORY "${work}")
+execute_process(COMMAND "${TEST_EXE}" "${work}/diagnostic.log" RESULT_VARIABLE result TIMEOUT 110)
+if(NOT "${result}" STREQUAL "0")
+    message(FATAL_ERROR "SATP native regression failed (${result}); workspace: ${work}")
+endif()
+file(REMOVE_RECURSE "${work}")

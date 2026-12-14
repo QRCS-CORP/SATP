@@ -49,6 +49,9 @@
  * Contact: contact@qrcscorp.ca
  */
 
+/*! \def SATP_SERVER_H
+ * \brief Header inclusion guard.
+ */
 #ifndef SATP_SERVER_H
 #define SATP_SERVER_H
 
@@ -62,11 +65,10 @@
  *
  * \details
  * This header declares the functions used to implement the server component of the Symmetric Authenticated Tunneling Protocol (SATP).
- * The server functions manage client connections, broadcast messages, and control the server lifecycle through operations
+ * The server functions manage client connections, application authentication, and control the server lifecycle through operations
  * such as pausing, resuming, and quitting. SATP employs a multi-threaded server design that supports both IPv4 and IPv6 connections.
  *
  * The functions provided in this header include:
- * - Broadcasting a message to all connected hosts.
  * - Pausing the server to suspend acceptance of new connections.
  * - Quitting the server by closing all active connections.
  * - Resuming the server listener from a paused state.
@@ -85,31 +87,24 @@
  */
 #define SATP_SERVER_PAUSE_INTERVAL 100
 
-/**
- * \brief Generate a readable pseudo-random passphrase.
- *
- * \param passphrase A pointer to the passphrase array.
- * \param length The passphrase length.
+/*! \brief Generate printable passphrase bytes.
+ * \param passphrase Writable length-byte output, erased on failure; no terminator appended.
+ * \param length Nonzero requested byte count.
  */
 SATP_EXPORT_API void satp_server_passphrase_generate(char* passphrase, size_t length);
 
-/**
- * \brief Generate the passphrase hash.
- *
- * \param phash A pointer to the passphrase hash.
- * \param passphrase [const] A pointer to the passphrase.
- * \param passlen The passphrase length.
+/*! \brief Derive the native SCB verifier.
+ * \param phash Writable SATP_HASH_SIZE-byte output, erased on failure; may exactly alias passphrase.
+ * \param passphrase Readable passlen-byte passphrase.
+ * \param passlen Must equal a QSC SCB seed size (32 or 64 bytes); native authentication uses 32.
  */
 SATP_EXPORT_API void satp_server_passphrase_hash_generate(uint8_t* phash, const char* passphrase, size_t passlen);
 
-/**
- * \brief Verify a passphrase against the hash.
- *
- * \param phash [const] A pointer to the passphrase hash.
- * \param passphrase [const] A pointer to the passphrase.
- * \param passlen The passphrase length.
- *
- * \return Returns true if the passphrase hash matches.
+/*! \brief Verify the native SCB verifier.
+ * \param phash Readable SATP_HASH_SIZE-byte stored verifier.
+ * \param passphrase Readable passlen-byte passphrase.
+ * \param passlen Must equal a QSC SCB seed size (32 or 64 bytes); native authentication uses 32.
+ * \return True only on successful derivation and match.
  */
 SATP_EXPORT_API bool satp_server_passphrase_hash_verify(const uint8_t* phash, const char* passphrase, size_t passlen);
 
@@ -126,8 +121,7 @@ SATP_EXPORT_API void satp_server_pause(void);
  * \brief Quit the server.
  *
  * \details
- * This function gracefully shuts down the server by closing all active client connections and terminating the server's
- * listener. It is used to perform a complete shutdown of the server operations.
+ * Requests termination of the active listener. The listener signals sockets, joins workers and releases resources before its blocking start call returns. This function is nonblocking; callers must allow application callbacks to return.
  */
 SATP_EXPORT_API void satp_server_quit(void);
 
@@ -146,16 +140,18 @@ SATP_EXPORT_API void satp_server_resume(void);
  * \details
  * This function initializes and starts the SATP server for IPv4 connections using a multi-threaded architecture.
  * It listens on the provided socket and uses the specified SATP private key for secure key exchange and authentication.
- * Two callback functions are provided:
+ * Three callback functions are provided:
  * - A receive callback to process incoming client data streams.
- * - A disconnect callback to handle cleanup and resource deallocation when a client disconnects.
+ * - A disconnect callback to notify the application when a client disconnects.
+ * - An authentication callback to decide whether the protected session is admitted.
  *
- * \param skey [const] A pointer to the SATP server private signature key used for key exchange.
- * \param receive_callback A pointer to the function that processes incoming client data.
- * \param disconnect_callback A pointer to the function that handles client disconnect events.
- * \param authentication_callback A pointer to the function that handles client authentication events.
+ * \note One listener per process; do not overlap a native client call until shared diagnostics are qualified. Call control functions after startup. Callbacks must return cooperatively and must not close, dispose or retain borrowed connection state.
+ * \param skey [const] Borrowed server derivation credential; keep valid until the blocking server call returns.
+ * \param receive_callback Callback processing borrowed authenticated bytes and connection state during invocation.
+ * \param disconnect_callback Optional callback receiving a borrowed connection during disconnect notification.
+ * \param authentication_callback Required admission callback receiving borrowed connection and exactly SATP_DID_SIZE identity bytes plus SATP_HASH_SIZE passphrase bytes; native identity scope is checked before invocation.
  *
- * \return Returns a SATP error code indicating the success or failure of starting the IPv4 server.
+ * \return SATP status; concurrent start returns satp_error_invalid_request.
  */
 SATP_EXPORT_API satp_errors satp_server_start_ipv4(const satp_server_key* skey,
 	void (*receive_callback)(satp_connection_state*, const uint8_t*, size_t),
@@ -168,14 +164,15 @@ SATP_EXPORT_API satp_errors satp_server_start_ipv4(const satp_server_key* skey,
  * \details
  * This function initializes and starts the SATP server for IPv6 connections using a multi-threaded design.
  * It listens on the provided IPv6 socket and employs the specified SATP private key for secure communications.
- * The server uses two callback functions to process incoming client data and handle disconnect events.
+ * The server uses receive, disconnect and application authentication callbacks.
  *
- * \param kset [const] A pointer to the SATP server private signature key used for key exchange and authentication.
- * \param receive_callback A pointer to the function that processes incoming client data.
- * \param disconnect_callback A pointer to the function that handles client disconnect events.
- * \param authentication_callback A pointer to the function that handles client authentication events.
+ * \note One listener per process; do not overlap a native client call until shared diagnostics are qualified. Call control functions after startup. Callbacks must return cooperatively and must not close, dispose or retain borrowed connection state.
+ * \param skey [const] Borrowed server derivation credential; keep valid until the blocking server call returns.
+ * \param receive_callback Callback processing borrowed authenticated bytes and connection state during invocation.
+ * \param disconnect_callback Optional callback receiving a borrowed connection during disconnect notification.
+ * \param authentication_callback Required admission callback receiving borrowed connection and exactly SATP_DID_SIZE identity bytes plus SATP_HASH_SIZE passphrase bytes; native identity scope is checked before invocation.
  *
- * \return Returns a SATP error code indicating the outcome of starting the IPv6 server.
+ * \return SATP status; concurrent start returns satp_error_invalid_request.
  */
 SATP_EXPORT_API satp_errors satp_server_start_ipv6(const satp_server_key* skey,
 	void (*receive_callback)(satp_connection_state*, const uint8_t*, size_t),
