@@ -49,6 +49,9 @@
  * Contact: contact@qrcscorp.ca
  */
 
+/*! \def SATP_CLIENT_H
+ * \brief Header inclusion guard.
+ */
 #ifndef SATP_CLIENT_H
 #define SATP_CLIENT_H
 
@@ -56,21 +59,13 @@
 #include "satp.h"
 #include "socketclient.h"
 
-/**
+/*!
  * \file client.h
- * \brief The SATP client.
- *
- * \details
- * This header defines the client-side functions and state structures for the Symmetric Key Distribution Protocol (SATP).
- * The SATP client is responsible for initiating secure key exchange sessions with an SATP server, managing encryption
- * and decryption of messages, and handling key ratcheting to provide forward secrecy. It supports network connections
- * over both IPv4 and IPv6.
- *
- * The key exchange process in SATP involves several stages, including connection, exchange, establish, and ratchet operations.
- * In each phase, ephemeral keys are derived from pre-shared keys so that even if a device's embedded key is compromised,
- * past communications remain secure.
- *
- * \note All functions and structures defined in this header are part of the internal client implementation.
+ * \brief SATP client connection and protected communication interfaces.
+ * \details The client establishes a symmetric channel, performs application authentication,
+ * and invokes the sender and receiver callbacks. Connections are owned by the native client
+ * for the lifetime of the blocking connect call. Callback pointers and receive buffers are borrowed.
+ * Persistent device credential consumption is a caller responsibility in this native interface.
  */
 
 /*!
@@ -89,15 +84,15 @@ SATP_EXPORT_API void satp_client_send_error(const qsc_socket* sock, satp_errors 
  * \brief Establish an IPv4 connection and perform the SATP key exchange.
  *
  * \details
- * This function connects to an SATP server over IPv4 and performs the key exchange protocol.
- * It updates the client state with session parameters including cipher states and sequence numbers,
- * and returns the connected socket via the provided socket pointer.
+ * The blocking call establishes the channel and application authentication, runs the sender and receive worker,
+ * and releases the connection before returning.
  *
- * \param ckey A pointer to the key state structure.
+ * \note Native client calls must be serialized within a process and must not overlap a native listener until concurrent sessions are qualified. Sender callbacks must return cooperatively.
+ * \param ckey Borrowed initialized device credential, including a readable SATP_HASH_SIZE-byte passphrase (spass), not a precomputed verifier.
  * \param address A pointer to the server's IPv4 network address.
  * \param port The server's port number.
- * \param send_func A pointer to the send callback function responsible for transmitting messages.
- * \param receive_callback A pointer to the receive callback function used to process incoming data.
+ * \param send_func Required sender callback; exclusively owns transmit operations during invocation. Return to request closure; do not close, dispose or retain the borrowed connection.
+ * \param receive_callback Required receive callback; borrows authenticated data and connection for invocation only. Must not transmit, close, dispose or retain the connection.
  *
  * \return Returns a value of type \c satp_errors indicating the success or failure of the connection
  *         and key exchange process.
@@ -111,15 +106,15 @@ SATP_EXPORT_API satp_errors satp_client_connect_ipv4(satp_device_key* ckey,
  * \brief Establish an IPv6 connection and perform the SATP key exchange.
  *
  * \details
- * This function connects to an SATP server over IPv4 and performs the key exchange protocol.
- * It updates the client state with session parameters including cipher states and sequence numbers,
- * and returns the connected socket via the provided socket pointer.
+ * The blocking IPv6 call establishes the channel and application authentication, runs the sender and receive worker,
+ * and releases the connection before returning.
  *
- * \param ckey A pointer to the key state structure.
+ * \note Native client calls must be serialized within a process and must not overlap a native listener until concurrent sessions are qualified. Sender callbacks must return cooperatively.
+ * \param ckey Borrowed initialized device credential, including a readable SATP_HASH_SIZE-byte passphrase (spass), not a precomputed verifier.
  * \param address A pointer to the server's IPv6 network address.
  * \param port The server's port number.
- * \param send_func A pointer to the send callback function responsible for transmitting messages.
- * \param receive_callback A pointer to the receive callback function used to process incoming data.
+ * \param send_func Required sender callback; exclusively owns transmit operations during invocation. Return to request closure; do not close, dispose or retain the borrowed connection.
+ * \param receive_callback Required receive callback; borrows authenticated data and connection for invocation only. Must not transmit, close, dispose or retain the connection.
  *
  * \return Returns a value of type \c satp_errors indicating the success or failure of the connection
  *         and key exchange process.
@@ -136,7 +131,7 @@ SATP_EXPORT_API satp_errors satp_client_connect_ipv6(satp_device_key* ckey,
  * This function closes the SATP client session by sending an error notification (if necessary) to the remote host,
  * and then disposing of the client state and releasing the associated socket resources.
  *
- * \param cns A pointer to the connection state structure.
+ * \param cns Exclusively owned connection state. Do not invoke while a worker can still access it.
  * \param error The SATP error code indicating the reason for closing the session.
  */
 SATP_EXPORT_API void satp_client_connection_close(satp_connection_state* cns, satp_errors error);

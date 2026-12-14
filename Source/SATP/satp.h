@@ -49,6 +49,9 @@
  * Contact: contact@qrcscorp.ca
  */
 
+/*! \def SATP_H
+ * \brief Header inclusion guard.
+ */
 #ifndef SATP_H
 #define SATP_H
 
@@ -65,66 +68,51 @@
 */
 
 /*!
-* \def SATP_USE_RCS_ENCRYPTION
-* \brief If the RCS encryption option is chosen SATP uses the more modern RCS stream cipher with KMAC/QMAC authentication.
-* The default symmetric cipher/authenticator is AES-256/GCM (GMAC Counter Mode) NIST standardized per SP800-38a.
-*/
-#define SATP_USE_RCS_ENCRYPTION
+ * \def SATP_USE_RCS_ENCRYPTION
+ * \brief Select the default authenticated RCS-256 profile. Define
+ * SATP_USE_AES_GCM_ENCRYPTION instead for the AES-256-GCM profile.
+ */
+/*! \def SATP_USE_AES_GCM_ENCRYPTION
+ * \brief Select the alternate AES-256-GCM profile at compile time.
+ * All SATP translation units and consumers must select the same profile.
+ */
+#if !defined(SATP_USE_AES_GCM_ENCRYPTION) && !defined(SATP_USE_RCS_ENCRYPTION)
+#	define SATP_USE_RCS_ENCRYPTION
+#endif
+#if defined(SATP_USE_AES_GCM_ENCRYPTION) && defined(SATP_USE_RCS_ENCRYPTION)
+#	error Select exactly one SATP cipher profile.
+#endif
 
 #if defined(SATP_USE_RCS_ENCRYPTION)
 #	include "rcs.h"
+/*! \def satp_cipher_state \brief Native RCS directional state type. */
 #	define satp_cipher_state qsc_rcs_state
+/*! \def satp_cipher_dispose \brief Dispose a native RCS directional state. */
 #	define satp_cipher_dispose qsc_rcs_dispose
+/*! \def satp_cipher_initialize \brief Initialize a native RCS directional state. */
 #	define satp_cipher_initialize qsc_rcs_initialize
+/*! \def satp_cipher_keyparams \brief Native RCS key parameter type. */
 #	define satp_cipher_keyparams qsc_rcs_keyparams
+/*! \def satp_cipher_set_associated \brief Set RCS associated data. */
 #	define satp_cipher_set_associated qsc_rcs_set_associated
+/*! \def satp_cipher_transform \brief Transform an authenticated RCS record. */
 #	define satp_cipher_transform qsc_rcs_transform
 #else
 #	include "aes.h"
-#	define satp_cipher_state qsc_aes_gcm256_state
-#	define satp_cipher_dispose qsc_aes_gcm256_dispose
-#	define satp_cipher_initialize qsc_aes_gcm256_initialize
+/*! \def satp_cipher_keyparams \brief Native AES key parameter type. */
 #	define satp_cipher_keyparams qsc_aes_keyparams
-#	define satp_cipher_set_associated qsc_aes_gcm256_set_associated
-#	define satp_cipher_transform qsc_aes_gcm256_transform
 #endif
 
-/**
- * \file satp.h
- * \brief The SATP settings.
- *
- * \details
- * This header defines the configuration parameters, macros, and constants used in the
- * Symmetric Key Distribution Protocol (SATP). SATP is designed to securely distribute symmetric keys
- * between a master, server, device, and session while providing forward secrecy. The protocol employs
- * ephemeral keys for each session, ensuring that even if a device or server key is compromised, past
- * communications remain secure.
- *
- * SATP is structured into several phases:
- *
- * - **Connect Request:** The client sends its identity string, configuration string, and a random session token
- *   to the server. The client computes a device session hash from its device ID, configuration, and token.
- *
- * - **Connect Response:** The server verifies the client's configuration and key identity, generates its own session token,
- *   computes its session hash, and responds with its server ID, configuration string, and token.
- *
- * - **Exchange Request:** The client generates a secret random token key, derives encryption and MAC keys using a combination
- *   of its device session hash and embedded key, and then encrypts and MACs the secret token before sending it to the server.
- *
- * - **Exchange Response:** The server verifies the MAC, decrypts the token, and derives the receive channel cipher key using
- *   its embedded key and the client's device session hash.
- *
- * - **Establish Request:** The client verifies the server's token hash and, if valid, encrypts its key identity to send to the server.
- *
- * - **Establish Response:** The server decrypts and verifies the key identity, then re-encrypts and echoes it back.
- *
- * - **Establish Verify:** The client decrypts the echoed key identity and verifies it, thereby finalizing the established session.
- *
- * In addition, this header defines sizes for configuration strings, error messages, expiration fields, packet headers,
- * keepalive messages, and various key and identity fields, ensuring consistency across SATP implementations.
- *
- * \note The SATP settings provided herein are critical for the proper operation and security of the key distribution
- * process.
+/*!
+ * \details SATP (Symmetric Authenticated Tunneling Protocol) uses a
+ * provisioned symmetric hierarchy. The client sends its key identity and
+ * a random session token; both peers derive independent directional keys.
+ * The server returns an authenticated encrypted session confirmation.
+ * The native client/server applications then perform protected application
+ * authentication before ordinary application traffic is admitted.
+ * Historical confidentiality depends on credential custody, consumption,
+ * erasure and the scope of compromise. No unconditional forward-secrecy
+ * guarantee is asserted by this header.
  */
 
 /*!
@@ -141,13 +129,13 @@
 
 /*!
 * \def SATP_CONNECTIONS_INIT
-* \brief The intitial SATP connections queue size
+* \brief The initial SATP connections queue size
 */
 #define SATP_CONNECTIONS_INIT 1000U
 
 /*!
 * \def SATP_CONNECTIONS_MAX
-* \brief The maximum number of connections
+* \brief Configured connection-pool ceiling; not a measured capacity guarantee.
 */
 #define SATP_CONNECTIONS_MAX 50000U
 
@@ -206,7 +194,8 @@
 #define SATP_KEY_TREE_COUNT 1024
 
 /*!
- * \brief The SATP configuration string for 256-bit security.
+ * \def SATP_MACTAG_SIZE
+ * \brief Authentication tag size in bytes for the selected cipher profile.
  */
 #if defined(SATP_USE_RCS_ENCRYPTION)
 #	define SATP_MACTAG_SIZE 32U
@@ -216,15 +205,20 @@
 
 /*!
  * \def SATP_MESSAGE_SIZE
- * \brief The message size (in bytes) used during a communications session.
+ * \brief Nominal session message size in bytes; see SATP_MESSAGE_MAX for the existing encoded-body limit.
  */
 #define SATP_MESSAGE_SIZE 0x10000UL
 
 /*!
  * \def SATP_MESSAGE_MAX
- * \brief The maximum message size in bytes (may exceed MTU).
+ * \brief Existing maximum encoded packet body size, including authentication tag but excluding the header.
  */
 #define SATP_MESSAGE_MAX (SATP_MESSAGE_SIZE + SATP_HEADER_SIZE)
+
+/*! \def SATP_PLAINTEXT_MAX
+ * \brief Largest non-empty encrypted message supported by the existing body limit.
+ */
+#define SATP_PLAINTEXT_MAX (SATP_MESSAGE_MAX - SATP_MACTAG_SIZE)
 
 /*!
 * \def SATP_CONNECTION_MTU
@@ -285,7 +279,7 @@
 #define SATP_SEQUENCE_TERMINATOR 0xFFFFFFFFUL
 
 /*!
- * \brief The SATP configuration string for 256-bit security.
+ * \brief Compile-time protocol profile identifier; not an independent security-strength certification.
  */
 extern const char SATP_CONFIG_STRING[SATP_CONFIG_SIZE + 1U];
 
@@ -446,9 +440,16 @@ extern const char SATP_CONFIG_STRING[SATP_CONFIG_SIZE + 1U];
 /* error code strings */
 
 /** \cond DOXYGEN_NO_DOCUMENT */
+/*! \def SATP_ERROR_STRING_DEPTH
+ * \brief Number of entries in the error description table.
+ */
 #define SATP_ERROR_STRING_DEPTH 32U
+/*! \def SATP_ERROR_STRING_WIDTH
+ * \brief Storage width of each error description in bytes.
+ */
 #define SATP_ERROR_STRING_WIDTH 128U
 
+/*! \brief Immutable native error descriptions. */
 extern const char SATP_ERROR_STRINGS[SATP_ERROR_STRING_DEPTH][SATP_ERROR_STRING_WIDTH];
 /** \endcond DOXYGEN_NO_DOCUMENT */
 
@@ -464,6 +465,7 @@ extern const char SATP_ERROR_STRINGS[SATP_ERROR_STRING_DEPTH][SATP_ERROR_STRING_
 #define SATP_MESSAGE_STRING_WIDTH 128U
 
 /** \cond DOXYGEN_NO_DOCUMENT */
+/*! \brief Immutable native diagnostic descriptions. */
 extern const char SATP_MESSAGE_STRINGS[SATP_MESSAGE_STRING_DEPTH][SATP_MESSAGE_STRING_WIDTH];
 /** \endcond DOXYGEN_NO_DOCUMENT */
 
@@ -492,7 +494,7 @@ SATP_EXPORT_API typedef enum satp_errors
 	satp_error_invalid_request = 0x0FU,			/*!< The packet flag was unexpected */
 	satp_error_keep_alive_expired = 0x10U,		/*!< The keep alive has expired with no response */
 	satp_error_kex_auth_failure = 0x11U,		/*!< The key exchange authentication has failed */
-	satp_error_key_expired = 0x12U,				/*!< The SATP public key has expired */
+	satp_error_key_expired = 0x12U,				/*!< The SATP credential has expired */
 	satp_error_key_not_recognized = 0x13U,		/*!< The key identity is not recognized */
 	satp_error_listener_fail = 0x14U,			/*!< The listener function failed to initialize */
 	satp_error_message_time_invalid = 0x15U,	/*!< The packet has valid time expired */
@@ -506,7 +508,7 @@ SATP_EXPORT_API typedef enum satp_errors
 	satp_error_verify_failure = 0x1DU,			/*!< The expected data could not be verified */
 	satp_error_disconnect_request = 0x1EU,		/*!< The remote host has disconnected */
 	satp_error_general_failure = 0x1FU			/*!< A general failure occurred */
-} satp_errors;
+} satp_errors; /*!< Native status type. */
 
 /*!
  * \enum satp_flags
@@ -526,7 +528,7 @@ SATP_EXPORT_API typedef enum satp_flags
 	satp_flag_keepalive_request = 0x09U,		/*!< The packet is a keep alive request */
 	satp_flag_session_established = 0x0AU,		/*!< Indicates that the session has been established */
 	satp_flag_error_condition = 0xFFU,			/*!< Indicates that the connection experienced an error */
-} satp_flags;
+} satp_flags; /*!< Packet flag type. */
 
 /*!
 * \enum satp_messages
@@ -555,23 +557,43 @@ SATP_EXPORT_API typedef enum satp_messages
 	satp_messages_connection_fail = 0x12U,			/*!< The connection failed or was interrupted */
 	satp_messages_invalid_request = 0x13U,			/*!< The function received an invalid request */
 	satp_messages_system_message = 0x14U,			/*!< The host encountered an error */
-} satp_messages;
+} satp_messages; /*!< Diagnostic message type. */
+
+#if !defined(SATP_USE_RCS_ENCRYPTION)
+/*! \struct satp_cipher_state
+ * \brief AES-GCM directional session material; each record uses a fresh native AEAD context.
+ * \warning Secret-bearing state; exclusively owned by the connection and erased on disposal.
+ */
+typedef struct satp_cipher_state
+{
+	uint8_t key[SATP_SKEY_SIZE];		/*!< Directional AES key. */
+	uint8_t nonce[SATP_NONCE_SIZE];	/*!< Directional base nonce. */
+	uint64_t lastseq;				/*!< Most recently reserved transmit record sequence. */
+	bool used;						/*!< True after the first transmit sequence is reserved. */
+	bool encrypt;						/*!< True for transmit state. */
+	bool initialized;					/*!< True after key material has been installed. */
+} satp_cipher_state; /*!< AES-GCM directional state type. */
+#endif
 
 /*!
  * \struct satp_connection_state
  * \brief The SATP socket connection state structure
+ * \warning A dynamically allocated instance must satisfy QSC_SIMD_ALIGNMENT,
+ * because accelerated RCS states can contain over-aligned SIMD members.
+ * Use qsc_memutils_aligned_alloc() with qsc_memutils_aligned_free()
+ * when this structure is heap-allocated; the ISA configuration must match QSC.
  */
 SATP_EXPORT_API typedef struct satp_connection_state
 {
 	qsc_socket target;							/*!< The target socket structure */
-	qsc_rcs_state rxcpr;						/*!< The receive channel cipher state */
-	qsc_rcs_state txcpr;						/*!< The transmit channel cipher state */
+	satp_cipher_state rxcpr;						/*!< The receive channel cipher state */
+	satp_cipher_state txcpr;						/*!< The transmit channel cipher state */
 	uint64_t rxseq;								/*!< The receive channels packet sequence number  */
 	uint64_t txseq;								/*!< The transmit channels packet sequence number  */
-	uint32_t cid;								/*!< The connections instance count */
+	uint32_t cid;								/*!< The connection slot identifier */
 	satp_flags exflag;							/*!< The KEX position flag */
 	bool receiver;								/*!< The instance was initialized in listener mode */
-} satp_connection_state;
+} satp_connection_state; /*!< Native connection state type; do not copy active state. */
 
 /*!
  * \struct satp_device_key
@@ -581,12 +603,12 @@ SATP_EXPORT_API typedef struct satp_connection_state
  */
 SATP_EXPORT_API typedef struct satp_device_key
 {
-	uint8_t ktree[SATP_DKEY_SIZE * SATP_KEY_TREE_COUNT];	/*!< The device key tree */
-	uint8_t kid[SATP_KID_SIZE];	/*!< The device identity string */
+	uint8_t ktree[SATP_DKEY_SIZE * SATP_KEY_TREE_COUNT];	/*!< The secret-bearing device key inventory */
+	uint8_t kid[SATP_KID_SIZE];	/*!< The device key identity, including its index */
 	uint8_t stc[SATP_SKEY_SIZE]; /*!< The server's long term secret */
-	uint64_t expiration;						/*!< The expiration time in seconds from epoch */
-	uint8_t* spass;								/*!< The pointer to the client passphrase hash */
-} satp_device_key;
+	uint64_t expiration;						/*!< Exclusive expiration boundary in UTC seconds from epoch */
+	uint8_t* spass;								/*!< Borrowed pointer to SATP_HASH_SIZE passphrase bytes, not a precomputed verifier; not serialized */
+} satp_device_key; /*!< Device credential type; caller owns the record. */
 
 /*!
  * \struct satp_master_key
@@ -596,10 +618,10 @@ SATP_EXPORT_API typedef struct satp_device_key
  */
 SATP_EXPORT_API typedef struct satp_master_key
 {
-    uint8_t mdk[SATP_MKEY_SIZE];	/*!< The master derivation key */
-    uint8_t mid[SATP_MID_SIZE];	/*!< Master key ID (domain identifier) */
-	uint64_t expiration;						/*!< The expiration time in seconds from epoch */
-} satp_master_key;
+	uint8_t mdk[SATP_MKEY_SIZE];	/*!< The master derivation key */
+	uint8_t mid[SATP_MID_SIZE];	/*!< Master key ID (domain identifier) */
+	uint64_t expiration;						/*!< Exclusive expiration boundary in UTC seconds from epoch */
+} satp_master_key; /*!< Master authority credential type. */
 
 /*!
  * \struct satp_server_key
@@ -609,11 +631,11 @@ SATP_EXPORT_API typedef struct satp_master_key
  */
 SATP_EXPORT_API typedef struct satp_server_key
 {
-    uint8_t sdk[SATP_SKEY_SIZE]; /*!< The server derivation key */
-    uint8_t sid[SATP_SID_SIZE];	/*!< Server key ID (domain+branch identifier) */
+	uint8_t sdk[SATP_SKEY_SIZE]; /*!< The server derivation key */
+	uint8_t sid[SATP_SID_SIZE];	/*!< Server key ID (domain+branch identifier) */
 	uint8_t stc[SATP_SKEY_SIZE]; /*!< The server long term secret */
-	uint64_t expiration;						/*!< The expiration time in seconds from epoch */
-} satp_server_key;
+	uint64_t expiration;						/*!< Exclusive expiration boundary in UTC seconds from epoch */
+} satp_server_key; /*!< Server credential type. */
 
 /*!
  * \struct satp_keep_alive_state
@@ -626,7 +648,7 @@ SATP_EXPORT_API typedef struct satp_keep_alive_state
 	uint64_t etime;								/*!< The keep alive epoch time */
 	uint64_t seqctr;							/*!< The keep alive packet sequence number */
 	bool recd;									/*!< Indicates whether a keep alive response was received */
-} satp_keep_alive_state;
+} satp_keep_alive_state; /*!< Keep-alive bookkeeping type. */
 
 /*!
  * \struct satp_network_packet
@@ -637,11 +659,11 @@ SATP_EXPORT_API typedef struct satp_keep_alive_state
 SATP_EXPORT_API typedef struct satp_network_packet
 {
 	uint8_t flag;								/*!< The packet flag */
-	uint32_t msglen;							/*!< The message length in bytes */
+	uint32_t msglen;							/*!< The encoded body length in bytes */
 	uint64_t sequence;							/*!< The packet sequence number */
 	uint64_t utctime;							/*!< The packet creation time in UTC seconds from epoch */
-	uint8_t* pmessage;							/*!< A pointer to the packet's message data */
-} satp_network_packet;
+	uint8_t* pmessage;							/*!< Borrowed body buffer; capacity is the caller responsibility */
+} satp_network_packet; /*!< Native packet descriptor type; body storage is caller-owned. */
 
 /*!
 * \brief Close the network connection between hosts
@@ -663,7 +685,7 @@ SATP_EXPORT_API void satp_connection_dispose(satp_connection_state* cns);
  * \brief Decrypt an error message.
  *
  * \param cns A pointer to the SATP client state structure.
- * \param message [const] The serialized error packet.
+ * \param message [const] Complete serialized encrypted error packet of SATP_HEADER_SIZE + SATP_MACTAG_SIZE + 1 bytes.
  * \param merr A pointer to an \c satp_errors error value.
  *
  * \return Returns true if the message was decrypted successfully, false on failure.
@@ -678,11 +700,13 @@ SATP_EXPORT_API bool satp_decrypt_error_message(satp_errors* merr, satp_connecti
  * message is returned via the msglen parameter.
  *
  * \param cns A pointer to the SATP client state structure.
- * \param packetin [const] A pointer to the input SATP network packet.
- * \param message The output buffer where the decrypted message will be stored.
- * \param msglen A pointer to a variable that receives the length of the decrypted message.
+ * \param packetin [const] Complete packet with a readable msglen-byte body.
+ * \param message Caller-owned output with at least packetin->msglen - SATP_MACTAG_SIZE bytes.
+ * \param msglen Output-only length; set to zero on failure when non-null.
  *
- * \return Returns a value of type \c satp_errors indicating the result of the decryption operation.
+ * \return SATP status; only a successful return authorizes use of output. Cipher failure requires session closure.
+ * \note Receive calls on the same state must be serialized. Pass only complete records.
+ * Cipher state is not guaranteed to be recoverable after a transformation failure.
  */
 SATP_EXPORT_API satp_errors satp_decrypt_packet(satp_connection_state* cns, const satp_network_packet* packetin, uint8_t* message, size_t* msglen);
 
@@ -696,10 +720,13 @@ SATP_EXPORT_API satp_errors satp_decrypt_packet(satp_connection_state* cns, cons
  *
  * \param cns A pointer to the SATP client state structure.
  * \param message [const] The plaintext message to be encrypted.
- * \param msglen The length of the plaintext message in bytes.
- * \param packetout A pointer to the output SATP network packet structure.
+ * \param msglen Plaintext length, from 1 to SATP_PLAINTEXT_MAX.
+ * \param packetout Caller-owned packet with writable pmessage capacity of at least msglen + SATP_MACTAG_SIZE bytes.
  *
- * \return Returns a value of type \c satp_errors indicating the success or failure of the encryption process.
+ * \return SATP status; the caller must not transmit output on failure. A cipher failure requires session closure.
+ * \note Transmit calls, including close notification, must be serialized by the caller.
+ * A successful transform reserves a record in the transmit state; send the entire frame in order.
+ * Do not retry the transform or continue the session after a failed frame transmission.
  */
 SATP_EXPORT_API satp_errors satp_encrypt_packet(satp_connection_state* cns, const uint8_t* message, size_t msglen, satp_network_packet* packetout);
 
@@ -707,8 +734,8 @@ SATP_EXPORT_API satp_errors satp_encrypt_packet(satp_connection_state* cns, cons
  * \brief Deserialize a client device key.
  * This function deserializes a byte array into a SATP device key structure.
  *
- * \param dkey The output SATP device key structure.
- * \param input The input serialized device key array of size \c SATP_DEVKEY_ENCODED_SIZE.
+ * \param dkey Caller-owned output structure; the borrowed spass pointer is not assigned by deserialization.
+ * \param input Borrowed readable SATP_DKEY_ENCODED_SIZE-byte record; caller verifies actual input length.
  */
 SATP_EXPORT_API void satp_deserialize_device_key(satp_device_key* dkey, const uint8_t* input);
 
@@ -716,7 +743,7 @@ SATP_EXPORT_API void satp_deserialize_device_key(satp_device_key* dkey, const ui
  * \brief Serialize a client device key.
  * This function serializes a SATP device key structure into a byte array.
  *
- * \param output The output byte array to hold the serialized device key.
+ * \param output Caller-owned writable SATP_DKEY_ENCODED_SIZE-byte buffer.
  * \param dkey The input SATP device key structure.
  */
 SATP_EXPORT_API void satp_serialize_device_key(uint8_t* output, const satp_device_key* dkey);
@@ -735,9 +762,10 @@ SATP_EXPORT_API const char* satp_error_to_string(satp_errors error);
  * \brief Extract a device key.
  * This function extracts a device key by hashing the server key and key identity.
  *
- * \param dk The pointer to the output device key array.
- * \param sk The input server derivation key.
- * \param kid The key identity including client id and key counter.
+ * \param dk Writable SATP_DKEY_SIZE-byte output.
+ * \param sk Readable SATP_SKEY_SIZE-byte server derivation key.
+ * \param kid Readable SATP_KID_SIZE-byte key identity.
+ * \return True on successful derivation; false on rejected parameters.
  */
 SATP_EXPORT_API bool satp_extract_device_key(uint8_t* dk, const uint8_t* sk, const uint8_t* kid);
 
@@ -794,7 +822,7 @@ SATP_EXPORT_API void satp_packet_error_message(satp_network_packet* packet, satp
  * This function deserializes a byte array into a SATP master key structure.
  *
  * \param mkey The output SATP master key structure.
- * \param input The input serialized master key array of size \c SATP_MSTKEY_ENCODED_SIZE.
+ * \param input Borrowed readable SATP_MKEY_ENCODED_SIZE-byte record; caller verifies actual input length.
  */
 SATP_EXPORT_API void satp_deserialize_master_key(satp_master_key* mkey, const uint8_t* input);
 
@@ -802,7 +830,7 @@ SATP_EXPORT_API void satp_deserialize_master_key(satp_master_key* mkey, const ui
  * \brief Serialize a master key into a byte array.
  * This function serializes a SATP master key structure into a byte array.
  *
- * \param output The output byte array to hold the serialized master key.
+ * \param output Caller-owned writable SATP_MKEY_ENCODED_SIZE-byte buffer.
  * \param mkey The input SATP master key structure.
  */
 SATP_EXPORT_API void satp_serialize_master_key(uint8_t* output, const satp_master_key* mkey);
@@ -812,7 +840,7 @@ SATP_EXPORT_API void satp_serialize_master_key(uint8_t* output, const satp_maste
  * This function deserializes a byte array into a SATP server key structure.
  *
  * \param skey The output SATP server key structure.
- * \param input The input serialized server key array of size \c SATP_SRVKEY_ENCODED_SIZE.
+ * \param input Borrowed readable SATP_SKEY_ENCODED_SIZE-byte record; caller verifies actual input length.
  */
 SATP_EXPORT_API void satp_deserialize_server_key(satp_server_key* skey, const uint8_t* input);
 
@@ -820,7 +848,7 @@ SATP_EXPORT_API void satp_deserialize_server_key(satp_server_key* skey, const ui
  * \brief Serialize a server key into a byte array.
  * This function serializes a SATP server key structure into a byte array.
  *
- * \param output The output byte array to hold the serialized server key.
+ * \param output Caller-owned writable SATP_SKEY_ENCODED_SIZE-byte buffer.
  * \param skey The input SATP server key structure.
  */
 SATP_EXPORT_API void satp_serialize_server_key(uint8_t* output, const satp_server_key* skey);
@@ -829,52 +857,42 @@ SATP_EXPORT_API void satp_serialize_server_key(uint8_t* output, const satp_serve
  * \brief Increment the serialized key
  * This function clears a key at the current position and increments the kid counter.
  *
- * \param sdkey The input/output serialized SATP server key structure.
+ * \param sdkey The input/output serialized device credential of SATP_DKEY_ENCODED_SIZE bytes.
  * 
- * \return Returns false if the increment dfails; otherwise, returns true.
+ * \return Returns false if the increment fails; otherwise, returns true.
  */
 SATP_EXPORT_API bool satp_increment_device_key(uint8_t* sdkey);
 
-/**
- * \brief Generate a master key-set.
- * This function generates a new SATP master key-set. It populates the provided master key structure with a randomly
- * generated master derivation key and the key identity, and sets the expiration time. The master key serves as the root
- * from which branch keys are derived.
- *
- * \param mkey A pointer to the SATP master key structure.
- * \param mid [const] The master key identity.
- *
- * \return Returns false if the random generator fails; otherwise, returns true.
+/*! \brief Generate a master credential with a checked UTC validity interval.
+ * \param mkey Writable output; cleared on failure.
+ * \param mid Readable SATP_MID_SIZE-byte domain identity.
+ * \return True on success; false on invalid input, clock or entropy failure.
+ * \note Inputs and output must not overlap. Expiration is exclusive.
  */
 SATP_EXPORT_API bool satp_generate_master_key(satp_master_key* mkey, const uint8_t* mid);
 
-/**
- * \brief Generate a server key-set.
- * This function generates a new SATP server key-set based on the provided master key. It populates the server key structure
- * with a derived server key and sets the key identity and expiration time.
- *
- * \param skey A pointer to the SATP server key structure.
- * \param mkey [const] A pointer to the SATP master key structure.
- * \param sid [const] The key identity string.
- *
- * \return Returns false if the random generator fails; otherwise, returns true.
+/*! \brief Generate a scoped server credential with inherited expiration.
+ * \param skey Writable output; cleared on failure.
+ * \param mkey Borrowed, unexpired master credential.
+ * \param sid Readable SATP_SID_SIZE-byte identity with the master's domain prefix.
+ * \return True on success; false on invalid input, scope, clock, expiration or entropy failure.
+ * \note Inputs and output must not overlap. The issuer must ensure identity uniqueness.
  */
 SATP_EXPORT_API bool satp_generate_server_key(satp_server_key* skey, const satp_master_key* mkey, const uint8_t* sid);
 
-/**
- * \brief Generate a device key-set.
- * This function generates a new SATP device key-set using the provided server key. It derives the device key from the server
- * key and sets the key identity and expiration time.
- *
- * \param dkey A pointer to the SATP device key structure.
- * \param skey [const] A pointer to the SATP server key structure.
- * \param did [const] The key identity string.
+/*! \brief Generate a device credential within its parent server scope.
+ * \param dkey Writable output; erased on rejection, with expiration zero and spass NULL.
+ * \param skey Borrowed, unexpired server credential.
+ * \param did Readable SATP_DID_SIZE-byte identity with the server's domain and branch prefix.
+ * \note Inputs and output must not overlap. No allocation or persistence is performed.
+ * \warning The caller must check expiration before use and ensure unique enrollment identities.
  */
 SATP_EXPORT_API void satp_generate_device_key(satp_device_key* dkey, const satp_server_key* skey, const uint8_t* did);
 
 /**
  * \brief Clear a SATP network packet.
- * This function resets the fields of a SATP network packet to zero, effectively clearing its state.
+ * Resets the header fields and clears the associated body when its declared size is valid.
+ * Does not release or change the caller-owned body pointer.
  *
  * \param packet A pointer to the SATP network packet to clear.
  */
@@ -894,7 +912,7 @@ SATP_EXPORT_API void satp_packet_header_create(satp_network_packet* packetout, s
  * \brief Deserialize a byte array into a SATP packet header.
  * This function converts a serialized byte array representing a SATP packet header into a structured SATP network packet.
  *
- * \param header A pointer to the input header byte array.
+ * \param header Readable SATP_HEADER_SIZE-byte header.
  * \param packet A pointer to the SATP network packet structure to populate.
  */
 SATP_EXPORT_API void satp_packet_header_deserialize(const uint8_t* header, satp_network_packet* packet);
@@ -904,7 +922,7 @@ SATP_EXPORT_API void satp_packet_header_deserialize(const uint8_t* header, satp_
  * This function converts a structured SATP network packet header into a serialized byte array for transmission.
  *
  * \param packet A pointer to the SATP network packet structure to serialize.
- * \param header The output header byte array.
+ * \param header Writable SATP_HEADER_SIZE-byte header buffer.
  */
 SATP_EXPORT_API void satp_packet_header_serialize(const satp_network_packet* packet, uint8_t* header);
 
@@ -916,7 +934,7 @@ SATP_EXPORT_API void satp_packet_header_serialize(const satp_network_packet* pac
 * \param sequence: The packet sequence number
 * \param msglen: The length of the message array
 *
-* \return: Returns the function error state
+* \return SATP status.
 */
 SATP_EXPORT_API satp_errors satp_packet_header_validate(const satp_network_packet* packetin, satp_flags pktflag, uint64_t sequence, uint32_t msglen);
 
@@ -944,18 +962,42 @@ SATP_EXPORT_API bool satp_packet_time_valid(const satp_network_packet* packet);
  * This function converts a SATP network packet into a contiguous byte stream suitable for network transmission.
  *
  * \param packet A pointer to the SATP network packet structure.
- * \param pstream The output byte stream buffer.
+ * \param pstream Writable buffer of at least SATP_HEADER_SIZE + packet->msglen bytes.
  *
- * \return Returns the size (in bytes) of the serialized packet.
+ * \return Serialized byte count, or zero for invalid metadata or pointers.
+ * \warning Legacy interface: buffer capacity is not checked. Prefer satp_packet_to_stream_checked().
  */
 SATP_EXPORT_API size_t satp_packet_to_stream(const satp_network_packet* packet, uint8_t* pstream);
+
+/**
+ * \brief Serialize a complete SATP frame using an explicit output capacity.
+ * \param packet Borrowed packet with a readable msglen-byte body when msglen is nonzero.
+ * \param pstream Caller-owned nonoverlapping output buffer.
+ * \param capacity Available writable bytes in pstream.
+ * \param written Output-only byte count, set to zero on failure.
+ * \return True if the complete frame fits and is serialized; false without modifying output otherwise.
+ * \note Neither the packet nor the output may overlap. The format is identical to the legacy interface.
+ */
+SATP_EXPORT_API bool satp_packet_to_stream_checked(const satp_network_packet* packet, uint8_t* pstream, size_t capacity, size_t* written);
+
+/**
+ * \brief Parse one complete, capacity-bounded SATP frame without modifying outputs on rejection.
+ * \param pstream Borrowed input buffer containing exactly one frame.
+ * \param stream_length Number of readable input bytes.
+ * \param packet Caller-owned descriptor; pmessage points to a caller-owned nonoverlapping body buffer.
+ * \param body_capacity Writable capacity of packet->pmessage, in bytes.
+ * \return True on an exact, in-range frame; false if truncated, oversized or capacity-invalid.
+ * \note This only validates framing. Authentication, sequencing and timestamp checks remain mandatory.
+ */
+SATP_EXPORT_API bool satp_stream_to_packet_checked(const uint8_t* pstream, size_t stream_length, satp_network_packet* packet, size_t body_capacity);
+
 
 /**
  * \brief Send a plaintext SATP network error message 
  * Used only during key exchange, the connection close is sent over an encrypted tunnel
  *
- * \param sock A pointer to the SATP network packet structure.
- * \param error The output byte stream buffer.
+ * \param sock Connected socket, borrowed for the send operation.
+ * \param error Protocol error code.
  */
 SATP_EXPORT_API void satp_send_network_error(const qsc_socket* sock, satp_errors error);
 
@@ -963,8 +1005,9 @@ SATP_EXPORT_API void satp_send_network_error(const qsc_socket* sock, satp_errors
  * \brief Deserialize a byte stream into a SATP network packet.
  * This function converts a contiguous byte stream into a structured SATP network packet.
  *
- * \param pstream A pointer to the input byte stream.
- * \param packet A pointer to the SATP network packet structure to populate.
+ * \param pstream Complete readable frame; caller must validate available length before calling.
+ * \param packet Caller-owned packet with a body buffer large enough for the encoded length.
+ * \warning Legacy interface: available input and body lengths are not checked. Prefer satp_stream_to_packet_checked().
  */
 SATP_EXPORT_API void satp_stream_to_packet(const uint8_t* pstream, satp_network_packet* packet);
 

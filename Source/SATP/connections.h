@@ -49,6 +49,9 @@
  * Contact: contact@qrcscorp.ca
  */
 
+/*! \def SATP_CONNECTIONS_H
+ * \brief Connection pool header guard.
+ */
 #ifndef SATP_CONNECTIONS_H
 #define SATP_CONNECTIONS_H
 
@@ -72,8 +75,20 @@
  * - Determining the capacity and availability of the collection.
  * - Running self-tests to ensure the collection operates correctly.
  *
- * \note These functions are internal and non-exportable.
+ * \note Internal and non-exportable. The listener owns initialization and disposal; workers own reserved slots until release. No caller may access the pool after the listener has drained and joined workers. Returned pointers are borrowed, not reference-counted.
  */
+
+/*! \brief Requests shutdown of active pooled sockets without releasing worker-owned slots.
+ * \note Listener only, after admission stops; uses the pool mutex to synchronize with final native-handle closure.
+ * \warning Call only while the connection pool is initialized.
+ */
+void satp_connections_shutdown_active(void);
+
+/*! \brief Atomically closes a worker-owned socket and releases its pool entry.
+ * \param cid: [uint32_t] Saved connection-pool index.
+ * \note Call after application callbacks and receiver use have finished.
+ */
+void satp_connections_close_reset(uint32_t cid);
 
 /**
  * \brief Determine if a connection state at the specified index is active.
@@ -118,7 +133,7 @@ satp_connection_state* satp_connections_get(uint32_t instance);
  * \details
  * This function sets up the internal connections collection by creating an initial set of connection
  * states. The \c count parameter specifies the number of connection states to create initially (minimum of one),
- * and \c maximum defines the upper limit of connection states the collection can hold.
+ * subject to representable identifier and allocation bounds.
  *
  * \param count: The maximum number of connection states the collection can hold.
  *
@@ -130,8 +145,7 @@ bool satp_connections_initialize(size_t count);
  * \brief Clear all connection states in the collection.
  *
  * \details
- * This function resets or erases all entries in the connections collection, marking each as inactive.
- * This operation prepares the collection for new connection assignments without disposing of the collection itself.
+ * Erases inactive entries without changing the occupancy or contents of worker-owned entries.
  */
 void satp_connections_clear(void);
 
@@ -140,7 +154,7 @@ void satp_connections_clear(void);
  *
  * \details
  * This function releases all resources allocated for the connections collection and cleans up its internal state.
- * It should be called when the connections collection is no longer required.
+ * The listener must first stop admission and join all workers. A pool with active slots is not disposed.
  */
 void satp_connections_dispose(void);
 
@@ -184,7 +198,7 @@ satp_connection_state* satp_connections_next(void);
  *
  * \details
  * This function resets the connection state identified by the provided instance number. Resetting a connection
- * typically involves clearing its data and marking it as inactive so that the slot can be reused.
+ * involves clearing its data and marking it as inactive so that the slot can be reused. Only its exclusive owner may call this after closing the socket.
  *
  * \param instance The unique instance number of the connection to reset.
  */
