@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /mnt/data/satp_split_work/build_live_rcs
+Test project /mnt/data/satp_split_work/build_live_rcs
+    Start 1: satp_live
+1/1 Test #1: satp_live ........................   Passed    2.36 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   2.37 sec

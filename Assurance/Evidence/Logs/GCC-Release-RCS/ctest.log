@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /mnt/data/satp_split_work/build_public_rcs
+Test project /mnt/data/satp_split_work/build_public_rcs
+    Start 1: satp_native
+1/4 Test #1: satp_native .............................   Passed    0.05 sec
+    Start 2: satp_public_core_assurance
+2/4 Test #2: satp_public_core_assurance ..............   Passed    0.00 sec
+    Start 3: satp_public_rcs_source_vectors
+3/4 Test #3: satp_public_rcs_source_vectors ..........   Passed    0.00 sec
+    Start 4: satp_public_openssl_aes_gcm_reference
+4/4 Test #4: satp_public_openssl_aes_gcm_reference ...   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.06 sec

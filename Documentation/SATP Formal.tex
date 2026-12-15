@@ -1,0 +1,659 @@
+\documentclass{iacrcc}
+
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{cite}
+
+\urlstyle{same}
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\parindent}{15pt}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\contentsname}{Content Index}
+
+\newcommand{\SATP}{\textsc{SATP}}
+\newcommand{\RCS}{\textsc{RCS}}
+\newcommand{\SCB}{\textsc{SCB}}
+\newcommand{\cfg}{\mathsf{cfg}}
+\newcommand{\mdk}{\mathsf{mdk}}
+\newcommand{\sdk}{\mathsf{sdk}}
+\newcommand{\sid}{\mathsf{sid}}
+\newcommand{\midid}{\mathsf{mid}}
+\newcommand{\did}{\mathsf{did}}
+\newcommand{\kid}{\mathsf{kid}}
+\newcommand{\STc}{\mathsf{ST}_c}
+\newcommand{\Kci}{K_{c,i}}
+\newcommand{\Nh}{N_h}
+\newcommand{\Hc}{H_c}
+\newcommand{\cdev}{c_{\mathsf{dev}}}
+\newcommand{\vdev}{v_{\mathsf{dev}}}
+\newcommand{\Adv}{\mathsf{Adv}}
+\newcommand{\CSHAKE}{\mathsf{cSHAKE256}}
+\newcommand{\SHAKE}{\mathsf{SHAKE256}}
+
+\title[running={The Design and Analysis of SATP}]{The Design and Analysis of the Symmetric Authenticated Tunneling Protocol}
+\addauthor[inst=1,email={contact@qrcscorp.ca}]{John G. Underhill}
+\addaffiliation{Quantum Resistant Cryptographic Solutions Corporation}
+\authorrunning{J. G. Underhill}
+\keywords{SATP, symmetric authentication, secure tunneling, cSHAKE, RCS, SCB}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Symmetric Authenticated Tunneling Protocol (\SATP) is a symmetric-only authenticated channel protocol for deployments in which endpoints can be provisioned with device-specific symmetric material before use and in which the operational cost, code footprint, or dependency structure of public-key key establishment is undesirable. SATP uses a deterministic cSHAKE-based hierarchy to derive server and device keys from a master secret, a two-message tunnel-establishment exchange to derive bidirectional channel state, and a post-tunnel client-authentication exchange mediated by a server callback. The encrypted transport is a stateful, per-direction authenticated stream cipher. In the analyzed reference instantiation it is RCS-256 keyed authenticated encryption using KMAC, with the serialized SATP packet header bound as associated data and strict in-order sequence checking applied before plaintext is released. This paper gives an implementation-aligned description of the SATP construction, states the assumptions under which its security claims hold, and analyzes server authentication, callback-mediated client authentication, channel confidentiality, ciphertext integrity, replay rejection, compromise boundaries, and operational limitations.
+
+SATP does not provide public-key-style perfect forward secrecy. A party that records a handshake and later obtains the corresponding device leaf can recompute that session's channel state, because the client nonce is transmitted in clear and the channel state is a deterministic function of the leaf, the configuration string, and that nonce. SATP instead provides single-use leaf separation, deterministic compromise containment, and efficient post-quantum-oriented symmetric security under the secrecy of provisioned material and the security of SHAKE/cSHAKE, KMAC, SCB, and the authenticated stream cipher. Server authentication provides implicit binding of the cleartext handshake fields, because modification of those fields causes the two endpoints to derive mismatched channel state and causes validation to fail.
+\end{abstract}
+
+\clearpage
+\section{Introduction}
+
+\subsection{Context and Motivation}
+
+Symmetric trust infrastructures remain important in environments where devices are enrolled under a common administrative authority and receive secret material before deployment. Examples include controlled infrastructure networks, embedded access devices, industrial systems, field equipment, and systems where an operator can provision devices through a trusted channel. In such environments, symmetric cryptography can provide strong post-quantum security margins with low runtime cost, small messages, and compact implementation profiles. These properties are significant where public-key operations, certificate validation, or post-quantum key encapsulation mechanisms are operationally expensive.
+
+SATP is designed for this model. It establishes an encrypted and authenticated duplex channel without asymmetric cryptography, public certificates, or online key distribution servers. A master key derives server or branch keys, server keys derive device key trees, and a client consumes one device leaf for each tunnel-establishment attempt. The server reconstructs the active device leaf from the server derivation key and the device identity string supplied by the client. A client-generated nonce is then mixed with the selected device leaf and the protocol configuration string to derive directional channel state. The server proves possession of the required branch material by returning an encrypted validation value. Client authentication occurs after the encrypted tunnel is raised and is enforced by the server application callback supplied to the SATP server routine.
+
+The resulting design is not an authenticated key exchange in the same sense as TLS 1.3 or a KEM-based protocol. It does not negotiate algorithms, it does not transmit a server nonce, and it does not provide perfect forward secrecy against later compromise of the device leaf or branch key. It is a deterministic symmetric channel protocol whose security is bounded by the secrecy and lifecycle management of provisioned material. The purpose of this paper is to define that model precisely and to analyze the security properties that the construction provides, neither more nor less.
+
+\subsection{Contributions}
+
+This paper makes the following contributions.
+
+\begin{itemize}
+\item It gives an implementation-aligned formal specification of SATP, including the master-to-server derivation, server-to-device derivation, two-message tunnel establishment, post-tunnel authentication exchange, packet-header format, identity layout, and strict sequence-processing rules.
+\item It defines a security model for a symmetric provisioned tunnel protocol, distinguishing server authentication, callback-mediated client authentication, channel confidentiality, ciphertext integrity, replay rejection, and compromise containment.
+\item It presents security arguments with explicit advantage terms that reduce the main channel properties to framed cSHAKE pseudorandomness and to the confidentiality and integrity of the authenticated stream cipher, under the assumptions that device leaves are not reused and that callback authentication is correctly enforced by the server application.
+\item It identifies the protocol's security boundaries. SATP provides single-use leaf separation and deterministic session-key separation; it does not provide perfect forward secrecy against later disclosure of the selected leaf, the server derivation key, or the branch secret.
+\item It compares SATP with Kerberos, TLS 1.3 pre-shared-key deployments, and mobile AKA-style symmetric trust models, emphasizing differences in online infrastructure, transcript binding, forward secrecy, and provisioning assumptions.
+\end{itemize}
+
+\subsection{Organization}
+
+Section~\ref{sec:architecture} describes the SATP architecture, key hierarchy, and identity layout. Section~\ref{sec:messages} specifies the message formats and state machines. Section~\ref{sec:model} defines the cryptographic model and adversary capabilities. Section~\ref{sec:definitions} states the security definitions. Section~\ref{sec:analysis} gives the principal security arguments. Section~\ref{sec:replay} analyzes replay, ordering, failure, and termination behavior. Section~\ref{sec:robustness} discusses compromise boundaries and operational robustness. Section~\ref{sec:implementation} addresses parameters and implementation considerations. Section~\ref{sec:related} compares SATP with related protocols. Section~\ref{sec:deployment} gives deployment guidance. Section~\ref{sec:limitations} states limitations and future work. Section~\ref{sec:conclusion} concludes.
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{Protocol Architecture}\label{sec:architecture}
+
+\subsection{Roles and Trust Assumptions}
+
+SATP has two online protocol roles: a client and a server. A provisioning authority exists offline and creates master, server, and device key records. The root or master authority is not part of the online tunnel-establishment exchange. The protocol assumes that provisioning is performed over a trusted or otherwise protected channel, that clients receive device records containing their key tree and the server validation secret, and that the server possesses the server derivation key needed to reconstruct device leaves.
+
+The implemented server application also stores a device credential verifier. During the client-authentication phase, the first encrypted message sent by the client contains a device identifier and a 32-byte credential token. The server application callback uses the device identifier to fetch the stored verifier and calls the SATP passphrase-verification interface. The authentication mechanism is therefore part of the supplied server application and the SATP callback interface; it is not hard-wired inside the key-exchange function. This boundary places the credential store and callback inside the trusted computing base for client authentication.
+
+The protocol assumes the following long-term secrets remain protected before any compromise events explicitly modeled in the analysis:
+\begin{itemize}
+\item the master derivation key $\mdk$, held by the provisioning authority;
+\item the server derivation key $\sdk$, held by the server;
+\item the server validation secret $\STc$, held by the server and provisioned to clients in that branch;
+\item each unused device leaf $\Kci$, held by the client key-tree record and reconstructable by the server;
+\item each stored credential verifier used by the server authentication callback.
+\end{itemize}
+
+\subsection{Identity Layout}
+
+The reference implementation uses a fixed binary identity layout. A device identity $\did$ is the concatenation
+\[
+\did = \mathsf{domain}[2] \parallel \mathsf{branch}[2] \parallel \mathsf{epoch}[2] \parallel \mathsf{service}[2] \parallel \mathsf{device}[4],
+\]
+totalling 12 bytes. A key identity $\kid$ extends $\did$ with a 4-byte key index,
+\[
+\kid = \did \parallel \mathsf{keyindex}[4],
+\]
+totalling 16 bytes. The key index selects a leaf of the device key tree and is the field incremented in big-endian order during key-tree generation and persistent key-state update. A server identity $\sid = \mathsf{domain}[2] \parallel \mathsf{branch}[2]$ is the 4-byte prefix of $\did$, and the master identity $\mid = \mathsf{domain}[2]$ is the leading 2 bytes. The relation $\sid = \kid[0\!:\!4]$ is used by the client to check the server identifier returned in the authentication response.
+
+\subsection{Master Key}
+
+The master key record is denoted
+\[
+M = (\mdk, \mid, \mathsf{exp}).
+\]
+The field $\mdk$ is a 256-bit master derivation key sampled by the system random provider; it is not derived from any other value. The master identifier $\midid$ identifies the administrative root, and $\mathsf{exp}$ records the validity period. The master key is an offline provisioning object and is not used during tunnel establishment.
+
+\subsection{Server Key}
+
+A server key record is denoted
+\[
+S = (\sdk, \sid, \STc, \mathsf{exp}).
+\]
+The server derivation key is computed by cSHAKE-256 with the master derivation key as the message input, the SATP configuration string as the function-name input, and the server identifier as the customization input:
+\[
+\sdk := \CSHAKE_{X=\mdk,\,N=\cfg,\,S=\sid}(256).
+\]
+The server validation secret $\STc$ is sampled independently by the random provider. It is not derived from $\sdk$. The server validation secret is copied into device records and is used to authenticate the server during the connection response.
+
+\subsection{Device Key Record}
+
+A device key record is denoted
+\[
+D = (\mathsf{KTree}, \kid, \STc, \mathsf{exp}, \mathsf{spass}).
+\]
+The reference constant \texttt{SATP\_KEY\_TREE\_COUNT} fixes the number of device leaves at 1024. Each leaf has length \texttt{SATP\_DKEY\_SIZE}, which is 32 bytes. For each index $j \in \{0,\ldots,1023\}$, the provisioning algorithm derives a device leaf by cSHAKE-256 with the server derivation key as the message input, an empty function-name input, and the $\kid$ value carrying index $j$ as the customization input:
+\[
+K_{c,j} := \CSHAKE_{X=\sdk,\,N=\epsilon,\,S=\kid_j}(256).
+\]
+Because the full 16-byte $\kid_j$ is the customization input, each leaf is computed under a distinct framed input. The server reconstructs an active device leaf using the same derivation and the $\kid$ value transmitted in the Connect Request; it rejects an index that is not below \texttt{SATP\_KEY\_TREE\_COUNT}. The server does not store client key trees and does not retain per-leaf consumption state in the base SATP runtime model.
+
+\subsection{Credential Verifier}
+
+Client authentication is callback-mediated. At provisioning, the server samples a 32-byte credential token $\cdev$ and stores only its verifier
+\[
+\vdev := \SCB(\cdev)
+\]
+in the server credential store, indexed by the device identifier. Here SCB denotes the memory-hard credential-hashing function with the configured cost parameters. The token $\cdev$ is delivered to the device operator out of band. The client application places $\cdev$ in the \texttt{spass} field of the device key record before calling the SATP client connection function. The SATP client then encrypts the pair
+\[
+(\did,\cdev)
+\]
+inside the established tunnel and sends it as the first encrypted message after tunnel establishment. The server receive loop routes that first encrypted message to the application callback, which fetches $\vdev$ for the presented $\did$ and accepts if and only if $\SCB(c'_{\mathsf{dev}})=\vdev$, where $c'_{\mathsf{dev}}$ is the received token, using the constant-time comparison helper \texttt{satp\_server\_passphrase\_hash\_verify}.
+
+Two consequences follow. First, the value transmitted by the client is the secret token itself, not a client-side hash of it. The server-side SCB verifier protects the credential store against offline recovery if the database is exfiltrated, but it does not protect the token against an adversary who already holds the channel keys. Second, offline-guessing resistance is governed jointly by the min-entropy of $\cdev$ and the SCB cost parameters. In the reference application the token is a high-entropy random value, so entropy dominates; deployments that substitute lower-entropy human-chosen credentials must raise the SCB cost parameters accordingly.
+
+\section{Message Format and State Machines}\label{sec:messages}
+
+\subsection{Packet Header}
+
+Each SATP packet begins with a 21-byte header. The implemented wire order is
+\[
+\mathsf{Header}=\mathsf{flag}[1]\parallel\mathsf{msglen}[4]\parallel\mathsf{sequence}[8]\parallel\mathsf{utctime}[8].
+\]
+The multi-byte fields are serialized in little-endian order. The message-length field gives the length of the payload following the header. For encrypted packets, the payload consists of the ciphertext followed by a 32-byte authentication tag produced by the keyed authenticated stream cipher. The serialized 21-byte header is bound to the cipher as associated data before encryption or decryption, so every header field, including the flag, length, sequence, and timestamp, is integrity-protected for encrypted packets.
+
+\subsection{Message Types}
+
+The implemented exchange uses the online messages listed in Table~\ref{tab:messages}. All encrypted messages are carried under the single \texttt{encrypted\_message} packet flag. Dedicated authentication-request and authentication-response flags are defined in the header enumeration, but the implemented authentication request and response are transported as ordinary encrypted messages under the SATP channel; the dedicated flags are not emitted on the wire. Keepalive identifiers, timeout constants, and state structures present in the source are reserved and non-normative for this analysis. No rekeying, session resumption, renegotiation, or identity-rotation message is implemented.
+
+\begin{table}[ht]
+\centering
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+Message & Direction & Protection & Payload \\
+\midrule
+Connect Request & Client to Server & Plaintext & $\kid \parallel \Nh$ \\
+Connect Response & Server to Client & Authenticated encryption & $\Hc$ \\
+Authentication Request & Client to Server & Authenticated encryption & $\did \parallel \cdev$ \\
+Authentication Response & Server to Client & Authenticated encryption & $\sid$ \\
+Application Data & Both directions & Authenticated encryption & Application payload \\
+Error / Teardown & Both directions & Context-dependent & Error code \\
+\bottomrule
+\end{tabularx}
+\caption{SATP online message types.}
+\label{tab:messages}
+\end{table}
+
+\subsection{Channel-State Derivation}
+
+The client samples a 32-byte nonce $\Nh$. The channel-state expansion is cSHAKE-256 with the active device leaf as message input, the SATP configuration string as function-name input, and the client nonce as customization input:
+\[
+X := \CSHAKE_{X=\Kci,\,N=\cfg,\,S=\Nh}(1024).
+\]
+In the reference instantiation the configuration string is the 25-byte ASCII value \texttt{r01-satp-rcs256-keccak256}. The 128-byte output $X$ is partitioned, in implementation byte order, into two directional key/nonce pairs:
+\[
+X = K_{c\to s} \parallel N_{c\to s} \parallel K_{s\to c} \parallel N_{s\to c},
+\]
+where each component is 32 bytes. The first pair keys the client-to-server direction; the second pair keys the server-to-client direction. The initiating client installs bytes 0--63 as its transmit state and bytes 64--127 as its receive state. The server installs the same two segments in the opposite roles. Direction separation is positional rather than label-based: no explicit role or direction string is mixed into $X$. A standards-oriented variant could add explicit direction labels; the reference model follows the implemented ordering above.
+
+The validation value is cSHAKE-256 with the client nonce as message input, the selected device leaf as function-name input, and the server validation secret as customization input:
+\[
+\Hc := \CSHAKE_{X=\Nh,\,N=\Kci,\,S=\STc}(256).
+\]
+This is a cSHAKE-framed computation over distinct input positions. It is not modeled as ordinary concatenation SHAKE over $\Nh \parallel \Kci \parallel \STc$. Because the nonce is public and the secrets are in the cSHAKE function-name and customization fields, the security argument relies on pseudorandomness of the full SP~800-185 framed cSHAKE input when high-entropy secrets are absorbed in any framed input position, not only in the message input.
+
+\subsection{Client State Machine}
+
+The client state machine is as follows.
+\begin{enumerate}
+\item The client loads a device record and selects the leaf indexed by the current key index. A leaf whose bytes have already been erased is rejected. The transmit and receive sequence counters are initialized to zero.
+\item The client samples $\Nh$, computes $X$, installs the directional cipher states, computes $\Hc$, and transmits a plaintext Connect Request containing $\kid\parallel\Nh$.
+\item The client receives a Connect Response. It validates the header, binds the serialized response header as associated data, decrypts and authenticates the response, and compares the recovered value to the locally computed $\Hc$.
+\item If the validation value matches, the server is authenticated under the assumption that only the legitimate server can reconstruct $\Kci$ and knows $\STc$. The encrypted tunnel is live.
+\item The client sends an encrypted Authentication Request containing $\did\parallel\cdev$. It accepts the Authentication Response only if the decrypted server identifier equals the $\sid$ prefix $\kid[0\!:\!4]$ embedded in the device identity.
+\item After successful authentication, subsequent encrypted messages are application data and must pass the sequence, timestamp, and authentication checks.
+\end{enumerate}
+
+\subsection{Server State Machine}
+
+The server state machine is as follows.
+\begin{enumerate}
+\item The server accepts a socket connection and reads a Connect Request.
+\item The server validates the header, extracts $\kid$ and $\Nh$, reconstructs $\Kci$ from $\sdk$ and $\kid$, computes $X$, installs the directional cipher states in the inverse roles, computes $\Hc$, and sends $\Hc$ encrypted as the Connect Response.
+\item The server receive loop treats the first encrypted message after tunnel establishment as the Authentication Request. The decrypted plaintext is passed to the configured authentication callback.
+\item If the callback returns success, the server sends an encrypted Authentication Response containing $\sid$, marks the connection authenticated, and accepts later encrypted packets as application data.
+\item If authentication fails, or a packet fails the sequence, timestamp, or authentication check, the server terminates the connection state.
+\end{enumerate}
+
+The authenticated state is therefore a runtime property enforced by the server receive loop and the callback, not an additional cryptographic transcript message inside the key-exchange function. Until the callback accepts, the server delivers no decrypted application message to the application receive callback.
+
+\subsection{Pseudocode}
+
+\paragraph{Algorithm 1: SATP client tunnel establishment.}
+\begin{enumerate}
+\item Select active leaf $\Kci$ from \texttt{KTree} at index $\kid[12\!:\!16]$; reject if erased.
+\item Sample $\Nh \leftarrow \{0,1\}^{256}$.
+\item Compute $X \leftarrow \CSHAKE_{X=\Kci,\,N=\cfg,\,S=\Nh}(1024)$.
+\item Split $X=K_{c\to s}\parallel N_{c\to s}\parallel K_{s\to c}\parallel N_{s\to c}$; install $(K_{c\to s},N_{c\to s})$ as transmit and $(K_{s\to c},N_{s\to c})$ as receive.
+\item Compute $\Hc \leftarrow \CSHAKE_{X=\Nh,\,N=\Kci,\,S=\STc}(256)$.
+\item Send Connect Request $(\kid,\Nh)$ as plaintext.
+\item Receive Connect Response; bind serialized response header as associated data; decrypt and verify.
+\item Abort if authentication fails or the decrypted value differs from $\Hc$.
+\item Send encrypted Authentication Request $(\did,\cdev)$.
+\item Receive and decrypt Authentication Response $\sid'$; accept only if $\sid'=\kid[0\!:\!4]$.
+\end{enumerate}
+
+\paragraph{Algorithm 2: SATP server tunnel establishment.}
+\begin{enumerate}
+\item Receive Connect Request $(\kid,\Nh)$; validate header.
+\item Recover $\Kci \leftarrow \CSHAKE_{X=\sdk,\,N=\epsilon,\,S=\kid}(256)$; reject if index $\geq 1024$.
+\item Compute $X \leftarrow \CSHAKE_{X=\Kci,\,N=\cfg,\,S=\Nh}(1024)$.
+\item Split $X$; install $(K_{c\to s},N_{c\to s})$ as receive and $(K_{s\to c},N_{s\to c})$ as transmit.
+\item Compute $\Hc \leftarrow \CSHAKE_{X=\Nh,\,N=\Kci,\,S=\STc}(256)$.
+\item Send authenticated-encrypted Connect Response containing $\Hc$.
+\item Receive first encrypted message; decrypt and verify; pass plaintext to authentication callback.
+\item Abort if the callback rejects.
+\item Otherwise send encrypted Authentication Response containing $\sid$ and mark the connection authenticated.
+\end{enumerate}
+
+\section{Cryptographic Model and Assumptions}\label{sec:model}
+
+\subsection{Primitive Assumptions}
+
+\paragraph{Framed cSHAKE as a PRF.}
+The analysis models cSHAKE-256 and SHAKE-256 according to the SHA-3 sponge framework standardized in FIPS~202 and SP~800-185. SATP uses cSHAKE as a framed keyed sponge: security requires that when one or more high-entropy secret values are absorbed into the cSHAKE input frame, whether in the message input $X$, the function-name input $N$, or the customization input $S$, the resulting mapping on the remaining adversary-visible inputs is computationally indistinguishable from a pseudorandom function, provided the SP~800-185 framing is implemented exactly and the same framed tuple is not reused for an unrelated purpose. For an adversary making $q$ queries and running in time $t$ we write this advantage as $\Adv_{\mathsf{prf}}(t,q)$.
+
+This assumption is stated at the level required by the implemented validation value. In the channel-state expansion the secret leaf appears in $X$; in the validation value the public nonce appears in $X$ while the secret leaf and validation secret appear in $N$ and $S$. The proof therefore relies on pseudorandomness of the complete cSHAKE-framed input, not on an informal rule that secrets must appear only in the message input.
+
+\paragraph{Authenticated stream cipher.}
+The transport primitive is a stateful, per-direction authenticated stream cipher. In the analyzed reference instantiation it is RCS-256 with KMAC authentication: the analyzed configuration uses a 256-bit key, a 256-bit nonce, and a 256-bit tag, all installed once per direction from $X$. The cipher state for each direction is persistent across packets: the keystream and running authentication state advance with every transformed packet, and the serialized header is bound as associated data on each call. We model this primitive as a stateful AEAD that provides confidentiality under chosen-plaintext attack and integrity of ciphertexts against adaptive forgeries at the receiver's current state position. We write the corresponding advantages as $\Adv_{\mathsf{ind\mbox{-}cpa}}$ and $\Adv_{\mathsf{int\mbox{-}ctxt}}$.
+
+A compile-time alternative instantiates the transport as AES-256-GCM through cipher-abstraction macros. That alternative is not the configuration analyzed in this paper. References below to the AEAD or the cipher denote the RCS-256/KMAC instantiation unless stated otherwise.
+
+\paragraph{Credential-hashing function.}
+SCB is modeled as a memory-hard credential-hashing function parameterized by CPU- and memory-cost constants. Its role in this paper is confined to the client-authentication callback: the server stores $\vdev=\SCB(\cdev)$ and verifies a received token $c'_{\mathsf{dev}}$ by checking $\SCB(c'_{\mathsf{dev}})=\vdev$ in constant time. We do not assert that any specific default cost parameter yields a universal offline-guessing cost; the relevant guessing advantage $\Adv_{\mathsf{guess}}$ is a function of token min-entropy and configured cost.
+
+\subsection{Adversary Capabilities}
+
+The adversary controls the network. It may read, replay, delay, drop, inject, and modify packets. It may open sessions with the server and cause the client or server to process malformed messages. It may obtain complete transcripts of finished sessions. It may later compromise selected long-term values through explicit compromise oracles. The adversary is computationally bounded but may use quantum search against symmetric keys; accordingly, 256-bit symmetric keys are interpreted as providing approximately 128-bit brute-force resistance under Grover-style search, and all advantage terms are understood in that post-quantum-adjusted sense.
+
+Endpoint compromise, extraction of stored device records, branch-key compromise, and credential-database compromise are modeled separately from the ordinary network adversary and are quantified in Sections~\ref{sec:compromise} and~\ref{sec:robustness}.
+
+\subsection{Freshness and Key-Use Assumptions}
+
+A SATP session is fresh for the main channel-security definitions if all of the following hold.
+\begin{enumerate}
+\item The active device leaf $\Kci$ has not been used in another accepted session.
+\item The client nonce $\Nh$ is sampled uniformly and is not repeated with the same $\Kci$.
+\item The device leaf remains secret during the session.
+\item The server derivation key $\sdk$ and server validation secret $\STc$ remain secret during the session.
+\item The authentication callback correctly rejects invalid credential pairs before application data is accepted.
+\end{enumerate}
+
+If any assumption fails, the corresponding guarantee is narrowed. Reuse of $\Kci$ with the same $\Nh$ recreates the identical channel state and hence reuses a keystream, which is catastrophic for confidentiality. Later compromise of $\Kci$ permits recomputation of past channel states from recorded transcripts because $\Nh$ is public.
+
+\subsection{State and Time Assumptions}
+
+Established packets are accepted only when the received sequence number equals the next expected value. The implementation uses strict in-order sequencing, not a sliding replay window. The 64-bit timestamp field is validated against a bounded window of $\pm60$ seconds in the reference configuration. The timestamp mechanism provides coarse freshness filtering, but it depends on local clock correctness and is not a substitute for unique keys, unique nonces, and strict sequence checking.
+
+\section{Security Definitions}\label{sec:definitions}
+
+\begin{definition}[Server authentication]
+A client session satisfies server authentication if, whenever the client accepts a Connect Response for cleartext fields $(\kid,\Nh)$, the accepted response is consistent with generation under channel state derived from the selected device leaf and with the validation secret $\STc$ associated with the provisioned branch, except with negligible probability. The definition is implicit: it authenticates possession of the required branch material and binds the cleartext fields through derived state, but it does not by itself assert public-key-style identity semantics or a transcript-bound AKE.
+\end{definition}
+
+\begin{definition}[Callback-mediated client authentication]
+A server session satisfies client authentication if application data is delivered to the receive callback only after the first encrypted client message has been accepted by the configured authentication callback, and that callback accepts only a token $c'_{\mathsf{dev}}$ for the presented $\did$ such that $\SCB(c'_{\mathsf{dev}})=\vdev$ for the stored verifier $\vdev$.
+\end{definition}
+
+This definition explicitly includes the application callback and credential store in the trusted computing base. A deployment that supplies a permissive callback, treats a missing record as a zero-valued credential, or stores low-entropy credential material does not satisfy the definition.
+
+\begin{definition}[Channel confidentiality]
+Let $b\in\{0,1\}$ be a hidden bit. The adversary may choose equal-length plaintexts $M_0,M_1$ for a fresh, authenticated SATP session. The challenger encrypts $M_b$ under the session's transmit state and returns the ciphertext. SATP provides channel confidentiality if every efficient adversary guesses $b$ with advantage bounded by the advantage of distinguishing the channel-state expansion from random plus the advantage against the AEAD confidentiality experiment.
+\end{definition}
+
+The definition applies after the session state is installed and after the authentication model for the role under consideration has been satisfied. It does not hide the Connect Request identity or client nonce, both of which are transmitted in clear.
+
+\begin{definition}[Ciphertext integrity]
+A ciphertext-integrity adversary wins if it causes a fresh SATP session to accept, at the receiver's current state position, an encrypted packet that was not produced by the legitimate peer for that position. SATP provides ciphertext integrity if this probability is bounded by the AEAD ciphertext-integrity advantage plus negligible terms arising from header ambiguity.
+\end{definition}
+
+\begin{definition}[Strict replay rejection]
+A SATP receiver rejects a replayed established-session packet if the replayed packet has a sequence number different from the receiver's next expected value, or if its authenticated header or ciphertext fails verification, or if its timestamp falls outside the validity window. SATP provides strict in-order replay rejection when every accepted established packet increments the receiver sequence state exactly once and no stale packet can be accepted after that increment.
+\end{definition}
+
+\begin{definition}[Single-use leaf containment]
+A SATP deployment provides single-use leaf containment if compromise of an unused device leaf exposes at most sessions established with that leaf, and if unrelated leaves remain computationally hidden under the cSHAKE derivation from $\sdk$ so long as $\sdk$ remains secret.
+\end{definition}
+
+This containment property is weaker than perfect forward secrecy; it is the relevant compromise notion for a deterministic symmetric key-tree protocol.
+
+\section{Security Analysis}\label{sec:analysis}
+
+Throughout this section, $q_s$ denotes the number of sessions the adversary causes, $q_p$ the number of established packets per session, and $t$ its running time.
+
+\subsection{Server Authentication}
+
+\begin{theorem}[Server authentication and handshake binding]
+Assume framed cSHAKE pseudorandomness under the SATP input positions, assume the authenticated stream cipher releases plaintext only after successful tag verification, assume $\Kci$ is known only to the legitimate client and reconstructable only by the legitimate server, and assume $\STc$ is known only to legitimate participants in the branch. Then the probability that a client accepts a Connect Response for cleartext fields $(\kid,\Nh)$ without an entity possessing the corresponding branch material having generated a response consistent with those fields is bounded by
+\[
+\Adv_{\mathsf{prf}}(t,q_s) + q_s\cdot\Adv_{\mathsf{int\mbox{-}ctxt}}(t) + q_s\cdot 2^{-256}.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix a client session with cleartext fields $(\kid,\Nh)$. The client computes
+\[
+\begin{aligned}
+X &= \CSHAKE_{X=\Kci,\,N=\cfg,\,S=\Nh}(1024),\\
+\Hc &= \CSHAKE_{X=\Nh,\,N=\Kci,\,S=\STc}(256).
+\end{aligned}
+\]
+To accept, the client must decrypt and verify the Connect Response under the receive state derived from $X$ and recover a plaintext equal to $\Hc$.
+
+First, replace the cSHAKE expansion keyed by the secret leaf with a random function. Across $q_s$ sessions this changes the adversary's view by at most $\Adv_{\mathsf{prf}}(t,q_s)$. The directional keys and nonces installed by the client are then uniform and independent of the public fields.
+
+Second, with uniform secret receive-state key material, causing the client to accept any chosen plaintext for the Connect Response requires producing a header/ciphertext pair that verifies at the receiver's initial position. By ciphertext integrity, the per-session probability of such a forgery is at most $\Adv_{\mathsf{int\mbox{-}ctxt}}(t)$, giving $q_s\cdot\Adv_{\mathsf{int\mbox{-}ctxt}}(t)$ over all sessions.
+
+Third, acceptance also requires that the recovered plaintext equal $\Hc$. The value $\Hc$ is a cSHAKE-framed function of the public nonce and the secret framed inputs $\Kci$ and $\STc$. Under the framed PRF assumption, an adversary lacking those secrets sees $\Hc$ as computationally indistinguishable from a uniform 256-bit value. The residual per-session prediction probability is therefore at most $2^{-256}$, contributing $q_s\cdot2^{-256}$ after a union bound.
+
+Handshake binding follows because the keys installed by the client are a function of $(\Kci,\cfg,\Nh)$ and the keys installed by the server are a function of the leaf reconstructed from the received $\kid$ and the received nonce. If a network adversary alters either cleartext field, the endpoints derive different expansions except with negligible probability, so the encrypted response fails authentication or does not match the client's expected validation value. Acceptance therefore implies agreement on $(\kid,\Nh)$ in the implemented two-message exchange.
+\end{proof}
+
+\subsection{Client Authentication}
+
+\begin{theorem}[Callback-mediated client authentication]
+Assume the server application supplies an authentication callback that accepts a presented pair $(\did,c'_{\mathsf{dev}})$ only if $\SCB(c'_{\mathsf{dev}})$ equals the stored verifier $\vdev$ for $\did$, that the verifier store is protected from unauthorized modification, and that the first encrypted client message is routed to that callback before application data is delivered. Then the probability that an adversary lacking a valid token causes the server to accept it as an authenticated client is at most
+\[
+q_s\cdot\Adv_{\mathsf{int\mbox{-}ctxt}}(t) + \Adv_{\mathsf{guess}}(t).
+\]
+\end{theorem}
+
+\begin{proof}
+The server decrypts and verifies the first encrypted post-handshake packet under the established receive state and passes the plaintext to the callback. To have a chosen plaintext reach the callback, the adversary must either possess the established channel state or forge a packet that verifies at the receiver's position; the latter costs at most $\Adv_{\mathsf{int\mbox{-}ctxt}}(t)$ per session. Given a submitted token $c'_{\mathsf{dev}}$ for $\did$, the callback accepts only if $\SCB(c'_{\mathsf{dev}})=\vdev$. Lacking the legitimate token, acceptance requires guessing a preimage consistent with $\vdev$, corrupting the verifier store, or exploiting the callback implementation. Store integrity and callback correctness are assumptions, leaving the guessing term.
+\end{proof}
+
+\begin{remark}
+Because the client transmits $\cdev$ itself inside the tunnel, an adversary who already holds the channel keys learns the token directly. SCB hardening protects only the stored verifier against database exfiltration, not the token against a party with the session keys. Client authentication is therefore conditioned on channel confidentiality and the honesty of the receiving server.
+\end{remark}
+
+\subsection{Channel Confidentiality}
+
+\begin{theorem}[Channel confidentiality]
+For a fresh authenticated SATP session, channel ciphertexts are indistinguishable under chosen-plaintext attack with advantage at most
+\[
+\Adv_{\mathsf{prf}}(t,q_s)+\Adv_{\mathsf{ind\mbox{-}cpa}}(t,q_p).
+\]
+\end{theorem}
+
+\begin{proof}
+The directional states are derived from $X=\CSHAKE_{X=\Kci,\,N=\cfg,\,S=\Nh}(1024)$. Under freshness, $\Kci$ is unused elsewhere and $\Nh$ is unique for the leaf. Replacing the framed cSHAKE output by random changes the view by at most $\Adv_{\mathsf{prf}}(t,q_s)$ and yields uniform independent directional keys and nonces. With such key material, confidentiality of the $q_p$ application packets reduces directly to the authenticated stream cipher's chosen-plaintext experiment with the serialized header as associated data.
+\end{proof}
+
+\subsection{Ciphertext Integrity}
+
+\begin{theorem}[Ciphertext integrity]
+For a fresh SATP session, the probability that an adversary causes acceptance of a packet at the receiver's current position that was not produced by the legitimate peer for that position is at most $\Adv_{\mathsf{int\mbox{-}ctxt}}(t)$ per packet, hence at most $q_p\cdot\Adv_{\mathsf{int\mbox{-}ctxt}}(t)$ per session.
+\end{theorem}
+
+\begin{proof}
+Before releasing plaintext, the receiver checks that the packet sequence equals the next expected value and that the timestamp is within the window, then binds the serialized header as associated data and invokes the authenticated decryptor at the current forward-only state position. Any modification of header bytes changes associated data and invalidates the tag; any packet not at the expected sequence is rejected before decryption; and any packet at the expected sequence requires a valid tag under the current state. Acceptance of a packet not produced by the legitimate peer for that position is therefore an AEAD ciphertext-integrity forgery.
+\end{proof}
+
+\subsection{Replay and Ordering}
+
+\begin{theorem}[Strict in-order replay rejection]
+SATP rejects established-session replay under strict in-order delivery and does not provide reordering tolerance.
+\end{theorem}
+
+\begin{proof}
+The receiver stores the last accepted sequence number and requires a candidate to equal that value plus one. On acceptance, the value is incremented and the cipher state advances one position. A replay of any earlier packet has a sequence at most the stored value and is rejected before plaintext release. A packet from a later position is rejected because it does not equal the next expected value and cannot verify because the forward-only cipher state has not reached that position. The same logic rejects genuinely reordered packets; no sliding-window state exists in the analyzed construction.
+\end{proof}
+
+\subsection{Compromise Boundaries}\label{sec:compromise}
+
+\begin{lemma}[Leaf isolation]
+Disclosure of one device leaf does not reveal any other device leaf unless the server derivation key is also disclosed, assuming framed cSHAKE pseudorandomness.
+\end{lemma}
+
+\begin{proof}
+Each leaf is $\CSHAKE_{X=\sdk,\,N=\epsilon,\,S=\kid_j}(256)$ with a distinct customization string. Under the PRF assumption, an output for one customization is independent of the output for another without the secret message input $\sdk$; observing one leaf gives only negligible advantage toward any other.
+\end{proof}
+
+\begin{lemma}[No forward secrecy under leaf disclosure]
+Disclosure of the device leaf used for a recorded session allows recomputation of that session's channel state.
+\end{lemma}
+
+\begin{proof}
+The Connect Request transmits $\Nh$ in clear and $\cfg$ is public, while the channel state is $X=\CSHAKE_{X=\Kci,\,N=\cfg,\,S=\Nh}(1024)$. An adversary that later obtains $\Kci$ and has recorded $\Nh$ recomputes $X$ and hence both directional states. SATP therefore does not provide perfect forward secrecy with respect to later disclosure of $\Kci$; the same holds for disclosure of $\sdk$, from which $\Kci$ is recomputable for any known $\kid$.
+\end{proof}
+
+\section{Replay, Freshness, Failure, and Termination Behavior}\label{sec:replay}
+
+\subsection{Established-Session Replay}
+
+Established encrypted packets receive three layers of rejection before application plaintext is released. First, the sequence number must equal the next expected value. Second, the timestamp must fall inside the $\pm60$ second window. Third, the authentication tag must verify under the serialized header as associated data at the current cipher-state position. The strict sequence check is the principal replay control; the timestamp bounds stale traffic but does not independently prove uniqueness. Because the per-direction cipher state is forward-only, a dropped packet desynchronizes the stream and all subsequent packets fail authentication. The design is therefore appropriate for reliable, ordered transports and is not appropriate for reordering transports without an additional ordering layer.
+
+\subsection{Handshake Replay}
+
+The Connect Request contains $\kid\parallel\Nh$ in clear, and the server derives session state deterministically from $\Kci$, $\cfg$, and $\Nh$. A replayed Connect Request can therefore cause the server to recreate the same channel state if the timestamp window accepts the request and the server keeps no consumed-index state. The base construction maintains no server-side consumed-leaf record, so independent server-side rejection of replayed Connect Requests is not part of the analyzed behavior. A deployment requiring that property should maintain a consumed-index database or mix a server nonce into the derivation.
+
+This replay condition is both an availability concern and a cryptographic state-recreation condition. A replayed request alone does not authenticate the adversary as a client and does not give application data to the server, but it can force duplicate server-side channel-state construction under the same leaf and nonce. Server-side consumed-index tracking or a server nonce removes this condition.
+
+\subsection{Failure Paths}
+
+Authentication failure, sequence failure, timestamp failure, malformed-header failure, and tag-verification failure all terminate the affected connection path. Sensitive temporary buffers used in key exchange and authentication must be securely erased where they are held in explicit temporary state. Long-term serialized provisioning records require external storage protection and secure lifecycle management; they are not erased by the protocol.
+
+\subsection{Termination Signaling}
+
+Two teardown paths exist. After the tunnel is established, a teardown or error message is sent as an authenticated encrypted packet carrying a one-byte error code, and the receiver accepts it only if its sequence is the next expected value, its timestamp is valid, and its tag verifies. Before the tunnel is established, a teardown is a plaintext one-byte error appended to a header and is not authenticated. An adversary can therefore inject a plaintext error to abort a not-yet-established connection; this is a connection-setup denial-of-service issue and cannot cause acceptance of forged application data.
+
+\subsection{Denial-of-Service Considerations}
+
+SATP is computationally inexpensive before authentication. This benefits constrained devices but creates an availability consideration for servers exposed to untrusted networks, because a server allocates connection state and receive buffers before client authentication completes and because pre-establishment teardown is unauthenticated. Implementations should apply socket timeouts, connection limits, rate limits, and conservative allocation policies, and should defer expensive credential verification until the encrypted tunnel is established and message structure has been validated.
+
+\section{Cryptanalysis and Robustness}\label{sec:robustness}
+
+\subsection{Domain Separation}
+
+The construction uses cSHAKE framing in several positions. Server derivation uses $\cfg$ as function name and $\sid$ as customization over secret $\mdk$. Device-leaf derivation uses an empty function name and $\kid$ as customization over secret $\sdk$. Channel-state derivation uses $\cfg$ as function name and $\Nh$ as customization over secret $\Kci$. The validation value uses public $\Nh$ as message input, secret $\Kci$ as function name, and secret $\STc$ as customization. These positions are part of the implemented construction and are modeled as cSHAKE framing rather than ordinary concatenation. A standards-oriented variant could strengthen separation further with explicit labels such as \texttt{satp.server}, \texttt{satp.device}, \texttt{satp.c2s}, and \texttt{satp.s2c}; the reference model uses the separation described here.
+
+\subsection{Metadata Exposure}
+
+The Connect Request is not encrypted. A passive observer learns the device key identity and client nonce. This is a deliberate tradeoff of the two-message design. Later authentication and application payloads are encrypted and authenticated, but packet length, timing, and connection metadata remain visible at the transport layer.
+
+\subsection{Credential Exposure}
+
+The client transmits its credential token over the encrypted SATP channel. If the device record is compromised, the adversary may obtain unused device leaves, $\STc$, and the credential token. This is endpoint compromise and is outside ordinary network security. Deployments should store device records in secure storage, rotate device credentials after suspected extraction, and treat loss of $\STc$ as a branch-level event.
+
+\subsection{Branch Compromise}
+
+Disclosure of $\sdk$ permits derivation of all device leaves for identities in the branch. If $\STc$ is also disclosed, an adversary can impersonate the branch server to devices that trust that secret. Because $\Nh$ is visible in recorded Connect Requests, disclosure of $\sdk$ permits recovery of past channel states for recorded sessions whose device identities are known. Epoch rotation and branch revocation are therefore necessary operational controls.
+
+\subsection{Randomness Failure}
+
+If a client reuses $\Nh$ with the same $\Kci$, the channel state and keystream repeat, which breaks confidentiality. If the device leaf is consumed exactly once, nonce reuse with the same leaf cannot occur through ordinary operation. The implementation must abort on random-generation failure and must persist leaf consumption in a manner resilient to power loss. The reference client erases the active leaf and advances the persisted key index before initiating the network connection, so a consumed leaf cannot be reused after a restart or crash; deployments should preserve that ordering.
+
+\section{Parameters and Implementation Considerations}\label{sec:implementation}
+
+\subsection{Analyzed Parameters}
+
+Table~\ref{tab:params} defines the SATP parameter set analyzed in this paper.
+
+\begin{table}[ht]
+\centering
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Parameter & Value & Meaning \\
+\midrule
+Device leaf size & 32 bytes & cSHAKE-derived device key $\Kci$ \\
+Server validation secret & 32 bytes & $\STc$, shared between branch server and devices \\
+Client nonce & 32 bytes & $\Nh$, sampled per establishment attempt \\
+Channel-state output & 128 bytes & $X$, split into four 32-byte fields \\
+Key-tree count & 1024 & Number of leaves per device record \\
+Packet header size & 21 bytes & Flag, length, sequence, and UTC time \\
+Header field order & little-endian & Serialization of multi-byte header fields \\
+AEAD tag size & 32 bytes & RCS-256/KMAC-256 authentication tag \\
+AEAD nonce size & 32 bytes & Per-direction nonce field of $X$ \\
+AEAD key size & 32 bytes & Per-direction key field of $X$ \\
+Sequence rule & strict $\mathsf{rxseq}+1$ & In-order delivery only; no sliding window \\
+Time window & $\pm60$ seconds & Packet timestamp freshness bound \\
+Credential token size & 32 bytes & Token $\cdev$ presented to the server callback \\
+Configuration string & \texttt{r01-satp-rcs256-keccak256} & 25-byte value bound into derivations \\
+\bottomrule
+\end{tabularx}
+\caption{SATP parameter set analyzed in this paper.}
+\label{tab:params}
+\end{table}
+
+\subsection{Implementation Alignment}
+
+Table~\ref{tab:mapping} maps modeled objects to implementation-level operations. The mapping supports traceability between the proof obligations and the concrete construction.
+
+\begin{table}[ht]
+\centering
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Modeled object & Symbol & Implementation-level operation \\
+\midrule
+Server-key derivation & $\sdk$ & cSHAKE-256 over $(\mdk,\cfg,\sid)$ at key-tree setup \\
+Device-leaf derivation & $\Kci$ & cSHAKE-256 over $(\sdk,\epsilon,\kid_j)$ per leaf \\
+Channel-state expansion & $X$ & cSHAKE-256 over $(\Kci,\cfg,\Nh)$ in key exchange \\
+Directional split & $K_{c\to s},N_{c\to s},K_{s\to c},N_{s\to c}$ & Byte offsets 0--63 and 64--127 of $X$ \\
+Server validation value & $\Hc$ & cSHAKE-256 over $(\Nh,\Kci,\STc)$ using SP 800-185 framing \\
+Channel AEAD & Enc/Dec & RCS-256/KMAC-256 duplex states, one per direction \\
+Header as AAD & -- & 21-byte serialized header bound on each packet \\
+Replay control & -- & strict $\mathsf{rxseq}+1$ check before tag verification \\
+Freshness window & -- & $\pm60$ second timestamp check before tag verification \\
+Credential verifier & $\vdev$ & $\vdev=\SCB(\cdev)$, compared by the server callback \\
+Single-use leaf & -- & on-disk leaf erased and index advanced before connect \\
+\bottomrule
+\end{tabularx}
+\caption{Mapping between modeled objects and implementation-level operations.}
+\label{tab:mapping}
+\end{table}
+
+\subsection{SCB Cost Parameters}
+
+The implementation exposes SCB cost constants used by credential-derivation and verification helpers. In the reference build these are set to the lowest cost class. This choice is acceptable only when the credential token is a high-entropy random value; for such a token the offline-guessing term is already negligible without memory-hard stretching. Deployments that derive credentials from lower-entropy secrets such as human-chosen passphrases must raise these cost parameters accordingly. The security analysis of credential-derived authentication must use the actual deployment cost parameters and the entropy of the underlying secret.
+
+\subsection{Serialization and Storage}
+
+SATP serializes master, server, and device key records into fixed-size binary records. These records contain long-term secret material and must be protected by the deployment environment. The base serialization format is not an encrypted storage container and should not be treated as a complete secure-storage system. Device records should be held in tamper-resistant memory, a secure element, encrypted local storage, or an equivalent mechanism appropriate to deployment risk.
+
+\subsection{Implementation Assurance}
+
+Publication-grade validation should include known-answer and negative-path tests for the following cases: deterministic derivation vectors for $\sdk$, $\Kci$, $X$, and $\Hc$; replayed Connect Requests; replayed established packets; wrong credential pairs; stale and future timestamps; sequence gaps; malformed length fields; altered header associated data; and corrupted authentication tags. These artifacts are validation requirements for an independently reproducible analysis, not additional assumptions of the protocol proof.
+
+\section{Related Work and Positioning}\label{sec:related}
+
+\subsection{Kerberos}
+
+Kerberos V5 is a symmetric-key network authentication protocol that relies on an online key distribution center issuing tickets and session keys. SATP uses no ticket-granting service during tunnel establishment; it relies on prior provisioning and deterministic server-side reconstruction of device leaves. This reduces online infrastructure but transfers responsibility to provisioning, credential storage, and device key-state management.
+
+\subsection{TLS 1.3}
+
+TLS 1.3 provides an authenticated transport protocol with transcript binding, negotiation, and support for ephemeral Diffie--Hellman and pre-shared-key modes. In ephemeral configurations TLS 1.3 provides forward secrecy that SATP does not claim. SATP removes public-key operations, certificate processing, and negotiation from the online path; the cost is narrower security, since compromise of branch material or a recorded device leaf can affect recorded sessions.
+
+\subsection{AEAD Interfaces}
+
+RFC 5116 defines an interface for authenticated encryption with associated data. SATP follows this model at the packet layer by authenticating the serialized header as associated data. The design adheres to the principle that unencrypted framing fields that influence decryption or state transitions must still be integrity-protected. The nonce-respecting requirement of AEAD interfaces is handled in SATP by fixing a per-direction nonce within a single forward-only channel state and by requiring that a $(\Kci,\Nh)$ pair not be reused.
+
+\subsection{Mobile AKA-Style Systems}
+
+Mobile authentication systems also rely on pre-provisioned symmetric secrets and challenge-response procedures. SATP resembles these systems in its use of provisioned device material, but differs in that the result of authentication directly initializes an application tunnel rather than merely authorizing network access, and in that replay and ordering checks are placed in the tunnel packet layer.
+
+\section{Deployment Guidance}\label{sec:deployment}
+
+\subsection{Provisioning}
+
+Provisioning must ensure that device identifiers are unique within the server branch, that key-tree records are generated with the correct server derivation key, and that the client receives the correct $\STc$ for its branch. The provisioning process should initialize device-key and server-side credential records atomically so that a device key and its verifier cannot diverge.
+
+\subsection{Persistent Leaf Consumption}
+
+Single-use leaf behavior depends on persistence. A client must advance serialized device-key state so that a consumed leaf cannot be reused after restart or power loss. If the persistent update fails, the connection attempt must be aborted. A server-side consumed-index database may be added by deployments that require independent rejection of replayed Connect Requests.
+
+\subsection{Credential Handling}
+
+The server authentication callback is security critical. It must validate message length, fetch the verifier corresponding to the supplied device identifier, compare using the constant-time SATP verification helper, and reject when lookup fails. A missing record must be treated as rejection, never as a zero-valued credential. Credential buffers should be erased after use.
+
+\subsection{Network Exposure}
+
+Internet-facing deployments should apply admission controls, timeouts, and connection limits. The protocol is most naturally suited to controlled-access networks, embedded systems, and private infrastructure where endpoint enrollment is administered centrally.
+
+\section{Limitations and Future Work}\label{sec:limitations}
+
+\subsection{No Perfect Forward Secrecy}
+
+SATP does not provide perfect forward secrecy. A recorded Connect Request contains $\Nh$, and the channel state is deterministic in $(\Kci,\cfg,\Nh)$. Later disclosure of $\Kci$ or $\sdk$ therefore allows reconstruction of past sessions. The defensible claim is single-use leaf containment and deterministic session separation, not public-key-style forward secrecy.
+
+\subsection{No Explicit Transcript Hash}
+
+SATP does not maintain a transcript hash analogous to TLS 1.3 or Noise. The cleartext $\kid$ and $\Nh$ are bound indirectly: they determine device-leaf reconstruction and channel-state derivation, and any modification prevents the encrypted confirmation value from authenticating under the client's expected receive state. This provides implicit handshake-field binding for the implemented two-message exchange, but it is weaker and less extensible than an explicit transcript hash. A standards-oriented revision should bind a canonical transcript hash into both the channel expansion and confirmation value.
+
+\subsection{No Server Nonce}
+
+The server contributes no fresh nonce to channel-state derivation. Session freshness rests on the client nonce and single-use leaf behavior. Adding a server nonce would remove the handshake-replay state-duplication concern and make the channel state depend on both endpoints.
+
+\subsection{Positional Direction Separation}
+
+The implemented key schedule separates channel directions by output position rather than by explicit labels. This is acceptable for the fixed implemented split but less robust than a labeled derivation in an extensible standard. A standards-oriented revision should add explicit direction labels for client-to-server and server-to-client key material.
+
+\subsection{Strict Ordering}
+
+SATP rejects out-of-order packets. This simplifies replay logic and suits reliable in-order streams, but it does not tolerate reordering. A datagram or lossy-transport variant would require a different replay-window and AEAD-state model.
+
+\subsection{Callback Trust Boundary}
+
+Client authentication is only as strong as the configured callback and credential store. A permissive callback, weak credential, or failed lookup not treated as rejection invalidates the client-authentication theorem. Future work may define a fully normative in-protocol credential record and verification procedure, removing the callback from the trusted computing base.
+
+\section{Conclusion}\label{sec:conclusion}
+
+SATP is a compact symmetric tunnel protocol for controlled environments with pre-provisioned device secrets. It uses a cSHAKE-based deterministic key hierarchy, a two-message tunnel-establishment exchange, a forward-only authenticated-encryption channel with the serialized header as associated data, strict in-order sequence processing, and post-tunnel callback-mediated client authentication. Under the assumptions stated in this paper, SATP provides server authentication with implicit handshake-field binding, callback-mediated client authentication, channel confidentiality, ciphertext integrity, and strict in-order replay rejection, with advantage terms reducing the properties to framed cSHAKE pseudorandomness and to the confidentiality and integrity of the RCS-256 AEAD.
+
+The guarantees are intentionally scoped. SATP does not provide perfect forward secrecy, transcript-bound authenticated key exchange, reordering-tolerant replay windows, algorithm negotiation, or anonymity. Its value is efficient symmetric security in systems where provisioning is already part of the deployment model and where the cost or complexity of public-key mechanisms is undesirable. Correct deployment requires strong protection of device records, reliable leaf consumption, credential-store integrity, callback correctness, and operational rate limiting. Within those constraints, SATP is a clear and analyzable symmetric alternative for post-quantum-oriented secure channels.
+
+\clearpage
+\begin{thebibliography}{10}
+
+\bibitem{satp-spec}
+QRCS Corporation. \emph{Symmetric Authenticated Tunneling Protocol (SATP) Technical Specification}. Quantum Resistant Cryptographic Solutions Corporation, 2025. \url{https://www.qrcscorp.ca/documents/satp_specification.pdf}.
+
+\bibitem{satp-source}
+QRCS Corporation. \emph{SATP Source Code Repository}. Quantum Resistant Cryptographic Solutions Corporation. \url{https://github.com/QRCS-CORP/SATP}.
+
+\bibitem{fips202}
+National Institute of Standards and Technology. \emph{FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions}. U.S. Department of Commerce, 2015. \url{https://doi.org/10.6028/NIST.FIPS.202}.
+
+\bibitem{sp800185}
+J. Kelsey, S. Chang, and R. Perlner. \emph{NIST SP 800-185: SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash, and ParallelHash}. National Institute of Standards and Technology, 2016. \url{https://doi.org/10.6028/NIST.SP.800-185}.
+
+\bibitem{rfc5116}
+D. McGrew. \emph{RFC 5116: An Interface and Algorithms for Authenticated Encryption}. Internet Engineering Task Force, 2008. \url{https://www.rfc-editor.org/rfc/rfc5116}.
+
+\bibitem{bellare-namprempre}
+M. Bellare and C. Namprempre. \emph{Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm}. Cryptology ePrint Archive, Report 2000/025, 2000. \url{https://eprint.iacr.org/2000/025}.
+
+\bibitem{tls13}
+E. Rescorla. \emph{RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3}. Internet Engineering Task Force, 2018. \url{https://www.rfc-editor.org/rfc/rfc8446}.
+
+\bibitem{kerberos}
+C. Neuman, T. Yu, S. Hartman, and K. Raeburn. \emph{RFC 4120: The Kerberos Network Authentication Service (V5)}. Internet Engineering Task Force, 2005. \url{https://www.rfc-editor.org/rfc/rfc4120}.
+
+\bibitem{keyed-sponge}
+G. Bertoni, J. Daemen, M. Peeters, and G. Van Assche. \emph{On the Security of the Keyed Sponge Construction}. Symmetric Key Encryption Workshop, 2011.
+
+\bibitem{rogaway-aead}
+P. Rogaway. Authenticated-encryption with associated-data. In \emph{Proceedings of the 9th ACM Conference on Computer and Communications Security}, pages 98--107, 2002. \url{https://doi.org/10.1145/586110.586125}.
+
+\end{thebibliography}
+
+\end{document}

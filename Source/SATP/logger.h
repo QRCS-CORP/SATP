@@ -49,6 +49,9 @@
  * Contact: contact@qrcscorp.ca
  */
 
+/*! \def SATP_LOGGER_H
+ * \brief Header inclusion guard.
+ */
 #ifndef SATP_LOGGER_H
 #define SATP_LOGGER_H
 
@@ -59,7 +62,7 @@
  * \brief SATP logging functions.
  *
  * \details
- * This header file defines the internal logging functions for the Quantum Secure Messaging Protocol (SATP).
+ * This header file defines the internal logging functions for the Symmetric Authenticated Tunneling Protocol (SATP).
  * The logging subsystem provides basic functionality to create, manage, and inspect log files. These functions
  * allow the SATP system to record operational events, errors, and other informational messages which can be used
  * for debugging and monitoring purposes.
@@ -106,14 +109,16 @@ static const char SATP_LOGGER_FILE[] = "satp.log";
  */
 static const char SATP_LOGGER_HEAD[] = "SATP Version 1.1a";
 
-/**
- * \brief Dispose of the logger.
- *
- * \details
- * Flushes any pending state, destroys the mutex created during initialisation,
- * and resets all internal logger state. This function must be called once when
- * the logging subsystem is no longer required, typically at application shutdown.
- * Calling any other logger function after dispose results in undefined behaviour.
+/*! \brief Acquire a diagnostic reference for a native session.
+ * \note Pair each acquisition with a release; operations are serialized within the process.
+ */
+void satp_logger_acquire(void);
+
+/*! \brief Release a native diagnostic reference after worker completion. */
+void satp_logger_release(void);
+
+/*! \brief Clear the explicit configuration and disable logging until reconfigured.
+ * \note Safe to repeat. Does not destroy the process-lifetime lock or native references.
  */
 void satp_logger_dispose(void);
 
@@ -134,7 +139,8 @@ bool satp_logger_exists(void);
  * This function initializes the logging subsystem by setting the log file path and creating the log file if it does not
  * already exist. The default header (\c SATP_LOGGER_HEAD) is written to the log file upon initialization.
  *
- * \param path The file path or directory where the log file should be created.
+ * \param path Borrowed null-terminated filename; NULL selects the default, empty disables logging.
+ * \note Reinitialization replaces the configuration atomically within this process. Unavailable destinations disable logging; no fallback for an explicit filename.
  */
 void satp_logger_initialize(const char* path);
 
@@ -152,7 +158,7 @@ void satp_logger_print(void);
  *
  * \details
  * This function reads the content of the SATP log file and copies it into the specified output buffer.
- * The caller must ensure that the output buffer is large enough to hold the log data, up to \c otplen bytes.
+ * The caller provides \c otplen bytes. Unused bytes are cleared; a full buffer is not necessarily null-terminated.
  *
  * \param output A pointer to the buffer where the log content will be stored.
  * \param otplen The size, in bytes, of the output buffer.
@@ -163,7 +169,7 @@ void satp_logger_read(char* output, size_t otplen);
  * \brief Reset the SATP log.
  *
  * \details
- * This function erases all the contents of the SATP log file, effectively resetting it to an empty state.
+ * This function replaces the SATP log file with its initial header. It does not securely erase historical disk contents.
  * This operation is useful for clearing old log data before starting a new session.
  */
 void satp_logger_reset(void);
@@ -183,7 +189,7 @@ size_t satp_logger_size(void);
  *
  * \details
  * This function writes the specified log message to the SATP log file. The message should be a null-terminated string,
- * and its length should not exceed \c SATP_LOGGING_MESSAGE_MAX characters.
+ * and its length must be between 1 and \c SATP_LOGGING_MESSAGE_MAX bytes. Do not supply secrets.
  *
  * \param message [const] The log message to be written.
  *
@@ -191,21 +197,10 @@ size_t satp_logger_size(void);
  */
 bool satp_logger_write(const char* message);
 
-/**
- * \brief Run a manual test of the SATP logger functions.
- *
- * \details
- * This function performs a series of tests on the SATP logging subsystem. The test routine includes:
- *
- * - Initializing the logger with a test path.
- * - Writing one or more test messages to the log.
- * - Reading and printing the log content.
- * - Resetting the log and verifying that it has been cleared.
- * - Checking the reported log file size.
- *
- * The function returns true if all logger operations work as expected.
- *
- * \return Returns true if all logger tests succeed; otherwise, false.
+/*! \brief Legacy declaration for a manual logger test.
+ * \return Intended to return true on success.
+ * \warning No definition is present in this native source snapshot. Do not call
+ * this declaration until the separate regression test project provides a supported test entry point.
  */
 bool satp_logger_test(void);
 

@@ -49,6 +49,9 @@
  * Contact: contact@qrcscorp.ca
  */
 
+/*! \def SATP_COMMON_H
+ * \brief Header inclusion guard.
+ */
 #ifndef SATP_COMMON_H
 #define SATP_COMMON_H
 
@@ -62,22 +65,21 @@
 
 /**
 * \internal
-* \file skdpcommon.h
+* \file satpcommon.h
 * \brief This file contains common definitions
-* \endcode
 */
 
 /** \cond DOXYGEN_IGNORE */
 
 /*!
-\def SATP_DLL_API
+ * \def SATP_DLL_API
 * \brief Enables the dll api exports
 */
 #if defined(_DLL)
 #	define SATP_DLL_API
 #endif
 /*!
-\def SATP_EXPORT_API
+ * \def SATP_EXPORT_API
 * \brief The api export prefix
 */
 #if defined(SATP_DLL_API)
@@ -121,7 +123,8 @@
 #ifdef SATP_DEBUG_MODE
   /*!
    * \def SATP_ASSERT
-   * \brief Define the assert function and guarantee it as debug only.
+   * \brief Enable debug assertions; the expression is not evaluated in release builds.
+   * \param expr Expression to check in a debug build.
    */
 #  define SATP_ASSERT(expr) assert(expr)
 #else
