@@ -4,20 +4,20 @@ This native Visual Studio and independent CMake/CTest project exercises the cumu
 
 ## Layout and prerequisites
 
-Extract the changed-files archive into the SATP solution root, leaving `Test/` beside `SATP/`. The Visual Studio integration overlay adds `SATPTest` to `SATP.sln`. The standalone CMake build remains available. `QSC_ROOT` must name the native QSC source directory containing `qsccommon.h` (not its parent directory). It is never downloaded or edited by the build. `SATP_ROOT` defaults to the sibling `SATP/` directory. CMake 3.20 or later and a C11 compiler are required. The test build compiles a fixed list of 28 QSC dependency modules, not the complete QSC library or its wrappers.
+The repository contains `Source/Test/` beside `Source/SATP/`. The `Source/SATP.sln` solution includes `SATPTest`. The standalone CMake build remains available. `QSC_ROOT` must name the native QSC source directory containing `qsccommon.h` (not its parent directory). It is never downloaded or edited by the build. `SATP_ROOT` defaults to the sibling `SATP/` directory. CMake 3.20 or later and a C11 compiler are required. The test build compiles a fixed list of 28 QSC dependency modules, not the complete QSC library or its wrappers.
 
 Pinned QSC archive SHA-256: `680a501706530abba7e38fe1d134d4ae870d9ce4d580cb9232249448bf0bf48d`.
 
 ## Linux, GCC, scalar
 
-From the SATP solution root, where QSC is a sibling project:
+From the repository's `Source/` directory, with QSC as a sibling repository:
 
 ```sh
-cmake -S SATPTest -B build/satptest-rcs -DQSC_ROOT=../QSC/QSC -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release -DSATP_CIPHER=RCS -DSATP_ISA=SCALAR
+cmake -S Test -B build/satptest-rcs -DQSC_ROOT=../../QSC/Source/QSC -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release -DSATP_CIPHER=RCS -DSATP_ISA=SCALAR
 cmake --build build/satptest-rcs --parallel
 ctest --test-dir build/satptest-rcs -V --output-on-failure
 
-cmake -S SATPTest -B build/satptest-gcm -DQSC_ROOT=../QSC/QSC -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release -DSATP_CIPHER=AES-GCM -DSATP_ISA=SCALAR
+cmake -S Test -B build/satptest-gcm -DQSC_ROOT=../../QSC/Source/QSC -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release -DSATP_CIPHER=AES-GCM -DSATP_ISA=SCALAR
 cmake --build build/satptest-gcm --parallel
 ctest --test-dir build/satptest-gcm -V --output-on-failure
 ```
@@ -26,28 +26,28 @@ Use absolute paths for `QSC_ROOT` if the source tree is laid out differently. Us
 
 ## Windows / Visual Studio 2022 (native solution)
 
-Open `SATP.sln`, select Debug or Release and x64 or x86, and set `SATPTest` as the startup project. Build the solution and press F5 (or Ctrl+F5). The native project references the existing SATP and sibling QSC static library projects, using their matching configuration. It does not build separate copies of either library. The existing default cipher configuration is inherited from the SATP headers. If selecting an alternate cipher or ISA through preprocessor or compiler settings, keep the test project and all linked libraries consistent; alternatively use the independent CMake configurations below.
+Open `SATP.sln`, select Debug or Release and x64 or x86, and set `SATPTest` as the startup project. Build the solution and press F5 (or Ctrl+F5). The native project references the existing SATP and sibling QSC static library projects, using their matching configuration. It does not build separate copies of either library. The shared MSBuild `SATPCipher` property defaults to `RCS`; set `/p:SATPCipher=AES-GCM` for the alternate profile. Outputs are separated by cipher. Keep the QSC and SATP ISA settings consistent; use independent CMake configurations for accelerated builds.
 
 The project debugger runs with the executable output directory as its working directory and supplies a disposable `satptest-diagnostic.log` filename plus `--interactive`. The test refuses to overwrite an existing diagnostic file; inspect or relocate a retained test file before rerunning. To execute noninteractively, invoke `SATPTest.exe` with a fresh diagnostic filename in a pre-created private disposable directory and omit `--interactive`. No post-build test is run automatically. The legacy solution ARM configurations map the existing SATP library to x64, so the new test project is excluded from ARM solution builds until that configuration is reconciled separately.
 
-The native Visual Studio project has been structurally checked, but has not been built or run with MSVC.
+The current hosted qualification workflow exercises the supported Windows build and native regression.
 
-## Windows / Visual Studio (independent CMake recipe, not executed)
+## Windows / Visual Studio (independent CMake recipe)
 
-From the solution root in a developer PowerShell, with the installed VS 2022 generator:
+From the repository's `Source/` directory in a developer PowerShell, with the installed VS 2022 generator:
 
 ```powershell
-cmake -S SATPTest -B build/satptest-vs-rcs -G "Visual Studio 17 2022" -A x64 -DQSC_ROOT="../QSC/QSC" -DSATP_CIPHER=RCS -DSATP_ISA=SCALAR
+cmake -S Test -B build/satptest-vs-rcs -G "Visual Studio 17 2022" -A x64 -DQSC_ROOT="../../QSC/Source/QSC" -DSATP_CIPHER=RCS -DSATP_ISA=SCALAR
 cmake --build build/satptest-vs-rcs --config Release
 ctest --test-dir build/satptest-vs-rcs -C Release -V --output-on-failure
 ```
 
-The generated solution is independent of the production solution. Repeat using a separate build directory and `SATP_CIPHER=AES-GCM`. Windows/MSVC build, linker and runtime qualification remain open; these instructions are not evidence of a Windows pass.
+The generated solution is independent of the production solution. Repeat using a separate build directory and `SATP_CIPHER=AES-GCM`. See the current repository workflow for build and execution evidence.
 
 ## Sanitizer recipe (Clang on Linux)
 
 ```sh
-cmake -S SATPTest -B build/satptest-san-rcs -DQSC_ROOT=../QSC/QSC -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Debug -DSATP_CIPHER=RCS -DSATP_ISA=SCALAR '-DCMAKE_C_FLAGS=-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all'
+cmake -S Test -B build/satptest-san-rcs -DQSC_ROOT=../../QSC/Source/QSC -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Debug -DSATP_CIPHER=RCS -DSATP_ISA=SCALAR '-DCMAKE_C_FLAGS=-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all'
 cmake --build build/satptest-san-rcs --parallel
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build/satptest-san-rcs -V --output-on-failure
 ```

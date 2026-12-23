@@ -21,3 +21,7 @@ The native `Source/Test/Live` harness is opt-in and Linux-only because the liste
 5. Optional `SATPAssuranceFuzz`: Clang libFuzzer packet-header target (not an ordinary CTest target).
 
 See [Release Gates](RELEASE_GATES.md) and [Evidence](Evidence/README.md).
+
+## Current engineering repair record
+
+See [QPA-SATP-01](QPA-SATP-01.md) for the six-profile native regression and current build corrections.

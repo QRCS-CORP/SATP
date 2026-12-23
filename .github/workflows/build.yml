@@ -1,29 +1,76 @@
 name: Public SATP Core Qualification
+
 on:
   push:
-    branches: [main]
+    branches: [main, repair/qpa-satp-01]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  linux:
-    runs-on: ubuntu-latest
+  core:
+    name: SATP ${{ matrix.os }} / ${{ matrix.cipher }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest]
         cipher: [RCS, AES-GCM]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Checkout pinned QSC
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: QRCS-CORP/QSC
           ref: 4889ff080750cbbe490b18253040201a38863736
           path: qsc-src
-      - name: Install build prerequisites
+          persist-credentials: false
+      - name: Record QSC revision
+        run: git -C qsc-src rev-parse HEAD
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Install Linux build prerequisites
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libssl-dev
       - name: Configure
-        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_ROOT="$GITHUB_WORKSPACE/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}"
+        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_ROOT="${{ github.workspace }}/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}"
       - name: Build
         run: cmake --build build/ci --parallel
       - name: Test
-        run: ctest --test-dir build/ci --output-on-failure --no-tests=error
+        run: ctest --test-dir build/ci --output-on-failure --no-tests=error --output-junit results.xml
+      - name: Verify Source entry point
+        shell: bash
+        run: |
+          cmake -S Source -B build/source-layout -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_ROOT="${{ github.workspace }}/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}"
+          cmake --build build/source-layout --parallel
+          ctest --test-dir build/source-layout --output-on-failure --no-tests=error --output-junit results.xml
+      - name: Qualify Visual Studio solution
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $layout = Join-Path $env:RUNNER_TEMP "SATP-msbuild-${{ matrix.cipher }}"
+          $sdk = Join-Path $layout 'SATP'
+          $qsc = Join-Path $layout 'QSC\Source'
+          New-Item -ItemType Directory -Force -Path $sdk,$qsc | Out-Null
+          Copy-Item -Recurse Source (Join-Path $sdk 'Source')
+          Copy-Item -Recurse qsc-src/Source/QSC (Join-Path $qsc 'QSC')
+          & msbuild.exe (Join-Path $sdk 'Source/SATP.sln') /m /p:Configuration=Release /p:Platform=x64 /p:SATPCipher=${{ matrix.cipher }}
+          if ($LASTEXITCODE -ne 0) { throw 'Visual Studio solution build failed' }
+          $bin = Join-Path $sdk 'build\msvc\x64\Release\${{ matrix.cipher }}'
+          & (Join-Path $bin 'SATPTest.exe') (Join-Path $bin 'diagnostic.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Visual Studio SATPTest failed' }
+      - name: Preserve CTest evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SATP-${{ matrix.os }}-${{ matrix.cipher }}-evidence
+          path: |
+            build/**/results.xml
+            build/**/Testing/Temporary/LastTest.log
+          if-no-files-found: warn

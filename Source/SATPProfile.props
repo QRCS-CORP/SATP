@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <SATPCipher Condition="'$(SATPCipher)' == ''">RCS</SATPCipher>
+    <SATPCipherDefinition Condition="'$(SATPCipher)' == 'AES-GCM'">SATP_USE_AES_GCM_ENCRYPTION;</SATPCipherDefinition>
+    <OutDir>$(MSBuildThisFileDirectory)..\build\msvc\$(Platform)\$(Configuration)\$(SATPCipher)\</OutDir>
+    <IntDir>$(OutDir)obj\$(MSBuildProjectName)\</IntDir>
+  </PropertyGroup>
+  <Target Name="ValidateSATPCipher" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(SATPCipher)' != 'RCS' And '$(SATPCipher)' != 'AES-GCM'" Text="SATPCipher must be RCS or AES-GCM." />
+  </Target>
+</Project>

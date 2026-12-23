@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.12.35521.163
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "QSC", "..\QSC\QSC\QSC.vcxproj", "{39B40E5F-DD73-43A6-B1C7-3E3B5E39D84A}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "QSC", "..\..\QSC\Source\QSC\QSC.vcxproj", "{39B40E5F-DD73-43A6-B1C7-3E3B5E39D84A}"
 EndProject
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SATP", "SATP\SATP.vcxproj", "{0E117AC1-2D72-48EC-B3D7-EC5FE4557EDD}"

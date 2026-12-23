@@ -8,11 +8,11 @@ Use only an isolated evaluation host with the native SATP port available and no 
 
 ## Build and run (Linux)
 
-From the SATP solution root, substitute the actual absolute directory containing `qsccommon.h`:
+From the repository's `Source/` directory, substitute the actual absolute directory containing `qsccommon.h`:
 
 ```sh
 cmake -S Test/Live -B build/satplive-rcs \
-  -DQSC_ROOT=/absolute/path/to/QSC/QSC \
+  -DQSC_ROOT=/absolute/path/to/QSC/Source/QSC \
   -DCMAKE_BUILD_TYPE=Release -DSATP_CIPHER=RCS \
   -DSATP_ISA=SCALAR -DSATP_ENABLE_LIVE_TESTS=ON
 cmake --build build/satplive-rcs --parallel
