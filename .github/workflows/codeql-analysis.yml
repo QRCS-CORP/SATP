@@ -58,7 +58,7 @@ jobs:
           openssl_root="$(brew --prefix openssl)"
           crypto_library="$openssl_root/lib/libcrypto.dylib"
           lipo -archs "$crypto_library"
-          lipo -verify_arch "$target_arch" "$crypto_library"
+          lipo "$crypto_library" -verify_arch "$target_arch"
           echo "SATP_MACOS_ARCH=$target_arch" >> "$GITHUB_ENV"
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
@@ -75,7 +75,7 @@ jobs:
         shell: bash
         run: |
           lipo -archs build/Source/Assurance/SATPAssuranceOpenSSL
-          lipo -verify_arch "$SATP_MACOS_ARCH" build/Source/Assurance/SATPAssuranceOpenSSL
+          lipo build/Source/Assurance/SATPAssuranceOpenSSL -verify_arch "$SATP_MACOS_ARCH"
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
