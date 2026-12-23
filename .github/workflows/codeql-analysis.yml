@@ -44,9 +44,38 @@ jobs:
         with:
           arch: x64
       - name: Configure SATP
+        if: runner.os != 'macOS'
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_ROOT="${{ github.workspace }}/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}"
+      - name: Configure SATP on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          case "$RUNNER_ARCH" in
+            ARM64) target_arch=arm64 ;;
+            X64) target_arch=x86_64 ;;
+            *) echo "Unsupported macOS runner architecture: $RUNNER_ARCH" >&2; exit 1 ;;
+          esac
+          openssl_root="$(brew --prefix openssl)"
+          crypto_library="$openssl_root/lib/libcrypto.dylib"
+          lipo -archs "$crypto_library"
+          lipo -verify_arch "$target_arch" "$crypto_library"
+          echo "SATP_MACOS_ARCH=$target_arch" >> "$GITHUB_ENV"
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DQSC_ROOT="${{ github.workspace }}/qsc-src/Source/QSC" \
+            -DSATP_CIPHER="${{ matrix.cipher }}" \
+            -DCMAKE_OSX_ARCHITECTURES="$target_arch" \
+            -DOPENSSL_ROOT_DIR="$openssl_root" \
+            -DOPENSSL_INCLUDE_DIR="$openssl_root/include" \
+            -DOPENSSL_CRYPTO_LIBRARY="$crypto_library"
       - name: Build native library and assurance
         run: cmake --build build
+      - name: Verify macOS reference executable architecture
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          lipo -archs build/Source/Assurance/SATPAssuranceOpenSSL
+          lipo -verify_arch "$SATP_MACOS_ARCH" build/Source/Assurance/SATPAssuranceOpenSSL
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
