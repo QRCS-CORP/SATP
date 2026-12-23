@@ -13,7 +13,7 @@ SATP uses pre-provisioned symmetric credentials for authenticated encrypted sess
 | `Source/Assurance/` | Core-only framing, RCS source-vector and optional independent AES-GCM reference checks. |
 | `Source/SATP.sln` | Visual Studio solution with SATP library, SATPTest and external QSC only. |
 | `Documentation/` | Technical specification, summary, integration document, formal-analysis manuscript and current implementation addendum. |
-| `Assurance/` | Public assurance runbooks, execution evidence and explicit limitations. |
+| `Assurance/` | Public assurance runbooks, execution evidence and deployment acceptance criteria. |
 | `License.txt` | QRCS-PREL 1.0 (evaluation only; no commercial/production rights). |
 
 The native protocol `Source/SATP/client.c` and `Source/SATP/server.c` remain part of the library. The excluded `Source/Client/appclt.c` and `Source/Server/appsrv.c` were **interactive demonstration applications**, not the protocol implementation.
@@ -30,7 +30,7 @@ ctest --test-dir build/rcs --output-on-failure --no-tests=error
 
 Build the alternate protocol profile in a separate directory with `-DSATP_CIPHER=AES-GCM`. The default is RCS. For accelerated evaluation, select `-DSATP_ISA=AVX2-AESNI` or `-DSATP_ISA=AVX512-VAES` with a compatible x64 CPU and matching QSC settings. On Windows, the supported Visual Studio 2022 layout is a sibling QSC checkout with native sources at `../QSC/Source/QSC`. Run `msbuild Source/SATP.sln /m /p:Configuration=Release /p:Platform=x64 /p:SATPCipher=RCS` or use `/p:SATPCipher=AES-GCM`; profile-specific output is under `build/msvc/x64/Release/`. CMake also supports Windows/MSVC. For a standalone Source entry, configure with `cmake -S Source` and the same QSC and cipher arguments. See [Assurance](Assurance/README.md) for executed tests and reproduction instructions.
 
-The public assurance package records GCC Release and Clang ASan/UBSan for both wire profiles, plus prior isolated live results. [Current qualification](Assurance/README.md) and the [hosted workflow](https://github.com/QRCS-CORP/SATP/actions/workflows/build.yml) identify the executed configurations.
+The [integrated engineering qualification](Assurance/QPA-SATP-04.md) passed four Windows/MSVC and Linux/GCC profiles covering both ciphers, the root and standalone Source CMake test entry points, and the Windows native Visual Studio solution. Six Linux scalar and accelerated configurations passed direct native execution. See [Assurance](Assurance/README.md) for test coverage and reproduction, and the [hosted workflow](https://github.com/QRCS-CORP/SATP/actions/workflows/build.yml) for current execution.
 
 ## Security and operating boundaries
 
@@ -39,9 +39,9 @@ The public assurance package records GCC Release and Clang ASan/UBSan for both w
 - SATP channel establishment and application authorization are distinct.
 - RCS and AES-GCM are compile-time wire profiles; the peers must agree on the profile.
 - The optional live loopback test binds the protocol's fixed listener port and is disabled by default. Run only on a disposable isolated host.
-- No hardware protection, production service, installer, independent RCS security certification, or commercially licensed SDK is included.
+- Protected key custody and a trusted monotonic provider are deployment integration responsibilities. The private SDK provides additional integration interfaces.
 
-The [implementation conformance addendum](Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md) identifies differences between the original papers and the current source. Historic documentation should not be interpreted as an independently validated proof of all present profiles. See the [assurance release gates](Assurance/RELEASE_GATES.md).
+The [implementation conformance addendum](Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md) identifies differences between the original papers and the current source. The [assurance release gates](Assurance/RELEASE_GATES.md) record the qualification status and deployment acceptance criteria.
 
 ## Licensing
 

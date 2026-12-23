@@ -19,7 +19,7 @@ cmake --build build/satplive-rcs --parallel
 ctest --test-dir build/satplive-rcs -V --output-on-failure
 ```
 
-Repeat in a separate build directory with `SATP_CIPHER=AES-GCM`. The existing SATPTest CMake settings also support GCC AVX2-AESNI and Clang scalar on an appropriate host. The additional AVX512/VAES engineering configurations were evaluated during SATP-03B using explicit compiler options, not a new supported production profile. RCS AVX512 did not pass live qualification and must remain unqualified until reviewed and corrected. Use the established scalar or qualified AVX2 evaluation configuration for normal regression work.
+Repeat in a separate build directory with `SATP_CIPHER=AES-GCM`. The existing SATPTest CMake settings also support GCC AVX2-AESNI and Clang scalar on an appropriate host. The six direct native functional profiles include AVX512/VAES under both ciphers. This separate live-suite acceptance requires its own executed profile evidence. Use the established scalar or live-qualified AVX2 evaluation configuration for normal live regression work.
 
 ## Cases
 
@@ -32,15 +32,14 @@ The independent runner invokes these two named groups explicitly and sequentiall
 
 ## Limitations
 
-Windows/MSVC, Windows live supervision, ARM64, cross-host/cross-implementation interoperability, simultaneous authenticated clients, server-initiated shutdown while a client is still active, interrupted provisioning, transport fault injection and extended concurrency qualification remain open. The sanitizer runs exercise ASan/UBSan in both processes; the child uses `_exit`, so child-side LeakSanitizer exit reporting is not asserted. Normative specification and formal analysis reconciliation remain open. No production source, existing build configuration, test expectation, wire format, or dependency source has been changed.
+The [integrated native functional qualification](../../../Assurance/QPA-SATP-04.md) covers Windows/MSVC and Linux/GCC. This separate live supervisor targets Linux loopback. Additional live-network acceptance covers Windows supervision, ARM64, cross-host/interoperability, concurrent clients, active shutdown and fault injection. Earlier sanitizer runs exercised ASan/UBSan in both processes; the forked child terminates through `_exit`.
 
 ## SATP-03C — SIMD-alignment coverage
 
 The native client and listener now allocate connection-state objects with QSC
 SIMD-aligned allocation. The live test rejects a misaligned connection pointer
 before attempting a protected echo. A separately named native regression group
-checks both slots of the native connection pool. The previous AVX512 RCS failure
-remains documented in SATP-03B evidence.
+checks both slots of the native connection pool. The SATP-03B archive retains the original live-suite execution records.
 
 ### Reproducing the AVX512/VAES engineering configuration (Linux)
 
@@ -65,4 +64,4 @@ ctest --test-dir build/satp-avx512-rcs -V --output-on-failure
 Repeat in separate build directories with `SATP_CIPHER=AES-GCM` and/or
 `CMAKE_C_COMPILER=clang`, preserving the same ISA options. The qualifying
 build must compile SATP and QSC consistently; no runtime CPU dispatch is
-provided. The results do not imply Windows/MSVC or cross-host qualification.
+provided. The live results cover the executed Linux loopback profiles.

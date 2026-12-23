@@ -1,0 +1,68 @@
+{
+  "campaign": "QPA-SATP-04",
+  "date": "2026-12-22",
+  "repository": "QRCS-CORP/SATP",
+  "qualified_commit": "f226ef9500d8d7e884cdb7e24617da456b3db589",
+  "qualified_tree": "c0088470db329b80abdc211d44edca7fe7c4242c",
+  "qsc_commit": "4889ff080750cbbe490b18253040201a38863736",
+  "repair_branch_run": 51227138999,
+  "main_run": 51228726927,
+  "functional_qualification": "PASS",
+  "profiles": [
+    {
+      "platform": "Linux / GCC",
+      "cipher": "RCS",
+      "job_id": 158236506216,
+      "artifact_id": 17618154671,
+      "conclusion": "success"
+    },
+    {
+      "platform": "Linux / GCC",
+      "cipher": "AES-GCM",
+      "job_id": 158236506427,
+      "artifact_id": 17619500879,
+      "conclusion": "success"
+    },
+    {
+      "platform": "Windows / MSVC",
+      "cipher": "RCS",
+      "job_id": 158236506565,
+      "artifact_id": 17619093704,
+      "conclusion": "success"
+    },
+    {
+      "platform": "Windows / MSVC",
+      "cipher": "AES-GCM",
+      "job_id": 158236506563,
+      "artifact_id": 17619776417,
+      "conclusion": "success"
+    }
+  ],
+  "public_ctest": {
+    "root_targets_per_profile": 4,
+    "root_passed_per_profile": 4,
+    "source_targets_per_profile": 4,
+    "source_passed_per_profile": 4,
+    "windows_msvc_native_named_groups_passed_per_profile": 12
+  },
+  "local_functional": {
+    "compiler": "GCC 14.2.0",
+    "platform": "Linux x64",
+    "isa": [
+      "SCALAR",
+      "AVX2-AESNI",
+      "AVX512-VAES"
+    ],
+    "ciphers": [
+      "RCS",
+      "AES-GCM"
+    ],
+    "profiles_passed": 6
+  },
+  "codeql": {
+    "status": "awaiting_execution",
+    "workflow": "https://github.com/QRCS-CORP/SATP/actions/workflows/codeql-analysis.yml",
+    "configured_profiles": 6
+  },
+  "engineering_review": "functional_complete_codeql_execution_outstanding"
+}

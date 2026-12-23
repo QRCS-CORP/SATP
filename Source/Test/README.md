@@ -1,12 +1,12 @@
 # SATPTest — Native regression suite (SATP-03)
 
-This native Visual Studio and independent CMake/CTest project exercises the cumulative SATP-02F native implementation with the QSC source supplied as `QSC(20261213-014741).zip`. Apply SATP-02A through SATP-02F before using this project. It is a research/evaluation regression project, not a commercial release or a protocol security certification.
+This native Visual Studio and independent CMake/CTest project exercises the integrated SATP native implementation with the pinned QSC source. The [integrated qualification](../../Assurance/QPA-SATP-04.md) records exact revisions and results.
 
 ## Layout and prerequisites
 
 The repository contains `Source/Test/` beside `Source/SATP/`. The `Source/SATP.sln` solution includes `SATPTest`. The standalone CMake build remains available. `QSC_ROOT` must name the native QSC source directory containing `qsccommon.h` (not its parent directory). It is never downloaded or edited by the build. `SATP_ROOT` defaults to the sibling `SATP/` directory. CMake 3.20 or later and a C11 compiler are required. The test build compiles a fixed list of 28 QSC dependency modules, not the complete QSC library or its wrappers.
 
-Pinned QSC archive SHA-256: `680a501706530abba7e38fe1d134d4ae870d9ce4d580cb9232249448bf0bf48d`.
+Current QSC revision: `4889ff080750cbbe490b18253040201a38863736`. The original SATP-03 archive digest remains in its historical evidence.
 
 ## Linux, GCC, scalar
 
@@ -73,7 +73,7 @@ Every group is a separately named C function with a direct, sequential invocatio
 | 11 | Disabled logger and repeatable disposal | Local diagnostic state |
 | 12 | Native connection-pool SIMD alignment | Two disposable pool slots; ISA-specific alignment |
 
-The protected record group is an agreement test using the actual native implementation on both sides. It is not independent cryptographic validation, a KAT or a handshake test. Credential consumption is in memory; it does not prove durable state or anti-rollback properties. Allocation failures encountered by the test are reported; injection coverage is not claimed. Live IPv4/IPv6 establishment and application admission, active shutdown, concurrency, cross-host operation, fault injection, extended parser qualification, independent reference vectors, Windows/MSVC, ARM64 and AVX512 remain open. The native specification and formal analysis were unavailable for normative reconciliation. The test integration does not modify production sources, existing project settings or dependency files; only the solution membership, test project files and this README are updated.
+The protected-record group verifies native implementation agreement. In-memory credential consumption and allocation lifecycle are covered by the named fixtures. The integrated Windows/MSVC and Linux/GCC native tests passed for both cipher profiles. The local Linux scalar, AVX2-AESNI and AVX512-VAES regressions also passed for both profiles. See [integrated qualification](../../Assurance/QPA-SATP-04.md) and the [separate live regression](Live/README.md) for network test scope and deployment evidence.
 
 ## SATP-03C — AVX512 alignment regression
 

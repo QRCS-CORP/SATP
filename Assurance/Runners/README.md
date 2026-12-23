@@ -1,5 +1,5 @@
 # Public SATP assurance runners
 
-`run_linux.sh` is exercised by the release maintainer and writes local evidence logs beneath `build/assurance/`. `run_windows.ps1` is a proposed Windows runner and **has not yet been executed**; Windows/MSVC acceptance is open.
+`run_linux.sh` runs the public core qualification and writes logs beneath `build/assurance/`. The companion `run_windows.ps1` provides a local Windows runner. The [integrated qualification](../QPA-SATP-04.md) verifies Windows/MSVC and Linux/GCC through the hosted CMake workflow and Windows native Visual Studio solution.
 
-The QSC source must be supplied separately, with the architecture/profile matching the entire build. The wrapper does not fetch dependencies or alter them. Do not compare a different Git/QSC branch without documenting its identity.
+Supply the pinned QSC source separately with matching architecture and cipher settings. Record the exact SATP and QSC revisions with the test output.
