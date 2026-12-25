@@ -1,0 +1,57 @@
+name: SATP PA macOS CodeQL residual
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+jobs:
+  analyze:
+    runs-on: macos-15
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        cipher: [RCS, AES-GCM]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: c-cpp
+          build-mode: manual
+      - name: Configure and build native protocol without unrelated reference dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; uname -a; clang --version; } > evidence/environment.txt
+          case "$RUNNER_ARCH" in
+            ARM64) arch=arm64 ;;
+            X64) arch=x86_64 ;;
+            *) exit 1 ;;
+          esac
+          cmake -S Source/Test -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DCMAKE_OSX_ARCHITECTURES="$arch" 2>&1 | tee evidence/configure.txt
+          cmake --build build 2>&1 | tee evidence/build.txt
+          lipo build/SATPTest -verify_arch "$arch"
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:c-cpp/os:macos-latest/cipher:${{ matrix.cipher }}
+          output: evidence/sarif
+      - name: Run native qualification on the analyzed architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          ctest --test-dir build -V --output-on-failure --no-tests=error --output-junit "$PWD/evidence/native.xml" 2>&1 | tee evidence/native.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA-macos-${{ matrix.cipher }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14

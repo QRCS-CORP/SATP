@@ -1,0 +1,86 @@
+theory SATP_Symbolic
+begin
+
+builtins: symmetric-encryption
+functions: kdf/3
+
+// Model one wire profile at a time; cipher internals and timestamps are abstract.
+// Honest client inventory is linear; server derivation is persistent.
+// Application admission is explicitly separate from exchange completion.
+
+rule Issue:
+    [ Fr(~kid), Fr(~leaf), Fr(~did) ]
+    --[ Issued(~kid, ~did) ]->
+    [ Leaf(~kid, ~leaf, ~did), !BranchLeaf(~kid, ~leaf, ~did) ]
+
+rule ClientStart:
+    let tx = kdf(leaf,n,'c2s')
+        rx = kdf(leaf,n,'s2c')
+    in
+    [ Leaf(kid,leaf,did), Fr(~n) ]
+    --[ ClientStart(kid,~n,tx,rx,did) ]->
+    [ Pending(kid,~n,tx,rx,did), Out(<kid,~n>) ]
+
+rule ServerResponse:
+    let tx = kdf(leaf,n,'c2s')
+        rx = kdf(leaf,n,'s2c')
+    in
+    [ !BranchLeaf(kid,leaf,did), In(<kid,n>), Fr(~run) ]
+    --[ ServerResponse(kid,n,tx,rx,~run,did) ]->
+    [ ServerPending(kid,n,tx,rx,~run,did),
+      Out(senc(<'response',kid,n>,rx)) ]
+
+rule ClientConfirm:
+    [ Pending(kid,n,tx,rx,did), In(senc(<'response',kid,n>,rx)) ]
+    --[ ClientConfirm(kid,n,tx,rx,did) ]->
+    [ RequestAdmission(kid,n,tx,rx,did), Out(senc(<'admit',did,kid,n>,tx)) ]
+
+rule ServerAdmission:
+    [ ServerPending(kid,n,tx,rx,run,did), In(senc(<'admit',did,kid,n>,tx)) ]
+    --[ ServerAdmitted(kid,n,tx,rx,run,did) ]->
+    [ ServerReceive(kid,n,tx,rx,run,'zero'), Out(senc(<'accepted',kid,n>,rx)) ]
+
+rule ClientAdmission:
+    [ RequestAdmission(kid,n,tx,rx,did), In(senc(<'accepted',kid,n>,rx)) ]
+    --[ ClientAdmitted(kid,n,tx,rx,did) ]->
+    [ ClientSend(kid,n,tx,rx,'zero') ]
+
+rule ClientRecord:
+    [ ClientSend(kid,n,tx,rx,seq), Fr(~m) ]
+    --[ Sent(kid,n,seq,~m) ]->
+    [ Out(senc(<'record',kid,n,seq,~m>,tx)) ]
+
+rule ServerRecord:
+    [ ServerReceive(kid,n,tx,rx,run,seq), In(senc(<'record',kid,n,seq,m>,tx)) ]
+    --[ Received(kid,n,seq,m,run) ]->
+    [ ]
+
+rule RevealLeaf:
+    [ !BranchLeaf(kid,leaf,did) ]
+    --[ Revealed(kid) ]->
+    [ Out(leaf) ]
+
+lemma honest_reachability:
+    exists-trace
+    "Ex kid n tx rx did seq m run #i #j.
+        ClientAdmitted(kid,n,tx,rx,did) @ i &
+        Received(kid,n,seq,m,run) @ j & i < j"
+
+lemma conditional_server_agreement:
+    "All kid n tx rx run did #i.
+        ServerAdmitted(kid,n,tx,rx,run,did) @ i
+        ==> (Ex #j. ClientConfirm(kid,n,tx,rx,did) @ j & j < i)
+          | (Ex #r. Revealed(kid) @ r & r < i)"
+
+lemma conditional_record_secrecy:
+    "All kid n seq m #i #j.
+        Sent(kid,n,seq,m) @ i & K(m) @ j
+        ==> (Ex #r. Revealed(kid) @ r & r < j)"
+
+lemma duplicate_server_state_reachable:
+    exists-trace
+    "Ex kid n tx rx r1 r2 did #i #j.
+        ServerResponse(kid,n,tx,rx,r1,did) @ i &
+        ServerResponse(kid,n,tx,rx,r2,did) @ j & i < j"
+
+end

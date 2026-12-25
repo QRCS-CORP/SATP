@@ -1,0 +1,179 @@
+name: SATP PA native residual assurance
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: Coordinated job group
+        required: true
+        type: choice
+        options: [all, runtime, thread, fuzz, static]
+        default: all
+permissions:
+  contents: read
+jobs:
+  runtime:
+    if: inputs.group == 'all' || inputs.group == 'runtime'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        cipher: [RCS, AES-GCM]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - name: Build instrumented native targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/profiles
+          { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; uname -a; lscpu; clang-18 --version; cmake --version; } > evidence/environment.txt
+          cmake -S Assurance/Campaign -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_BUILD_TYPE=Debug -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR -DCMAKE_C_FLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fprofile-instr-generate -fcoverage-mapping" 2>&1 | tee evidence/configure.txt
+          cmake --build build 2>&1 | tee evidence/build.txt
+          ctest --test-dir build -N | tee evidence/discovery.txt
+      - name: Run native, checked frames, faults and live lifecycle
+        shell: bash
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          export LLVM_PROFILE_FILE="$PWD/evidence/profiles/%m-%p.profraw"
+          ctest --test-dir build -V --output-on-failure --no-tests=error --output-junit "$PWD/evidence/runtime.xml" 2>&1 | tee evidence/runtime.txt
+      - name: Retain protocol-only coverage
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          llvm-profdata-18 merge -sparse evidence/profiles/*.profraw -o evidence/coverage.profdata
+          llvm-cov-18 report build/SATPResidual -object=build/SATPExistingCore -object=build/SATPLivePA -object=build/native/SATPTest -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' | tee evidence/coverage.txt
+          llvm-cov-18 export build/SATPResidual -object=build/SATPExistingCore -object=build/SATPLivePA -object=build/native/SATPTest -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' > evidence/coverage.json
+          python3 Assurance/Campaign/coverage_gate.py evidence/coverage.json | tee evidence/coverage-gate.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA-runtime-${{ matrix.cipher }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  thread:
+    if: inputs.group == 'all' || inputs.group == 'thread'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cipher: [RCS, AES-GCM]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - name: Build and execute concurrent lifecycle under TSan
+        shell: bash
+        env:
+          TSAN_OPTIONS: halt_on_error=1
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; uname -a; clang-18 --version; } > evidence/environment.txt
+          cmake -S Assurance/Campaign -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_BUILD_TYPE=Debug -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR -DCMAKE_C_FLAGS="-O1 -g -fsanitize=thread -fno-omit-frame-pointer" 2>&1 | tee evidence/configure.txt
+          cmake --build build --target SATPLivePA 2>&1 | tee evidence/build.txt
+          ctest --test-dir build -R '^satp_pa_live$' -V --output-on-failure --no-tests=error --output-junit "$PWD/evidence/thread.xml" 2>&1 | tee evidence/thread.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA-thread-${{ matrix.cipher }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  fuzz:
+    if: inputs.group == 'all' || inputs.group == 'fuzz'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cipher: RCS
+            target: SATPFuzzHeader
+          - cipher: RCS
+            target: SATPFuzzState
+          - cipher: AES-GCM
+            target: SATPFuzzState
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - name: Build and execute bounded instrumented fuzz target
+        shell: bash
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/corpus evidence/crashes
+          { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; uname -a; clang-18 --version; } > evidence/environment.txt
+          cmake -S Assurance/Campaign -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_BUILD_TYPE=Debug -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR -DSATP_PA_FUZZ=ON -DCMAKE_C_FLAGS="-O1 -g -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer" 2>&1 | tee evidence/configure.txt
+          cmake --build build --target "${{ matrix.target }}" 2>&1 | tee evidence/build.txt
+          python3 -c 'from pathlib import Path; p=Path("evidence/corpus"); (p/"seed").write_bytes(bytes((0,0,1))); (p/"empty-header").write_bytes(bytes(21)); (p/"max-frame").write_bytes(bytes((4,21,0,1,0))+bytes(16+65557))' 
+          build/"${{ matrix.target }}" evidence/corpus -max_len=65578 -max_total_time=1800 -timeout=10 -rss_limit_mb=4096 -artifact_prefix=evidence/crashes/ 2>&1 | tee evidence/fuzz.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA-fuzz-${{ matrix.cipher }}-${{ matrix.target }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  static:
+    if: inputs.group == 'all' || inputs.group == 'static'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cipher: [RCS, AES-GCM]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - name: Analyze native protocol and retain optimized binary inspection material
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; uname -a; clang-18 --version; gcc --version; } > evidence/environment.txt
+          sudo apt-get update
+          sudo apt-get install -y clang-tools-18
+          scan-build-18 --use-cc=clang-18 cmake -S Source/Test -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR 2>&1 | tee evidence/configure.txt
+          scan-build-18 -o "$PWD/evidence/analyzer" --status-bugs cmake --build build --target satp_test_native 2>&1 | tee evidence/analyzer.txt
+      - name: Retain optimized disassembly
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          objdump -dr build/libsatp_test_native.a > evidence/native-disassembly.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA-static-${{ matrix.cipher }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14

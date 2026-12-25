@@ -1,0 +1,68 @@
+name: SATP PA bounded and symbolic analysis
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cbmc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - name: Install verified CBMC and prove bounded checked frame
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; uname -a; } > evidence/environment.txt
+          curl -fL --retry 3 https://github.com/diffblue/cbmc/releases/download/cbmc-6.6.0/ubuntu-24.04-cbmc-6.6.0-Linux.deb -o cbmc.deb
+          echo '8add27e726425984852b1de8ef44c7624e19e6b736a65ee2b8113da27c55a204  cbmc.deb' | sha256sum -c | tee evidence/package-check.txt
+          sudo apt-get update
+          sudo apt-get install -y ./cbmc.deb
+          cbmc --version | tee evidence/version.txt
+          cbmc Assurance/Campaign/cbmc_frame.c Source/SATP/satp.c qsc-src/Source/QSC/intutils.c qsc-src/Source/QSC/memutils.c -I Source/SATP -I qsc-src/Source/QSC -D NDEBUG --function main --bounds-check --pointer-check --signed-overflow-check --unsigned-overflow-check --unwind 65 --unwinding-assertions --trace 2>&1 | tee evidence/cbmc.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA-cbmc-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  tamarin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install verified Tamarin and evaluate all symbolic lemmas
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence tool
+          { git rev-parse HEAD; uname -a; } > evidence/environment.txt
+          sudo apt-get update
+          sudo apt-get install -y maude graphviz
+          curl -fL --retry 3 https://github.com/tamarin-prover/tamarin-prover/releases/download/1.10.0/tamarin-prover-1.10.0-linux64-ubuntu.tar.gz -o tool/tamarin.tar.gz
+          echo '538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c  tool/tamarin.tar.gz' | sha256sum -c | tee evidence/package-check.txt
+          tar -xf tool/tamarin.tar.gz -C tool
+          exe=$(find "$PWD/tool" -type f -name tamarin-prover -print -quit)
+          test -x "$exe"
+          "$exe" --version > evidence/version.txt 2>&1
+          cp Assurance/Campaign/satp_symbolic.spthy evidence/model.spthy
+          timeout 1200 "$exe" --prove evidence/model.spthy > evidence/proof.txt 2>&1 || { cat evidence/proof.txt; exit 1; }
+          cat evidence/proof.txt
+          for lemma in honest_reachability conditional_server_agreement conditional_record_secrecy duplicate_server_state_reachable; do
+            grep -E "^[[:space:]]*$lemma .*verified" evidence/proof.txt
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA-tamarin-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
