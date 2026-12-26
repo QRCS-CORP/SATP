@@ -77,9 +77,16 @@ jobs:
           opam switch create assurance ocaml-base-compiler.4.14.2 -y
           opam install binsec.0.11.3 -y > evidence/build-tool.txt 2>&1
           opam exec -- binsec -version | tee evidence/version.txt
-          timeout 1200 opam exec -- binsec -sse -checkct -sse-script evidence/checkct.cfg evidence/satp-init > evidence/relational.txt 2>&1 || { cat evidence/relational.txt; exit 1; }
+          # The default depth of 1000 truncates the fixed-length state erasure.
+          # Increase the exploration budget without changing the binary or proof scope.
+          printf '%s\n' 'sse-depth=100000' 'wall-time-seconds=1200' > evidence/exploration-budget.txt
+          timeout 1200 opam exec -- binsec -sse -checkct -sse-depth 100000 -sse-script evidence/checkct.cfg evidence/satp-init > evidence/relational.txt 2>&1 || { cat evidence/relational.txt; exit 1; }
           cat evidence/relational.txt
-          grep -E 'Program status is *: secure' evidence/relational.txt
+          grep -E 'Program status is[[:space:]]*:[[:space:]]*secure([[:space:]]|$)' evidence/relational.txt
+          grep -E '^[[:space:]]*completed/cut paths[[:space:]]+[1-9][0-9]*[[:space:]]*$' evidence/relational.txt
+          grep -E '^[[:space:]]*pending paths[[:space:]]+0[[:space:]]*$' evidence/relational.txt
+          grep -E '^[[:space:]]*discontinued paths[[:space:]]+0[[:space:]]*$' evidence/relational.txt
+          grep -E '^[[:space:]]*failed assertions[[:space:]]+0[[:space:]]*$' evidence/relational.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
