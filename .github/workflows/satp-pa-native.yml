@@ -7,7 +7,7 @@ on:
         required: true
         type: choice
         options: [all, runtime, thread, fuzz, static]
-        default: all
+        default: runtime
 permissions:
   contents: read
 jobs:
