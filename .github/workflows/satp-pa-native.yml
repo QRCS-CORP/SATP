@@ -65,8 +65,8 @@ jobs:
           llvm-profdata-18 merge -sparse evidence/profiles/*.profraw -o evidence/coverage.profdata
           extra=()
           if test -x build/SATPAesRecord; then extra=(-object=build/SATPAesRecord); fi
-          llvm-cov-18 report build/SATPResidual -object=build/SATPFault -object=build/SATPCoverageResidual -object=build/SATPExistingCore -object=build/SATPLivePA -object=build/native/SATPTest "${extra[@]}" -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' | tee evidence/coverage.txt
-          llvm-cov-18 export build/SATPResidual -object=build/SATPFault -object=build/SATPCoverageResidual -object=build/SATPExistingCore -object=build/SATPLivePA -object=build/native/SATPTest "${extra[@]}" -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' > evidence/coverage.json
+          llvm-cov-18 report build/SATPResidual -object=build/SATPFault -object=build/SATPCoverageResidual -object=build/SATPCoverageLifecycle -object=build/SATPExistingCore -object=build/SATPLivePA -object=build/native/SATPTest "${extra[@]}" -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' | tee evidence/coverage.txt
+          llvm-cov-18 export build/SATPResidual -object=build/SATPFault -object=build/SATPCoverageResidual -object=build/SATPCoverageLifecycle -object=build/SATPExistingCore -object=build/SATPLivePA -object=build/native/SATPTest "${extra[@]}" -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' > evidence/coverage.json
           python3 Assurance/Campaign/coverage_gate.py evidence/coverage.json | tee evidence/coverage-gate.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -176,7 +176,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang-tools-18
           scan-build-18 --use-cc=clang-18 cmake -S Source/Test -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR 2>&1 | tee evidence/configure.txt
-          scan-build-18 -o "$PWD/evidence/analyzer" --status-bugs cmake --build build --target satp_test_native 2>&1 | tee evidence/analyzer.txt
+          scan-build-18 -o "$PWD/evidence/analyzer" cmake --build build --target satp_test_native 2>&1 | tee evidence/analyzer.txt
+          python3 Assurance/Campaign/static_gate.py evidence/analyzer "$PWD" evidence/analyzer.txt evidence/analyzer-scope.json | tee evidence/analyzer-gate.txt
       - name: Retain optimized disassembly
         if: always()
         shell: bash

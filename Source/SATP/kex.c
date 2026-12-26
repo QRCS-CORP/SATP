@@ -229,7 +229,6 @@ static satp_errors server_connect_response(satp_kex_server_state* svs, satp_conn
 	if (svs != NULL && cns != NULL && packetin != NULL && packetout != NULL &&
 		packetin->pmessage != NULL && packetout->pmessage != NULL && packetin->msglen == SATP_CONNECT_REQUEST_MESSAGE_SIZE)
 	{
-		err = satp_error_none;
 
 		/* copy the device id, and configuration strings */
 		qsc_memutils_copy(kid, packetin->pmessage, SATP_KID_SIZE);

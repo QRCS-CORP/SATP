@@ -203,7 +203,6 @@ static void server_receive_loop(void* prcv)
 				while (pprcv->pcns->target.connection_status == qsc_socket_state_connected)
 				{
 					mlen = 0U;
-					slen = 0U;
 
 					plen = qsc_socket_receive_all(&pprcv->pcns->target, rbuf, SATP_HEADER_SIZE, qsc_socket_receive_flag_none);
 

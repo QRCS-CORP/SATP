@@ -180,7 +180,6 @@ static void client_receive_loop(void* prcv)
 		while (pprcv->pcns->target.connection_status == qsc_socket_state_connected)
 		{
 			mlen = 0U;
-			slen = 0U;
 			qsc_memutils_clear(rbuf, SATP_HEADER_SIZE);
 
 			plen = qsc_socket_receive_all(&pprcv->pcns->target, rbuf, SATP_HEADER_SIZE, qsc_socket_receive_flag_none);
@@ -460,7 +459,6 @@ satp_errors satp_client_connect_ipv4(satp_device_key* ckey,
 				if (serr == qsc_socket_exception_success)
 				{
 					/* initialize the client */
-					err = satp_error_none;
 
 					if (client_initialize(pcls, prcv->pcns, ckey) == true)
 					{
@@ -625,7 +623,6 @@ satp_errors satp_client_connect_ipv6(satp_device_key* ckey,
 				if (serr == qsc_socket_exception_success)
 				{
 					/* initialize the client */
-					err = satp_error_none;
 
 					if (client_initialize(pcls, prcv->pcns, ckey) == true)
 					{
