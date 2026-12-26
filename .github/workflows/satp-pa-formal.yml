@@ -26,7 +26,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ./cbmc.deb
           cbmc --version | tee evidence/version.txt
-          cbmc Assurance/Campaign/cbmc_frame.c Source/SATP/satp.c qsc-src/Source/QSC/intutils.c qsc-src/Source/QSC/memutils.c -I Source/SATP -I qsc-src/Source/QSC -D NDEBUG --function main --bounds-check --pointer-check --signed-overflow-check --unsigned-overflow-check --unwind 65 --unwinding-assertions --trace 2>&1 | tee evidence/cbmc.txt
+          cbmc Assurance/Campaign/cbmc_frame.c Source/SATP/satp.c qsc-src/Source/QSC/intutils.c qsc-src/Source/QSC/memutils.c qsc-src/Source/QSC/aes.c -I Source/SATP -I qsc-src/Source/QSC -D NDEBUG --function main --bounds-check --pointer-check --signed-overflow-check --unsigned-overflow-check --unwind 65 --unwinding-assertions --trace 2>&1 | tee evidence/cbmc.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -56,7 +56,7 @@ jobs:
           cp Assurance/Campaign/satp_symbolic.spthy evidence/model.spthy
           timeout 1200 "$exe" --prove evidence/model.spthy > evidence/proof.txt 2>&1 || { cat evidence/proof.txt; exit 1; }
           cat evidence/proof.txt
-          for lemma in honest_reachability conditional_server_agreement conditional_record_secrecy duplicate_server_state_reachable; do
+          for lemma in honest_reachability conditional_server_agreement conditional_client_confirmation conditional_record_origin conditional_record_secrecy per_run_record_uniqueness duplicate_server_state_reachable; do
             grep -E "^[[:space:]]*$lemma .*verified" evidence/proof.txt
           done
       - uses: actions/upload-artifact@v4

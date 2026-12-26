@@ -1,0 +1,89 @@
+name: SATP PA targeted leakage analysis
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  timing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - name: Build same qualified dudect revision with protocol-owned derivation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence tool
+          { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; gcc --version; uname -a; lscpu; } > evidence/environment.txt
+          git clone https://github.com/oreparaz/dudect.git tool/dudect
+          git -C tool/dudect checkout dc269651fb2567e46755cfb2a13d3875592968b5
+          git -C tool/dudect rev-parse HEAD > evidence/dudect-revision.txt
+          echo '3fb3b2bd7f9e17ae34b7c92518c1311c67342c56facc80da925d85f121b649da  tool/dudect/src/dudect.h' | sha256sum -c | tee evidence/header-check.txt
+          cmake -S Assurance/Campaign -B build -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG" -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER=RCS -DSATP_ISA=SCALAR -DSATP_PA_TIMING=ON -DDUDECT_ROOT="$PWD/tool/dudect/src" 2>&1 | tee evidence/configure.txt
+          cmake --build build --target SATPTiming 2>&1 | tee evidence/build.txt
+      - name: Run three independent fixed-budget timing repetitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          rc=0
+          cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" build/SATPTiming 2>&1 | tee evidence/timing-1.txt || rc=1
+          taskset -c "$cpu" build/SATPTiming 2>&1 | tee evidence/timing-2.txt || rc=1
+          taskset -c "$cpu" build/SATPTiming 2>&1 | tee evidence/timing-3.txt || rc=1
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA-timing-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  relational:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - name: Build constrained real-source ELF32 boundary fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib libc6-dev-i386 opam z3 pkg-config libgmp-dev
+          { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; gcc --version; uname -a; } > evidence/environment.txt
+          gcc -m32 -std=gnu11 -g -O2 -DNDEBUG -DSATP_USE_AES_GCM_ENCRYPTION -fno-stack-protector -fno-pie -fno-pic -fno-builtin -ffunction-sections -fdata-sections -I Source/SATP -I qsc-src/Source/QSC -nostdlib -no-pie -Wl,--gc-sections,-e,_start Assurance/Campaign/binary_init.c Source/SATP/satp.c qsc-src/Source/QSC/memutils.c qsc-src/Source/QSC/aes.c -o evidence/satp-init 2>&1 | tee evidence/build-binary.txt
+          file evidence/satp-init | tee evidence/architecture.txt
+          objdump -dr evidence/satp-init > evidence/disassembly.txt
+          nm -S evidence/satp-init > evidence/symbols.txt
+          grep -E 'satp_cipher_initialize|satp_cipher_dispose|qsc_memutils_copy|qsc_memutils_secure_erase|secret|finish' evidence/symbols.txt
+          cp Assurance/Campaign/checkct.cfg evidence/checkct.cfg
+      - name: Install qualified BINSEC and evaluate constrained binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          opam init --bare --disable-sandboxing -y
+          opam switch create assurance ocaml-base-compiler.4.14.2 -y
+          opam install binsec.0.11.3 -y > evidence/build-tool.txt 2>&1
+          opam exec -- binsec -version | tee evidence/version.txt
+          timeout 1200 opam exec -- binsec -sse -checkct -sse-script evidence/checkct.cfg evidence/satp-init > evidence/relational.txt 2>&1 || { cat evidence/relational.txt; exit 1; }
+          cat evidence/relational.txt
+          grep -E 'Program status is *: secure' evidence/relational.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA-relational-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14

@@ -56,6 +56,9 @@
  * Uses SATP production parsing and the pinned QSC utility functions.
  */
 #include "satp.h"
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <assert.h>
 
 /*! \brief CBMC nondeterministic byte source. */

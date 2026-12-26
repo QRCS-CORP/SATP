@@ -9,34 +9,34 @@ functions: kdf/3
 // Application admission is explicitly separate from exchange completion.
 
 rule Issue:
-    [ Fr(~kid), Fr(~leaf), Fr(~did) ]
+    [ Fr(~kid), Fr(~leaf), Fr(~did), Fr(~cred) ]
     --[ Issued(~kid, ~did) ]->
-    [ Leaf(~kid, ~leaf, ~did), !BranchLeaf(~kid, ~leaf, ~did) ]
+    [ Leaf(~kid, ~leaf, ~did, ~cred), !BranchLeaf(~kid, ~leaf, ~did, ~cred) ]
 
 rule ClientStart:
-    let tx = kdf(leaf,n,'c2s')
-        rx = kdf(leaf,n,'s2c')
+    let tx = kdf(leaf,~n,'c2s')
+        rx = kdf(leaf,~n,'s2c')
     in
-    [ Leaf(kid,leaf,did), Fr(~n) ]
+    [ Leaf(kid,leaf,did,cred), Fr(~n) ]
     --[ ClientStart(kid,~n,tx,rx,did) ]->
-    [ Pending(kid,~n,tx,rx,did), Out(<kid,~n>) ]
+    [ Pending(kid,~n,tx,rx,did,cred), Out(<kid,~n>) ]
 
 rule ServerResponse:
     let tx = kdf(leaf,n,'c2s')
         rx = kdf(leaf,n,'s2c')
     in
-    [ !BranchLeaf(kid,leaf,did), In(<kid,n>), Fr(~run) ]
+    [ !BranchLeaf(kid,leaf,did,cred), In(<kid,n>), Fr(~run) ]
     --[ ServerResponse(kid,n,tx,rx,~run,did) ]->
-    [ ServerPending(kid,n,tx,rx,~run,did),
+    [ ServerPending(kid,n,tx,rx,~run,did,cred),
       Out(senc(<'response',kid,n>,rx)) ]
 
 rule ClientConfirm:
-    [ Pending(kid,n,tx,rx,did), In(senc(<'response',kid,n>,rx)) ]
+    [ Pending(kid,n,tx,rx,did,cred), In(senc(<'response',kid,n>,rx)) ]
     --[ ClientConfirm(kid,n,tx,rx,did) ]->
-    [ RequestAdmission(kid,n,tx,rx,did), Out(senc(<'admit',did,kid,n>,tx)) ]
+    [ RequestAdmission(kid,n,tx,rx,did), Out(senc(<'admit',did,kid,n,cred>,tx)) ]
 
 rule ServerAdmission:
-    [ ServerPending(kid,n,tx,rx,run,did), In(senc(<'admit',did,kid,n>,tx)) ]
+    [ ServerPending(kid,n,tx,rx,run,did,cred), In(senc(<'admit',did,kid,n,cred>,tx)) ]
     --[ ServerAdmitted(kid,n,tx,rx,run,did) ]->
     [ ServerReceive(kid,n,tx,rx,run,'zero'), Out(senc(<'accepted',kid,n>,rx)) ]
 
@@ -48,23 +48,39 @@ rule ClientAdmission:
 rule ClientRecord:
     [ ClientSend(kid,n,tx,rx,seq), Fr(~m) ]
     --[ Sent(kid,n,seq,~m) ]->
+    [ ClientSendNext(kid,n,tx,rx,'one'), Out(senc(<'record',kid,n,seq,~m>,tx)) ]
+
+rule ClientNextRecord:
+    [ ClientSendNext(kid,n,tx,rx,seq), Fr(~m) ]
+    --[ Sent(kid,n,seq,~m) ]->
     [ Out(senc(<'record',kid,n,seq,~m>,tx)) ]
 
 rule ServerRecord:
     [ ServerReceive(kid,n,tx,rx,run,seq), In(senc(<'record',kid,n,seq,m>,tx)) ]
     --[ Received(kid,n,seq,m,run) ]->
+    [ ServerReceiveNext(kid,n,tx,rx,run,'one') ]
+
+rule ServerNextRecord:
+    [ ServerReceiveNext(kid,n,tx,rx,run,seq), In(senc(<'record',kid,n,seq,m>,tx)) ]
+    --[ Received(kid,n,seq,m,run) ]->
     [ ]
 
 rule RevealLeaf:
-    [ !BranchLeaf(kid,leaf,did) ]
+    [ !BranchLeaf(kid,leaf,did,cred) ]
     --[ Revealed(kid) ]->
     [ Out(leaf) ]
+
+rule RevealCredential:
+    [ !BranchLeaf(kid,leaf,did,cred) ]
+    --[ CredentialRevealed(kid) ]->
+    [ Out(cred) ]
 
 lemma honest_reachability:
     exists-trace
     "Ex kid n tx rx did seq m run #i #j.
         ClientAdmitted(kid,n,tx,rx,did) @ i &
-        Received(kid,n,seq,m,run) @ j & i < j"
+        Received(kid,n,seq,m,run) @ j & i < j &
+        not (Ex #r. Revealed(kid) @ r) & not (Ex #r. CredentialRevealed(kid) @ r)"
 
 lemma conditional_server_agreement:
     "All kid n tx rx run did #i.
@@ -72,15 +88,32 @@ lemma conditional_server_agreement:
         ==> (Ex #j. ClientConfirm(kid,n,tx,rx,did) @ j & j < i)
           | (Ex #r. Revealed(kid) @ r & r < i)"
 
+lemma conditional_client_confirmation:
+    "All kid n tx rx did #i.
+        ClientConfirm(kid,n,tx,rx,did) @ i
+        ==> (Ex run #j. ServerResponse(kid,n,tx,rx,run,did) @ j & j < i)
+          | (Ex #r. Revealed(kid) @ r & r < i)"
+
+lemma conditional_record_origin:
+    "All kid n seq m run #i.
+        Received(kid,n,seq,m,run) @ i
+        ==> (Ex #j. Sent(kid,n,seq,m) @ j & j < i)
+          | (Ex #r. Revealed(kid) @ r & r < i)"
+
 lemma conditional_record_secrecy:
     "All kid n seq m #i #j.
         Sent(kid,n,seq,m) @ i & K(m) @ j
         ==> (Ex #r. Revealed(kid) @ r & r < j)"
 
+lemma per_run_record_uniqueness:
+    "All kid n seq m1 m2 run #i #j.
+        Received(kid,n,seq,m1,run) @ i &
+        Received(kid,n,seq,m2,run) @ j ==> #i = #j"
+
 lemma duplicate_server_state_reachable:
     exists-trace
     "Ex kid n tx rx r1 r2 did #i #j.
         ServerResponse(kid,n,tx,rx,r1,did) @ i &
-        ServerResponse(kid,n,tx,rx,r2,did) @ j & i < j"
+        ServerResponse(kid,n,tx,rx,r2,did) @ j & i < j & not (r1 = r2) & not (Ex #r. Revealed(kid) @ r)"
 
 end

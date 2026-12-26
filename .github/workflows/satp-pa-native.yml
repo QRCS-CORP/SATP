@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           mkdir -p evidence/profiles
           { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; uname -a; lscpu; clang-18 --version; cmake --version; } > evidence/environment.txt
-          cmake -S Assurance/Campaign -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_BUILD_TYPE=Debug -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR -DCMAKE_C_FLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fprofile-instr-generate -fcoverage-mapping" 2>&1 | tee evidence/configure.txt
+          cmake -S Assurance/Campaign -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_BUILD_TYPE=Debug -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR -DSATP_PA_OPENSSL=ON -DCMAKE_C_FLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fprofile-instr-generate -fcoverage-mapping" 2>&1 | tee evidence/configure.txt
           cmake --build build 2>&1 | tee evidence/build.txt
           ctest --test-dir build -N | tee evidence/discovery.txt
       - name: Run native, checked frames, faults and live lifecycle
@@ -52,8 +52,10 @@ jobs:
           set -euo pipefail
           mkdir -p evidence
           llvm-profdata-18 merge -sparse evidence/profiles/*.profraw -o evidence/coverage.profdata
-          llvm-cov-18 report build/SATPResidual -object=build/SATPExistingCore -object=build/SATPLivePA -object=build/native/SATPTest -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' | tee evidence/coverage.txt
-          llvm-cov-18 export build/SATPResidual -object=build/SATPExistingCore -object=build/SATPLivePA -object=build/native/SATPTest -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' > evidence/coverage.json
+          extra=()
+          if test -x build/SATPAesRecord; then extra=(-object=build/SATPAesRecord); fi
+          llvm-cov-18 report build/SATPResidual -object=build/SATPFault -object=build/SATPExistingCore -object=build/SATPLivePA -object=build/native/SATPTest "${extra[@]}" -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' | tee evidence/coverage.txt
+          llvm-cov-18 export build/SATPResidual -object=build/SATPFault -object=build/SATPExistingCore -object=build/SATPLivePA -object=build/native/SATPTest "${extra[@]}" -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' > evidence/coverage.json
           python3 Assurance/Campaign/coverage_gate.py evidence/coverage.json | tee evidence/coverage-gate.txt
       - uses: actions/upload-artifact@v4
         if: always()
