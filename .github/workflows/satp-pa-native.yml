@@ -33,7 +33,7 @@ jobs:
           set -euo pipefail
           mkdir -p evidence/profiles
           { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; uname -a; lscpu; clang-18 --version; cmake --version; } > evidence/environment.txt
-          cmake -S Assurance/Campaign -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_BUILD_TYPE=Debug -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR -DSATP_PA_OPENSSL=ON -DCMAKE_C_FLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fprofile-instr-generate -fcoverage-mapping" 2>&1 | tee evidence/configure.txt
+          cmake -S Assurance/Campaign -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_BUILD_TYPE=Debug -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR -DSATP_PA_OPENSSL=ON -DSATP_PA_CHILD_PROFILE=ON -DCMAKE_C_FLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fprofile-instr-generate -fcoverage-mapping" 2>&1 | tee evidence/configure.txt
           cmake --build build 2>&1 | tee evidence/build.txt
           ctest --test-dir build -N | tee evidence/discovery.txt
       - name: Run native, checked frames, faults and live lifecycle
@@ -44,6 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           export LLVM_PROFILE_FILE="$PWD/evidence/profiles/%m-%p.profraw"
+          export SATP_PA_PROFILE_DIR="$PWD/evidence/profiles"
           ctest --test-dir build -V --output-on-failure --no-tests=error --output-junit "$PWD/evidence/runtime.xml" 2>&1 | tee evidence/runtime.txt
       - name: Retain protocol-only coverage
         if: always()
@@ -51,6 +52,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p evidence
+          shopt -s nullglob
+          child_profiles=(evidence/profiles/live-child-*.profraw)
+          if [ "${#child_profiles[@]}" -ne 2 ]; then
+            echo "Expected two live server profiles, found ${#child_profiles[@]}" | tee evidence/child-profiles.txt
+            exit 1
+          fi
+          for profile in "${child_profiles[@]}"; do
+            test -s "$profile"
+            printf '%s\n' "$profile"
+          done | tee evidence/child-profiles.txt
           llvm-profdata-18 merge -sparse evidence/profiles/*.profraw -o evidence/coverage.profdata
           extra=()
           if test -x build/SATPAesRecord; then extra=(-object=build/SATPAesRecord); fi
