@@ -66,6 +66,21 @@
 #include "timestamp.h"
 #include <stdio.h>
 
+/* Exercise the private receive loops in this isolated executable without changing the ABI.
+ * Their translation units are supplied here instead of being extracted from the native archive.
+ */
+#include "client.c"
+#include "server.c"
+
+/*! \brief Single-threaded receive script step, including attempted reads after termination. */
+static unsigned int m_reads;
+/*! \brief Count unexpected plaintext callbacks during the receive script. */
+static unsigned int m_callbacks;
+/*! \brief Count failed one-byte receive transforms. */
+static unsigned int m_rx_failures;
+/*! \brief Receive sequence observed by the server before disposal. */
+static uint64_t m_shutdown_sequence;
+
 /*! \brief Complete v2 request capacity. */
 #define TEST_REQ (SATP_HEADER_SIZE + SATP_KID_SIZE + SATP_STOK_SIZE)
 /*! \brief Complete v2 response capacity. */
@@ -179,6 +194,31 @@ size_t __wrap_qsc_socket_receive_all(const qsc_socket* sock, uint8_t* output, si
 {
 	(void)sock;
 	(void)flag;
+
+	if (m_mode == 8U && length != sizeof(m_request))
+	{
+		++m_reads;
+
+		if ((m_reads == 1U || m_reads == 3U) && length == SATP_HEADER_SIZE)
+		{
+			satp_network_packet pkt = { 0U };
+
+			/* The wrong sequence must be ignored without using the cipher.
+			 * The following correctly framed record reaches the failing transform.
+			 */
+			satp_packet_header_create(&pkt, satp_flag_error_condition, m_reads == 1U ? 9U : 2U, SATP_MACTAG_SIZE + 1U);
+			satp_packet_header_serialize(&pkt, output);
+			return length;
+		}
+
+		if ((m_reads == 2U || m_reads == 4U) && length == SATP_MACTAG_SIZE + 1U)
+		{
+			qsc_memutils_clear(output, length);
+			return length;
+		}
+
+		return 0U;
+	}
 
 	if (m_server == true && length == sizeof(m_request))
 	{
@@ -336,6 +376,12 @@ extern bool __real_qsc_aes_gcm256_transform(qsc_aes_gcm256_state* ctx, uint8_t* 
 bool __wrap_qsc_aes_gcm256_transform(qsc_aes_gcm256_state* ctx, uint8_t* output, const uint8_t* input, size_t length)
 #endif
 {
+	if (m_mode == 8U && length == 1U)
+	{
+		++m_rx_failures;
+		return false;
+	}
+
 	if (m_transform_failure == true)
 	{
 		++m_transform_failures;
@@ -398,6 +444,134 @@ static bool test_terminal_transform(void)
 
 	qsc_memutils_secure_erase(key, sizeof(key));
 	qsc_memutils_secure_erase(nonce, sizeof(nonce));
+
+	return res;
+}
+
+/*! \brief Reject any unexpected plaintext delivered during the error-record fixture.
+ * \param cns Borrowed connection. \param message Borrowed plaintext. \param length Plaintext length.
+ */
+static void residual_receive(satp_connection_state* cns, const uint8_t* message, size_t length)
+{
+	(void)cns;
+	(void)message;
+	(void)length;
+	++m_callbacks;
+}
+
+/*! \brief Capture the last receive sequence before the worker releases the slot.
+ * \param cns Borrowed connection valid only for this notification.
+ */
+static void residual_disconnect(satp_connection_state* cns)
+{
+	m_shutdown_sequence = cns->rxseq;
+}
+
+/*! \brief Verify the client stops reading after a failed error-record transform.
+ * \return True for one rejected header, one transform and no further receive or plaintext.
+ */
+static bool test_rx_client(void)
+{
+	satp_connection_state cns = { 0U };
+	client_receiver_state receiver = { 0U };
+	satp_cipher_keyparams kp = { 0U };
+	uint8_t key[SATP_SKEY_SIZE] = { 0x11U };
+	uint8_t nonce[SATP_NONCE_SIZE] = { 0x22U };
+	bool res;
+
+	m_mode = 8U;
+	m_server = false;
+	m_callbacks = 0U;
+	m_reads = 0U;
+	m_rx_failures = 0U;
+	kp.key = key;
+	kp.keylen = sizeof(key);
+	kp.nonce = nonce;
+#if !defined(SATP_USE_RCS_ENCRYPTION)
+	kp.noncelen = sizeof(nonce);
+#endif
+	satp_cipher_initialize(&cns.rxcpr, &kp, false);
+	cns.rxseq = 1U;
+	cns.exflag = satp_flag_session_established;
+	cns.target.connection = QSC_UNINITIALIZED_SOCKET;
+	cns.target.connection_status = qsc_socket_state_connected;
+	receiver.pcns = &cns;
+	receiver.callback = &residual_receive;
+	client_receive_loop(&receiver);
+	res = m_reads == 4U && m_rx_failures == 1U && m_callbacks == 0U && cns.rxseq == 1U;
+	printf("Client reads=%u failed transforms=%u callbacks=%u sequence=%llu\n",
+		m_reads, m_rx_failures, m_callbacks, (unsigned long long)cns.rxseq);
+	satp_connection_dispose(&cns);
+	qsc_memutils_secure_erase(key, sizeof(key));
+	qsc_memutils_secure_erase(nonce, sizeof(nonce));
+
+	return res;
+}
+
+/*! \brief Verify the server stops on a failed error-record transform and returns its slot.
+ * \return True only if the worker exits at the correct read with receive sequence unchanged.
+ */
+static bool test_rx_server(void)
+{
+	satp_server_key key = { 0U };
+	satp_network_packet request = { 0U };
+	satp_connection_state* cns;
+	server_receiver_state* receiver;
+	bool res;
+
+	m_mode = 8U;
+	m_server = true;
+	m_callbacks = 0U;
+	m_reads = 0U;
+	m_rx_failures = 0U;
+	m_shutdown_sequence = UINT64_MAX;
+	m_rlen = 0U;
+	m_next = 0x31U;
+	key.expiration = qsc_timestamp_epochtime_seconds() + 600U;
+	key.sid[0U] = 0x42U;
+	key.sdk[0U] = 0x61U;
+	key.stc[0U] = 0x73U;
+	qsc_memutils_clear(m_request, sizeof(m_request));
+	satp_packet_header_create(&request, satp_flag_connect_request, 0U, SATP_KID_SIZE + SATP_STOK_SIZE);
+	satp_packet_header_serialize(&request, m_request);
+	m_request[SATP_HEADER_SIZE] = key.sid[0U];
+	m_request[SATP_HEADER_SIZE + SATP_KID_SIZE] = 0x14U;
+	res = false;
+
+	if (satp_connections_initialize(1U) == true)
+	{
+		cns = satp_connections_next();
+
+		if (cns != NULL)
+		{
+			receiver = (server_receiver_state*)qsc_memutils_malloc(sizeof(*receiver));
+
+			if (receiver != NULL)
+			{
+				qsc_memutils_clear(receiver, sizeof(*receiver));
+				cns->target.connection_status = qsc_socket_state_connected;
+				receiver->pcns = cns;
+				receiver->skey = &key;
+				receiver->disconnect_callback = &residual_disconnect;
+				receiver->receive_callback = &residual_receive;
+				server_receive_loop(receiver);
+				res = m_rlen == sizeof(m_response) && m_reads == 4U && m_rx_failures == 1U &&
+					m_callbacks == 0U && m_shutdown_sequence == 1U && satp_connections_available() == 1U;
+			}
+			else
+			{
+				satp_connections_close_reset(cns->cid);
+			}
+		}
+
+		satp_connections_dispose();
+	}
+
+	printf("Server reads=%u failed transforms=%u callbacks=%u sequence=%llu\n",
+		m_reads, m_rx_failures, m_callbacks, (unsigned long long)m_shutdown_sequence);
+	qsc_memutils_secure_erase(&key, sizeof(key));
+	m_server = false;
+	m_mode = 0U;
 
 	return res;
 }
@@ -489,7 +663,30 @@ int main(void)
 		++failures;
 	}
 
-	printf("Summary: %u passed, %u failed\n", 8U - failures, failures);
+	satp_logger_initialize("");
+
+	if (test_rx_client() == true)
+	{
+		printf("[PASS] SATP-RES-RXC Client terminal error transform and rejected-header distinction\n");
+	}
+	else
+	{
+		printf("[FAIL] SATP-RES-RXC Client error transform or receive boundary\n");
+		++failures;
+	}
+
+	if (test_rx_server() == true)
+	{
+		printf("[PASS] SATP-RES-RXS Server terminal error transform and slot release\n");
+	}
+	else
+	{
+		printf("[FAIL] SATP-RES-RXS Server error transform or worker release\n");
+		++failures;
+	}
+
+	satp_logger_dispose();
+	printf("Summary: %u passed, %u failed\n", 10U - failures, failures);
 
 	return failures == 0U ? 0 : 1;
 }

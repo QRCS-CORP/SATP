@@ -116,6 +116,7 @@ def native():
         run([compiler, "--version"], "compiler.txt")
     target = "ResidualFailure" if kind == "failure" else "ResidualPeer"
     config = ["cmake", "-S", str(ROOT), "-B", "build", "-G", "Ninja",
+              "-DSATP_ROOT=" + (Path.cwd() / "Source/SATP").as_posix(),
               "-DQSC_ROOT=" + (Path.cwd() / "qsc-src/Source/QSC").as_posix(), "-DSATP_CIPHER=" + profile,
               "-DSATP_ISA=" + isa, "-DCMAKE_C_COMPILER=" + compiler, "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
               "-DCMAKE_BUILD_TYPE=" + ("Debug" if kind in ("failure", "thread") else "Release")]

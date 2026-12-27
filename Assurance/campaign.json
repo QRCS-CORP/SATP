@@ -5,7 +5,7 @@
   "date": "2026-12-27",
   "repository": "QRCS-CORP/SATP",
   "stage": "PA-04 residual engineering within the PA-05 scoped publication",
-  "freeze": "FROZEN_UNEXECUTED",
+  "freeze": "FROZEN_RX_TERM",
   "stage_status": {
     "PA-01": "retained",
     "PA-02": "residual_preflight",
@@ -14,12 +14,12 @@
     "PA-05": "scoped publication retained"
   },
   "baseline": {
-    "public_commit": "d800996cfd37865ef9cf7bd56e3fa6c261cdbc6f",
-    "source_tree": "eba5d3731f9b08efe7b98e9ba152084c74c6ab0f",
+    "public_commit": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
+    "source_tree": "fdfe5da49403569786795ebb062c879f053ac529",
     "evaluated_source_commit": "628d58d53b8a7df91540fe116d34231143ee536e",
     "qsc_revision": "4889ff080750cbbe490b18253040201a38863736",
     "private_commit": null,
-    "impact": "Compared evaluated commit with public baseline. Two documentation and assurance commits, no production, test or build change. Exact Git blobs verified for all production C and headers and four revised documents."
+    "impact": "RX-TERM changes three receive-path definitions after the evaluated revision. Preserve prior results at their original revisions. No wire, ABI, build, dependency or key exchange changes."
   },
   "register_references": {
     "catalogue": "Assurance/index.json",
@@ -165,7 +165,7 @@
       ],
       "reuse_decision": "Retain evaluated wire evidence.",
       "change_impact": "Subsequent specification and formal manuscript revisions align the two-token context and sequence reservation.",
-      "residual_gap": "Owner adoption, RX-TERM and remaining proof scope.",
+      "residual_gap": "Owner adoption and remaining proof scope.",
       "analytical_disposition": "Engineering mapping complete. Authority decision outstanding."
     },
     {
@@ -180,9 +180,9 @@
         "52147376971"
       ],
       "reuse_decision": "Reuse static results only within original call paths.",
-      "change_impact": "Source tree unchanged from PA-04.",
-      "residual_gap": "RX-TERM production disposition.",
-      "analytical_disposition": "Review recorded for 99 definitions and ten headers. Three definitions remain open."
+      "change_impact": "RX-TERM changes three receive-path definitions after the evaluated revision. Preserve prior results at their original revisions. No wire, ABI, build, dependency or key exchange changes.",
+      "residual_gap": "Hosted terminal receive checks in both V2-FAULT jobs.",
+      "analytical_disposition": "99 definitions and ten headers reviewed, including the three revised definitions."
     },
     {
       "property_id": "H-03",
@@ -273,24 +273,24 @@
         "PA04-RUNTIME-AES-GCM"
       ],
       "reuse_decision": "All four archive hashes, CRC, source, pin and branch masks verified.",
-      "change_impact": "Only current kex.c outcomes retained.",
-      "residual_gap": "Seven RCS and five AES-GCM additional distinct branch outcomes.",
+      "change_impact": "Shift matching source locations for RX-TERM and add four uncredited outcomes per cipher. Preserve current kex.c only.",
+      "residual_gap": "At least 10 additional RCS and 9 additional AES-GCM outcomes.",
       "analytical_disposition": "Count only matching LLVM branch keys and previously zero sides. Retain full denominators."
     },
     {
       "property_id": "R-05-FAIL",
       "requirement_id": "R-05",
-      "scope": "Unmeasured v2 failure transitions and terminal transmit contract",
+      "scope": "Unmeasured v2 failure transitions and terminal transmit and receive contracts",
       "applicable": true,
-      "rationale": "Unmeasured v2 failure transitions and terminal transmit contract",
+      "rationale": "Check terminal failure on both directions without replaying accepted suites.",
       "evidence_ids": [
         "PA04-RUNTIME-RCS",
         "PA04-RUNTIME-AES-GCM"
       ],
       "reuse_decision": "No KX01 through KX05 replay.",
       "change_impact": "Current kex.c has no inherited v1 hits.",
-      "residual_gap": "New v2 failure and caller close checks. RX-TERM remains a separate decision within this requirement.",
-      "analytical_disposition": "K01 to K07 and S01 on both wire profiles."
+      "residual_gap": "V2 failure and caller close checks including RX-TERM.",
+      "analytical_disposition": "K01 to K07, S01, RXC and RXS on both profiles."
     },
     {
       "property_id": "R-05-STATE",
@@ -626,14 +626,14 @@
       "SR-01/02": "Checked and fixed-size framing, serialized widths, inventory and arithmetic limits.",
       "SR-03/04": "Aligned pool lifetime, caller capacity, secret erasure and diagnostic boundary.",
       "SR-05/06": "Entropy, key hierarchy, role mapping and pinned provider calls.",
-      "SR-07/08/09": "Admission before delivery, counters, failure terminality and disposal. RX-TERM open.",
+      "SR-07/08/09": "Admission before delivery, counters, failure terminality and disposal. RX-TERM corrected in both receive loops.",
       "SR-10/11": "Receiver joins, shared logger and pool, pause, partial I/O and cooperative shutdown.",
       "SR-12/13": "Fixed-width comparisons, explicit public errors, bounded records and pool. No whole-program timing or availability guarantee.",
       "SR-14/15": "Build-dependent cipher layouts and ISA alignment reviewed. All 16 files match public notice after BOM normalization. No general style rewrite or claim of exhaustive MISRA compliance."
     },
     "inventory": {
       "Source/SATP/client.c": {
-        "blob": "fb4e069c4e0b92ebf09dda750077c0a4df2a65ae",
+        "blob": "0e307a3b5f4c0c2f99cead2d0b87ab50f7ea56ca",
         "functions": {
           "client_connection_dispose": {
             "line": 97,
@@ -647,8 +647,8 @@
           },
           "client_receive_loop": {
             "line": 159,
-            "disposition": "open_RX-TERM",
-            "review": "Require complete bounded reads and authenticated data before callback. Error-record transform failure can fall through to another read. See RX-TERM."
+            "disposition": "reviewed_under_contract",
+            "review": "Require complete bounded reads and authenticated data before callback. Stop on authenticated error or failed transform. Ignore rejected error headers."
           },
           "client_authentication_request": {
             "line": 301,
@@ -898,7 +898,7 @@
         "review": "Destination lifetime and serialized diagnostics."
       },
       "Source/SATP/satp.c": {
-        "blob": "114d38021d6b7a155f50cfb74a45d1a8c37bc980",
+        "blob": "3d06de06e36e285ecce7b08d3c06f6d5e4896358",
         "functions": {
           "satp_cipher_initialize": {
             "line": 141,
@@ -927,176 +927,176 @@
           },
           "satp_decrypt_error_message": {
             "line": 327,
-            "disposition": "open_RX-TERM",
-            "review": "Check fixed length, type, time and next sequence before transform. Return an authenticated error only on success. Failed transform is indistinguishable to callers from a rejected header. See RX-TERM."
+            "disposition": "reviewed_under_contract",
+            "review": "Check type, length, time and sequence before transformation. Distinguish rejected headers from a terminal failed transform in the output status. Only authenticated errors return true and advance receive state."
           },
           "satp_decrypt_packet": {
-            "line": 384,
+            "line": 385,
             "disposition": "reviewed_under_contract",
             "review": "Reject sequence exhaustion and invalid time or size. Advance sequence and publish length only on success. Erase failed plaintext."
           },
           "satp_encrypt_packet": {
-            "line": 459,
+            "line": 460,
             "disposition": "reviewed_under_contract",
             "review": "Check channel, size and exhaustion before reservation. Transform failure clears flag, length and body. Caller must stop without retry."
           },
           "satp_deserialize_device_key": {
-            "line": 507,
+            "line": 508,
             "disposition": "reviewed_under_contract",
             "review": "Fixed device record requires prevalidated full input. Borrowed passphrase pointer remains outside serialization."
           },
           "satp_serialize_device_key": {
-            "line": 533,
+            "line": 534,
             "disposition": "reviewed_under_contract",
             "review": "Caller supplies complete writable device record. Passphrase is excluded."
           },
           "satp_deserialize_master_key": {
-            "line": 559,
+            "line": 560,
             "disposition": "reviewed_under_contract",
             "review": "Fixed master input and encoded expiration require caller-validated buffer and trust."
           },
           "satp_serialize_master_key": {
-            "line": 583,
+            "line": 584,
             "disposition": "reviewed_under_contract",
             "review": "Master serialization exposes secret bytes to the caller. Require protected destination."
           },
           "satp_deserialize_server_key": {
-            "line": 607,
+            "line": 608,
             "disposition": "reviewed_under_contract",
             "review": "Decode fixed server fields from a complete trusted-length record. Check scope and expiry before use."
           },
           "satp_serialize_server_key": {
-            "line": 633,
+            "line": 634,
             "disposition": "reviewed_under_contract",
             "review": "Serialize fixed branch material and expiration. Caller protects the encoded output."
           },
           "satp_increment_device_key": {
-            "line": 660,
+            "line": 661,
             "disposition": "reviewed_under_contract",
             "review": "Bound inventory index, erase consumed leaf and store incremented index. No atomic storage or rollback guarantee."
           },
           "satp_get_error_description": {
-            "line": 697,
+            "line": 698,
             "disposition": "reviewed_under_contract",
             "review": "Bound the message index before selecting static descriptive text."
           },
           "satp_log_system_error": {
-            "line": 716,
+            "line": 717,
             "disposition": "reviewed_under_contract",
             "review": "Combine only known status strings into bounded diagnostics."
           },
           "satp_log_error": {
-            "line": 740,
+            "line": 741,
             "disposition": "reviewed_under_contract",
             "review": "Fixed diagnostic buffer and QSC string operations. Inputs must be terminated public text."
           },
           "satp_log_message": {
-            "line": 782,
+            "line": 783,
             "disposition": "reviewed_under_contract",
             "review": "Forward recognized message descriptions only."
           },
           "satp_log_write": {
-            "line": 798,
+            "line": 799,
             "disposition": "reviewed_under_contract",
             "review": "Check message and destination bounds before appending public context."
           },
           "satp_packet_error_message": {
-            "line": 831,
+            "line": 832,
             "disposition": "reviewed_under_contract",
             "review": "Require writable body before encoding the fixed pre-establishment status."
           },
           "satp_error_to_string": {
-            "line": 853,
+            "line": 854,
             "disposition": "reviewed_under_contract",
             "review": "Check unsigned range before looking up a static error string."
           },
           "satp_extract_device_key": {
-            "line": 876,
+            "line": 877,
             "disposition": "reviewed_under_contract",
             "review": "Bound leaf index before deriving using complete KID. Caller checks branch scope and supplies full buffers."
           },
           "satp_credential_expiration_valid": {
-            "line": 906,
+            "line": 907,
             "disposition": "reviewed_under_contract",
             "review": "Require valid nonzero clock and strictly future expiry. Clock trust is external."
           },
           "satp_generate_device_key_checked": {
-            "line": 922,
+            "line": 923,
             "disposition": "reviewed_under_contract",
             "review": "Clear output first, check parent expiry and prefix, derive bounded inventory and reset index. Issuer guarantees unique identities."
           },
           "satp_generate_device_key": {
-            "line": 960,
+            "line": 961,
             "disposition": "reviewed_under_contract",
             "review": "Legacy void wrapper delegates to checked issuance. Prefer the status-returning interface."
           },
           "satp_generate_master_key": {
-            "line": 971,
+            "line": 972,
             "disposition": "reviewed_under_contract",
             "review": "Check clock, duration addition and entropy. Clear destination on rejection and erase random temporary."
           },
           "satp_generate_server_key": {
-            "line": 1006,
+            "line": 1007,
             "disposition": "reviewed_under_contract",
             "review": "Check parent lifetime and domain and fresh salt before derivation. Inherit expiration and erase local salt."
           },
           "satp_packet_clear": {
-            "line": 1040,
+            "line": 1041,
             "disposition": "reviewed_under_contract",
             "review": "Clear a bounded supplied body and metadata. Caller owns actual capacity."
           },
           "satp_packet_header_create": {
-            "line": 1066,
+            "line": 1067,
             "disposition": "reviewed_under_contract",
             "review": "Construct fixed fields and set UTC time. Caller validates semantic bounds."
           },
           "satp_packet_header_deserialize": {
-            "line": 1084,
+            "line": 1085,
             "disposition": "reviewed_under_contract",
             "review": "Decode little-endian fields from 21 readable bytes. No implicit body capacity check."
           },
           "satp_packet_header_serialize": {
-            "line": 1105,
+            "line": 1106,
             "disposition": "reviewed_under_contract",
             "review": "Write fixed fields to caller-provided 21-byte destination."
           },
           "satp_packet_header_validate": {
-            "line": 1129,
+            "line": 1130,
             "disposition": "reviewed_under_contract",
             "review": "Validate expected time, length, sequence and type. Pre-session error cannot signal authenticated success."
           },
           "satp_packet_set_utc_time": {
-            "line": 1191,
+            "line": 1192,
             "disposition": "reviewed_under_contract",
             "review": "Store current UTC on non-null destination. Peer performs freshness validation."
           },
           "satp_packet_time_valid": {
-            "line": 1210,
+            "line": 1211,
             "disposition": "reviewed_under_contract",
             "review": "Check clock and both arithmetic boundaries before applying the permitted time window."
           },
           "satp_packet_to_stream": {
-            "line": 1244,
+            "line": 1245,
             "disposition": "reviewed_under_contract",
             "review": "Legacy encoder checks protocol maximum. Destination capacity remains a caller precondition."
           },
           "satp_packet_to_stream_checked": {
-            "line": 1273,
+            "line": 1274,
             "disposition": "reviewed_under_contract",
             "review": "Initialize written length to zero and check protocol bound and capacity before copying."
           },
           "satp_stream_to_packet_checked": {
-            "line": 1316,
+            "line": 1317,
             "disposition": "reviewed_under_contract",
             "review": "Decode into temporary state and check exact frame length and body capacity before publication."
           },
           "satp_send_network_error": {
-            "line": 1355,
+            "line": 1356,
             "disposition": "reviewed_under_contract",
             "review": "Send only the fixed connection error on a connected socket. It carries no authentication guarantee."
           },
           "satp_stream_to_packet": {
-            "line": 1378,
+            "line": 1379,
             "disposition": "reviewed_under_contract",
             "review": "Legacy decoder requires a complete prevalidated frame and writable destination. Use the checked decoder at untrusted boundaries."
           }
@@ -1119,7 +1119,7 @@
         "review": "Checked issuance, validation, verifier and bound channel obligations."
       },
       "Source/SATP/server.c": {
-        "blob": "cc01bc7aa08fef50d211a0303aeea9a231e77c64",
+        "blob": "3a1aafd55f5b4d1f52324ee82a0bd3588d3f2114",
         "functions": {
           "server_state_initialize": {
             "line": 116,
@@ -1133,8 +1133,8 @@
           },
           "server_receive_loop": {
             "line": 164,
-            "disposition": "open_RX-TERM",
-            "review": "Match candidate DID and fixed record before application authorization. Clear plaintext and release saved slot on exit. Failed encrypted error handling remains RX-TERM."
+            "disposition": "reviewed_under_contract",
+            "review": "Validate candidate DID and framing before admission. Stop on authenticated error or failed transform. Clear plaintext and release the saved slot."
           },
           "server_start": {
             "line": 374,
@@ -1202,7 +1202,7 @@
   "design_review": {
     "TM-01/02/05/06 DR-01/06": "Master and branch derivation secrets, per-device inventory and application passphrase have separate owners. Protected provisioning, fresh entropy and clock are assumed. Network delivery is untrusted. Application admission and revocation are external policy.",
     "TM-03/04 DR-02/03/04/08": "Version 2 authenticates confirmation over profile, KID and both tokens. Server publishes candidate identity only after response transmission. Admission checks fixed DID and passphrase before application delivery. No automatic negotiation or downgrade.",
-    "TM-07 DR-09/11": "Validate exact bounded bodies before delivery and cap simultaneous workers. Blocking transport, timeouts and cooperative callback exit leave operational availability dependent on the host. RX-TERM remains open.",
+    "TM-07 DR-09/11": "Validate exact bounded bodies before delivery and cap simultaneous workers. Blocking transport, timeouts and cooperative callback exit leave operational availability dependent on the host. RX-TERM ends processing after a failed error transform.",
     "TM-08/09 DR-05/07/10": "The model assumes a single reserved entry and fresh contributions. Native inventory advancement is caller-managed. No ratchet, unconditional forward secrecy or rollback-resilient storage is inferred. Formal manuscript scope is RCS only. Deployment recovery stays separate."
   },
   "directional_contract": {
@@ -1459,8 +1459,8 @@
     "RCS": {
       "files": {
         "client.c": {
-          "coordinates_sha256": "9ecbb1a9d82c8a996a883e8c3a321ca80cfc302d8490d98d08cf8cdd74cb8948",
-          "hit_mask": "1010101011111110111110111111111111101010101010101111111011111111111111111111111111111111111110111111111111111111111111111111111111111110111111111111"
+          "coordinates_sha256": "6df8bd0ddfb215d0917c41b1c246b91647765378b96a1cf2db381b7a3ffa61bf",
+          "hit_mask": "101010101111111011111011111111111110001010101010101111111011111111111111111111111111111111111110111111111111111111111111111111111111111110111111111111"
         },
         "connections.c": {
           "coordinates_sha256": "fa9dd3535e274a34a73b1f670a6bebd5c73e40ed928e936e0abc87d956d31641",
@@ -1475,28 +1475,28 @@
           "hit_mask": "101110101110101011111110111111111111111111111111111011111111111111111110101001"
         },
         "satp.c": {
-          "coordinates_sha256": "7a85f239be7fafa7422f4a0d56d3f7f9a18ed4bb0d44310f3046dc65389283c5",
+          "coordinates_sha256": "985836f001804208df9e4b5a604556254f4b9de6b11e45e24af6e4a2a9a4c3c4",
           "hit_mask": "111111111111111111111110111111111111111111111110111111111111111111111111111111111111111111111110111111111111111111111111111111111011111110111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
         },
         "server.c": {
-          "coordinates_sha256": "045a232e92f8bbfc0342adcb1ac61f842bb7d571e0dfd9881b99746e3d46edea",
-          "hit_mask": "01101010111010111111111111111111111111101110101101110111010111100110111011111111111011111111111111111111111111111111110111111111111111110111111111"
+          "coordinates_sha256": "bb3b41533bda31e096a98eb9deb422614cf07b118e7e66f99422670894ec1c34",
+          "hit_mask": "0110101011101011111111111111111111111110111000101101110111010111100110111011111111111011111111111111111111111111111111110111111111111111110111111111"
         }
       },
       "branches": [
         773,
-        866
+        870
       ],
       "lines": [
         2231,
-        2347
+        2348
       ]
     },
     "AES-GCM": {
       "files": {
         "client.c": {
-          "coordinates_sha256": "9ecbb1a9d82c8a996a883e8c3a321ca80cfc302d8490d98d08cf8cdd74cb8948",
-          "hit_mask": "1010101011111110111110111111111111101010101010101111111011111111111111111111111111111111111110111111111111111111111111111111111111111110111111111111"
+          "coordinates_sha256": "6df8bd0ddfb215d0917c41b1c246b91647765378b96a1cf2db381b7a3ffa61bf",
+          "hit_mask": "101010101111111011111011111111111110001010101010101111111011111111111111111111111111111111111110111111111111111111111111111111111111111110111111111111"
         },
         "connections.c": {
           "coordinates_sha256": "fa9dd3535e274a34a73b1f670a6bebd5c73e40ed928e936e0abc87d956d31641",
@@ -1511,25 +1511,25 @@
           "hit_mask": "101110101110101011111110111111111111111111111111111011111111111111111110101001"
         },
         "satp.c": {
-          "coordinates_sha256": "04ae946206c68cebe3731ac78ff498ca8181b244581265de62e0d844463010be",
+          "coordinates_sha256": "efc85bb11d946a6b82c1516e9099bf8a7b3ba5d72b62e1c16e297f27c21b17a5",
           "hit_mask": "11111111111111111111111111111111111111111111111110111111111111111111111110111111111111111111111111111111111111111111111110111111111111111111111111111111111011111110111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
         },
         "server.c": {
-          "coordinates_sha256": "045a232e92f8bbfc0342adcb1ac61f842bb7d571e0dfd9881b99746e3d46edea",
-          "hit_mask": "01101010111010111110111111111111111111101110101101110111010111100110111011111111111011111111111111111111111111111111110111111111111111110111111111"
+          "coordinates_sha256": "bb3b41533bda31e096a98eb9deb422614cf07b118e7e66f99422670894ec1c34",
+          "hit_mask": "0110101011101011111011111111111111111110111000101101110111010111100110111011111111111011111111111111111111111111111111110111111111111111110111111111"
         }
       },
       "branches": [
         798,
-        892
+        896
       ],
       "lines": [
         2282,
-        2398
+        2399
       ]
     }
   },
-  "coverage_method": "PA-05 full denominators. Original and current artifacts retained by catalogue ID. Sorted LLVM branch coordinates, file IDs and kind hashed per file. Mask pairs give true then false. Current kex.c only. Unchanged file outcomes ORed. Preserve conservative line counts. An absent object receives zero additional credit. Any coordinate drift blocks merging. No denominator exclusions.",
+  "coverage_method": "Reproduce the PA-05 masks from the four indexed archives with coverage.py recover. Shift satp.c from line 345 by one. Move each unchanged receive predicate up one line. Give both sides of each added condition zero initial credit. Retain the conservative prior line numerator and count one new line in satp.c. Require all six files, matching LLVM branch fingerprints and full line totals. No exclusions.",
   "finding_ids": [
     "F04",
     "F05",
@@ -1537,28 +1537,28 @@
   ],
   "blockers": {
     "R-01": "QRCS approval of exact revised normative text and review of model-to-source limits. Formal manuscript covers RCS.",
-    "R-02": "RX-TERM: satp_decrypt_error_message returns false for both invalid headers and failed authentication transforms. client_receive_loop and server_receive_loop only stop on a true result in that path. satpcipher.h requires termination after failed transformation. Keep other rejected-header behavior. Production decision required. No exploit or severity rating inferred.",
+    "R-02": "RX-TERM source corrected. Confirm both receive loops under both ciphers in V2-FAULT.",
     "R-03": "Hosted controls and residual symbolic results unexecuted. The earlier unsupported solver warning remains on the old evidence. A new successful pair cannot retrospectively certify that run.",
     "R-04": "QSC acceptance for pin-specific AES, broader RCS and applicable release profiles remains with QSC.",
-    "R-05": "Hosted residual native coverage, state, peer and machine evidence pending. Separately track the RX-TERM production decision. No automatic rerun if source changes.",
+    "R-05": "Hosted coverage, failure, state, peer and machine evidence pending.",
     "R-06": "Commercial hosted execution deferred. No private paths, code or jobs.",
     "R-07": "Custody, monotonic state, recovery and production admission policy remain deployment-specific."
   },
   "workflow": ".github/workflows/satp-public-residual.yml",
   "inputs_sha256": {
-    ".github/workflows/satp-public-residual.yml": "a307403a0c619c99485afce68ecc61cb3cb244f7647a236d06138cd97fa01204",
+    ".github/workflows/satp-public-residual.yml": "dd3c75289ca6f43f1e9719e1bf060560a5367641724c97c2ecfd5e113ba07934",
     "Assurance/Residual/CMakeLists.txt": "8b50378e08254232ddfc675eb6c613697f19cfe48075d61e5eb0b56618c414e2",
     "Assurance/Residual/codeql.sh": "7f294e7cfb99e186989389914ff22e39a295d870df0016bcab4cec4877b14228",
     "Assurance/Residual/control.spthy": "1af05c46c0f961feb018a3e54b3db0d402348c2e35d821ba42912ad78ebbc00d",
     "Assurance/Residual/controls.c": "8c793e64e030aa77d00830317a165775388025ae860c9f3fc11485c5e49d8e6b",
-    "Assurance/Residual/coverage.py": "c567d1660fcd699a83946f5b8aba18d1251a8cf2f84425855ff4a3a66f5e5917",
+    "Assurance/Residual/coverage.py": "45c5cdf4fd11c62ccc0ac37017cdf939b53c80479525876cb4444ef04a3ea362",
     "Assurance/Residual/formal.sh": "32e906f975774db48306458de5565170b943f86a553dcc6830c7995cfd3a7580",
     "Assurance/Residual/listener.c": "4855177175d4fe17b978bf2f44b2d59aacce9e9c66fef1b96829fa96f8759f67",
     "Assurance/Residual/negative.spthy": "ae2474ec1086651c13d4290f334a0bc1b39aceca44596acb70fcccd4e3756e45",
     "Assurance/Residual/peer.c": "7da92a2f11756110313ff8c35c62b25bdca4466a4fc1de00d4c6f450f4205a8d",
     "Assurance/Residual/residual.spthy": "d23340221d3ad01896e683f682586e27a98e19179228039d8c39d3f9b41df31b",
-    "Assurance/Residual/residual_kex.c": "ffa3f035f2f1c84ede88b7a49213e65dd51922bf8a88b922161904370aeff656",
-    "Assurance/Residual/run.py": "799ef78b4fb661e9f570fc1a24589d349b5c63e96fefef4e6656fc49f7a61e28"
+    "Assurance/Residual/residual_kex.c": "12ca73f94eb95dc0956ca89d1a61c417960f9c1d4f43f87d5dfe3f302b6b9eec",
+    "Assurance/Residual/run.py": "510145968cf85129eeebe7249bd4cd91015a823eb308e3fe97e17e750d85436a"
   },
   "jobs": [
     {
@@ -1723,7 +1723,8 @@
       "job_id": "V2-FAULT-RCS",
       "property_ids": [
         "R-05-FAIL",
-        "R-05-COVERAGE"
+        "R-05-COVERAGE",
+        "R-02-SOURCE"
       ],
       "test_ids": [
         "K01",
@@ -1733,7 +1734,9 @@
         "K05",
         "K06",
         "K07",
-        "S01"
+        "S01",
+        "RXC",
+        "RXS"
       ],
       "baseline": "baseline",
       "mode": "failure",
@@ -1744,8 +1747,8 @@
       "isa": "SCALAR",
       "tool_version": "Clang/LLVM 18, Linux scalar",
       "command": "python3 Assurance/Residual/run.py V2-FAULT-RCS",
-      "expected": "Eight exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent.",
-      "acceptance_criteria": "Eight exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "expected": "Ten exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent.",
+      "acceptance_criteria": "Ten exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
       "resource_limits": {
         "timeout_minutes": 20,
         "executable_seconds": 90
@@ -1993,7 +1996,8 @@
       "job_id": "V2-FAULT-AES",
       "property_ids": [
         "R-05-FAIL",
-        "R-05-COVERAGE"
+        "R-05-COVERAGE",
+        "R-02-SOURCE"
       ],
       "test_ids": [
         "K01",
@@ -2003,7 +2007,9 @@
         "K05",
         "K06",
         "K07",
-        "S01"
+        "S01",
+        "RXC",
+        "RXS"
       ],
       "baseline": "baseline",
       "mode": "failure",
@@ -2014,8 +2020,8 @@
       "isa": "SCALAR",
       "tool_version": "Clang/LLVM 18, Linux scalar",
       "command": "python3 Assurance/Residual/run.py V2-FAULT-AES",
-      "expected": "Eight exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent.",
-      "acceptance_criteria": "Eight exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "expected": "Ten exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent.",
+      "acceptance_criteria": "Ten exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
       "resource_limits": {
         "timeout_minutes": 20,
         "executable_seconds": 90
@@ -2261,11 +2267,11 @@
     }
   ],
   "execution_policy": {
-    "dispatch": "Manual only. No dispatch during freeze. First authorized selection all, subsequent selection one outstanding ID only. A separate matrix-selection step performs no qualification. Before execution check accepted job IDs, source and existing runs. Do not dispatch superseded configurations.",
+    "dispatch": "Authorized single push on qualification/satp-rx-term-20261227 from the pinned production commit. Select all 18 outstanding IDs once. Any subsequent action requires review of retained evidence and selection of one outstanding ID only.",
     "budget": "18 qualification jobs plus one matrix-selection job. Maximum 350 runner-minutes including selector, six simultaneous qualification jobs. Planning estimate 55 to 100 aggregate runner-minutes, dependent on hosted images. No paid or private runners.",
     "retention": "30-day upload. Recover archives on completion, verify digest, CRC, internal sums, exact source, diagnostics and completeness before recording acceptance. Retain outside expiring Actions storage.",
     "hosted_limits": "Hosted labels checked against actions/runner-images. Actual CPU, queue availability, tool image and job limits require hosted confirmation. Unavailable ISA, control failure, proof warning, timeout or missing evidence blocks corresponding acceptance.",
-    "preflight": "Linux GCC local compile/link and diagnostic runs only for the new eight failure groups and coordinated two-client lifecycle on RCS and AES-GCM. No previous suite executed. Host lacked CMake, Clang 18, Tamarin, CodeQL and target OS images. First hosted execution is also integration validation.",
+    "preflight": "Linux GCC local compile/link and diagnostic runs only for the new eight failure groups and coordinated two-client lifecycle on RCS and AES-GCM. No previous suite executed. Host lacked CMake, Clang 18, Tamarin, CodeQL and target OS images. First hosted execution is also integration validation. Local GCC checks for RXC and RXS alone passed on both profiles after correction. No hosted credit.",
     "dependencies": "H03 gates thread acceptance. H05 gates coverage acceptance. H04 gates selected CodeQL capability. FORMAL checks changed H10 controls before new lemmas. One failing job never invalidates independent passed evidence."
   },
   "acceptance": {
@@ -2276,5 +2282,10 @@
     "waivers": [],
     "private_execution": "deferred",
     "execution_authorized_by_freeze": false
+  },
+  "supersedes": {
+    "commit": "4b33d5de7321eac845c99a53040b715c98c95847",
+    "sha256": "f19142a63db132ce60f0c8e78b6778fdd546d22f5a36846e16a268b0ae4efa3f",
+    "reason": "Authorized RX-TERM correction. Same 18 job IDs and limits, with receive checks in the two existing terminal-failure jobs."
   }
 }
