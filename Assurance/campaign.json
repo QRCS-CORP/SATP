@@ -1546,7 +1546,7 @@
   },
   "workflow": ".github/workflows/satp-public-residual.yml",
   "inputs_sha256": {
-    ".github/workflows/satp-public-residual.yml": "dd3c75289ca6f43f1e9719e1bf060560a5367641724c97c2ecfd5e113ba07934",
+    ".github/workflows/satp-public-residual.yml": "8c2424d4dad9cfb9429a8a92c1737a18b7f5b1b1109b77b2674372af9b305342",
     "Assurance/Residual/CMakeLists.txt": "8b50378e08254232ddfc675eb6c613697f19cfe48075d61e5eb0b56618c414e2",
     "Assurance/Residual/codeql.sh": "7f294e7cfb99e186989389914ff22e39a295d870df0016bcab4cec4877b14228",
     "Assurance/Residual/control.spthy": "1af05c46c0f961feb018a3e54b3db0d402348c2e35d821ba42912ad78ebbc00d",
@@ -1591,7 +1591,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -1625,7 +1625,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -1659,7 +1659,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -1715,7 +1715,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -1760,7 +1760,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -1798,7 +1798,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -1836,7 +1836,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -1874,7 +1874,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -1912,7 +1912,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -1950,7 +1950,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -2033,7 +2033,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -2071,7 +2071,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -2109,7 +2109,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -2147,7 +2147,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -2185,7 +2185,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -2223,7 +2223,7 @@
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": null,
       "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "execution_status": "excluded_from_reallocation",
       "evidence_ids": [],
       "retention_status": null
     },
@@ -2267,7 +2267,7 @@
     }
   ],
   "execution_policy": {
-    "dispatch": "Authorized single push on qualification/satp-rx-term-20261227 from the pinned production commit. Select all 18 outstanding IDs once. Any subsequent action requires review of retained evidence and selection of one outstanding ID only.",
+    "dispatch": "Reallocate only the single AVX512 profile selected by the branch. Both initial jobs in 52162003615 stopped before compilation on hosts without the required ISA. No other tests eligible.",
     "budget": "18 qualification jobs plus one matrix-selection job. Maximum 350 runner-minutes including selector, six simultaneous qualification jobs. Planning estimate 55 to 100 aggregate runner-minutes, dependent on hosted images. No paid or private runners.",
     "retention": "30-day upload. Recover archives on completion, verify digest, CRC, internal sums, exact source, diagnostics and completeness before recording acceptance. Retain outside expiring Actions storage.",
     "hosted_limits": "Hosted labels checked against actions/runner-images. Actual CPU, queue availability, tool image and job limits require hosted confirmation. Unavailable ISA, control failure, proof warning, timeout or missing evidence blocks corresponding acceptance.",

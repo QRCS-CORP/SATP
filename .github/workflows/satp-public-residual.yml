@@ -1,22 +1,15 @@
 name: SATP public residual qualification
 on:
   push:
-    branches: [qualification/satp-rx-term-20261227]
-  workflow_dispatch:
-    inputs:
-      selection:
-        description: First coordinated execution or a single outstanding job
-        required: true
-        type: choice
-        options: ["all", "H03", "H05", "H04", "FORMAL", "V2-FAULT-RCS", "OVERLAP-RCS", "WIN-RCS", "MAC-RCS", "MACX-RCS", "AVX2-RCS", "AVX512-RCS", "V2-FAULT-AES", "OVERLAP-AES", "WIN-AES", "MAC-AES", "MACX-AES", "AVX2-AES", "AVX512-AES"]
+    branches: [qualification/AVX512-RCS, qualification/AVX512-AES]
 permissions:
   contents: read
 concurrency:
-  group: satp-public-residual
+  group: satp-public-residual-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
   select:
-    if: github.event_name == 'workflow_dispatch' || github.event.before == '46d4d2115faba11d2d81759c4436345aeab3a6b5'
+    if: github.event_name == 'push' && github.event.before == '6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
@@ -27,11 +20,15 @@ jobs:
           persist-credentials: false
       - id: plan
         env:
-          SELECTION: ${{ inputs.selection || 'all' }}
+          SELECTION: ${{ github.ref_name }}
         run: |
           python3 - <<'PYTHON'
           import json, os, hashlib
           from pathlib import Path
+          selection = os.environ["SELECTION"].split("/")[-1]
+          if selection not in ("AVX512-RCS", "AVX512-AES") or os.environ["GITHUB_RUN_ATTEMPT"] != "1":
+              raise SystemExit("Only an unstarted AVX-512 profile may be allocated")
+          os.environ["SELECTION"] = selection
           p = Path("Assurance/campaign.json")
           if hashlib.sha256(p.read_bytes()).hexdigest() != Path("Assurance/Residual/campaign.sha256").read_text().split()[0]:
               raise SystemExit("Manifest integrity failure")
