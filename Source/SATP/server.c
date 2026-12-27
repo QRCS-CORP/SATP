@@ -296,9 +296,9 @@ static void server_receive_loop(void* prcv)
 									}
 									else if (pkt.flag == satp_flag_error_condition)
 									{
-										/* anti-dos: break on error message is conditional
-										   on succesful authentication/decryption */
-										if (satp_decrypt_error_message(&err, pprcv->pcns, rbuf) == true)
+										/* Ignore rejected headers. A failed transform leaves the receive state unusable. */
+										if (satp_decrypt_error_message(&err, pprcv->pcns, rbuf) == true ||
+											err == satp_error_cipher_auth_failure)
 										{
 											satp_log_system_error(err);
 											break;

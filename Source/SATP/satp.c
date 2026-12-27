@@ -320,7 +320,7 @@ void satp_connection_dispose(satp_connection_state* cns)
  *
  * \param cns A pointer to the SATP client state structure.
  * \param message [const] Complete serialized encrypted error packet of SATP_HEADER_SIZE + SATP_MACTAG_SIZE + 1 bytes.
- * \param merr A pointer to an \c satp_errors error value.
+ * \param merr Authenticated error on success, invalid input on header rejection, or cipher authentication failure on terminal transform failure.
  *
  * \return Returns true if the message was decrypted successfully, false on failure.
  */
@@ -342,6 +342,7 @@ bool satp_decrypt_error_message(satp_errors* merr, satp_connection_state* cns, c
 			pkt.sequence == cns->rxseq + 1U && pkt.flag == satp_flag_error_condition &&
 			pkt.msglen == SATP_MACTAG_SIZE + 1U && satp_packet_time_valid(&pkt) == true)
 		{
+			err = satp_error_cipher_auth_failure;
 			if (satp_cipher_record_transform(&cns->rxcpr, dmsg, message + SATP_HEADER_SIZE, sizeof(dmsg), message) == true)
 			{
 				cns->rxseq += 1U;
