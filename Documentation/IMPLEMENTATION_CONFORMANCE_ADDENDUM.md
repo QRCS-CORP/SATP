@@ -25,9 +25,38 @@ The Technical Specification describes the wire protocol and earlier source basel
 | Annex D; public API inventory | Native checked-frame APIs, SDK role APIs, ABI 1.0 and language wrappers were added after source inventory | Spec needs owner-approved revision to list additive interfaces separately |
 | Annex G; recovery | Server-side spent-leaf tracking and operational identity revocation are external deployment responsibilities | Production admission/replay policy remains unqualified |
 
+## Record sequence and failure handling
+
+This clarification applies to the RCS and AES-GCM implementations reviewed on 26 December 2026. It corrects the description of transmit sequence advancement after a successful send in the Technical Specification. The wire encoding is unchanged.
+
+1. Serialize all transmissions on a connection, including close notifications. For an application record, `satp_encrypt_packet` validates the input, session state and sequence limit before reserving the next sequence number. If a precondition fails, discard the output.
+2. The sender writes the next sequence number into the header and increments `txseq` **before** invoking the record cipher. The transport result does not determine whether that number has been consumed.
+3. A failed transform erases the attempted record body and clears the output length and flag. Do not transmit this output. After a transform failure or an incomplete frame transmission, terminate the session. Never roll back the sequence, encrypt the record again or continue with the same session.
+4. The receiver advances `rxseq` and returns a plaintext length only after the expected record authenticates. Discard failed output. This rule applies within a session. A separate server-side decision on cross-session freshness remains open under SATP-PA-F04.
+
+The implementation reference is `Source/SATP/satp.c`, functions `satp_encrypt_packet` and `satp_decrypt_packet`. The SDK sender in `Source/SDK/native.c` is borrowed during the callback on its authorized thread. Sender invalidation does not by itself establish transport shutdown. The caller must follow the terminal failure rule.
+
+## SATP handshake revision 2
+
+The native proof of concept and SDK use the same revised handshake. The device inventory, credential derivation profile, record header, cipher interface and commercial ABI 1.0 are unchanged. The prior handshake lacked a fresh server contribution. Revision 2 requires one independently generated 32-byte server token for every response. Entropy failure terminates the exchange without generating a protected response.
+
+| Field | Revision 2 |
+|---|---|
+| Connect Request body | Existing fixed device key identity followed by the existing 32-byte client token |
+| Connect Response body | 32-byte server token followed by the protected 32-byte validation hash and selected cipher tag |
+| Handshake context | Fixed byte value 2, existing fixed-width cipher configuration string, complete key identity, client token and server token, in that order |
+| Session expansion | Existing cSHAKE-256 directional expansion, with the complete revision-2 context as customization |
+| Confirmation | Existing leaf and server validation secret framing, with the complete revision-2 context as message input |
+
+The server initializes its directional state only after successful fresh-token generation. The client initializes matching state after receiving the complete response and authenticates the confirmation before declaring channel establishment. Both roles erase temporary leaf and key material. Error paths discard installed directional state. The application authentication callback continues to decide admission.
+
+This is a two-message version boundary. Both endpoints must be upgraded together. No automatic downgrade or fallback to the earlier handshake is implemented. ABI cipher profile numbers continue to identify the cipher selection and do not negotiate the handshake revision. Credential provisioning configuration strings remain unchanged to avoid changing the existing credential hierarchy. This addendum distinguishes the base specification from the revised implementation pending normative specification adoption.
+
+The revision does not make the provisioned key inventory reusable, establish unconditional forward secrecy or replace deployment custody and rollback controls. Independent endpoint conformance and proof of the revised model remain qualification obligations. Earlier exchange-dependent results retain their original baseline, and affected regression must be reviewed before accepting revision 2.
+
 ## Formal-analysis traceability and limitations
 
-The uploaded formal manuscript's statements about the device-leaf/nonce derivation and replay assumptions can inform the RCS security argument. The package does **not** assert machine-checked proof, peer review, independent cryptanalysis or proof of a hardware-backed lifecycle. Review of the exact current native record path, both profiles' construction, compromise cases, and provider assumptions remains a formal release criterion.
+The uploaded formal manuscript's statements about the device-leaf/nonce derivation and replay assumptions can inform the RCS security argument. The earlier manuscript analysis is separate from the versioned symbolic model and its retained proof records. The package does **not** assert a concrete cryptographic proof, peer review, independent cryptanalysis or proof of a hardware-backed lifecycle. Review of the exact current native record path, both profiles' construction, compromise cases, and provider assumptions remains a formal release criterion.
 
 ## Required publication edits before acceptance
 
