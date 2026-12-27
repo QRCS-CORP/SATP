@@ -1,5 +1,7 @@
 name: SATP public residual qualification
 on:
+  push:
+    branches: [qualification/satp-rx-term-20261227]
   workflow_dispatch:
     inputs:
       selection:
@@ -14,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   select:
+    if: github.event_name == 'workflow_dispatch' || github.event.before == '46d4d2115faba11d2d81759c4436345aeab3a6b5'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
@@ -24,7 +27,7 @@ jobs:
           persist-credentials: false
       - id: plan
         env:
-          SELECTION: ${{ inputs.selection }}
+          SELECTION: ${{ inputs.selection || 'all' }}
         run: |
           python3 - <<'PYTHON'
           import json, os, hashlib
