@@ -1,0 +1,9 @@
+theory HostedControl
+begin
+rule Generate:
+  [ Fr(~secret) ] --[ Generated(~secret) ]-> [ ]
+lemma reachable: exists-trace
+  "Ex x #i. Generated(x) @ i"
+lemma secrecy:
+  "All x #i #j. Generated(x) @ i & K(x) @ j ==> F"
+end

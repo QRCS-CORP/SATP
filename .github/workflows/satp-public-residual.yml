@@ -1,0 +1,102 @@
+name: SATP public residual qualification
+on:
+  workflow_dispatch:
+    inputs:
+      selection:
+        description: First coordinated execution or a single outstanding job
+        required: true
+        type: choice
+        options: ["all", "H03", "H05", "H04", "FORMAL", "V2-FAULT-RCS", "OVERLAP-RCS", "WIN-RCS", "MAC-RCS", "MACX-RCS", "AVX2-RCS", "AVX512-RCS", "V2-FAULT-AES", "OVERLAP-AES", "WIN-AES", "MAC-AES", "MACX-AES", "AVX2-AES", "AVX512-AES"]
+permissions:
+  contents: read
+concurrency:
+  group: satp-public-residual
+  cancel-in-progress: false
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          SELECTION: ${{ inputs.selection }}
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, hashlib
+          from pathlib import Path
+          p = Path("Assurance/campaign.json")
+          if hashlib.sha256(p.read_bytes()).hexdigest() != Path("Assurance/Residual/campaign.sha256").read_text().split()[0]:
+              raise SystemExit("Manifest integrity failure")
+          d = json.loads(p.read_text())
+          subset = [dict(id=j["job_id"], runner=j["runner"], timeout=j["resource_limits"]["timeout_minutes"],
+                         native=bool(j["cipher"])) for j in d["jobs"]
+                    if os.environ["SELECTION"] in ("all", j["job_id"]) and j["execution_status"]=="prepared_unexecuted"]
+          if not subset or (os.environ["SELECTION"]=="all" and os.environ["GITHUB_RUN_ATTEMPT"]!="1"):
+              raise SystemExit("Select one remaining job in a new dispatch")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("matrix="+json.dumps({"include":subset},separators=(",",":")),file=out)
+          PYTHON
+  qualify:
+    needs: select
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
+    name: ${{ matrix.id }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.timeout }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - if: matrix.native
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+        with:
+          arch: x64
+      - name: Run selected residual work
+        shell: bash
+        env:
+          SELECTED: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          py=python3
+          if [ "$RUNNER_OS" = Windows ]; then py=python; fi
+          if [ "$SELECTED" = H04 ]; then
+            "$py" Assurance/Residual/run.py H04 verify
+            bash Assurance/Residual/codeql.sh
+          fi
+          "$py" Assurance/Residual/run.py "$SELECTED"
+      - name: Seal evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          py=python3
+          if [ "$RUNNER_OS" = Windows ]; then py=python; fi
+          "$py" - <<'PYTHON'
+          import hashlib, pathlib
+          d = pathlib.Path("evidence")
+          d.mkdir(exist_ok=True)
+          files = sorted(p for p in d.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
+          if not files: raise SystemExit("No evidence")
+          (d/"SHA256SUMS").write_text("".join(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.relative_to(d).as_posix()+"\n" for p in files),encoding="ascii")
+          PYTHON
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: SATP-residual-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30

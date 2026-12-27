@@ -1,0 +1,2280 @@
+{
+  "schema_version": "1.1",
+  "campaign_id": "SATP-PA",
+  "standard": "QRCS-PSAAS-1.1",
+  "date": "2026-12-27",
+  "repository": "QRCS-CORP/SATP",
+  "stage": "PA-04 residual engineering within the PA-05 scoped publication",
+  "freeze": "FROZEN_UNEXECUTED",
+  "stage_status": {
+    "PA-01": "retained",
+    "PA-02": "residual_preflight",
+    "PA-03": "15 scoped jobs retained",
+    "PA-04": "5 scoped jobs retained, full qualification open",
+    "PA-05": "scoped publication retained"
+  },
+  "baseline": {
+    "public_commit": "d800996cfd37865ef9cf7bd56e3fa6c261cdbc6f",
+    "source_tree": "eba5d3731f9b08efe7b98e9ba152084c74c6ab0f",
+    "evaluated_source_commit": "628d58d53b8a7df91540fe116d34231143ee536e",
+    "qsc_revision": "4889ff080750cbbe490b18253040201a38863736",
+    "private_commit": null,
+    "impact": "Compared evaluated commit with public baseline. Two documentation and assurance commits, no production, test or build change. Exact Git blobs verified for all production C and headers and four revised documents."
+  },
+  "register_references": {
+    "catalogue": "Assurance/index.json",
+    "catalogue_sha256": "9231b8eb68a8a4c6f1cdb3eb35807f477a6ff84e4d6c54bf40f23f7e4de073f4",
+    "publication": "Assurance/RELEASE_GATES.md",
+    "qsc_catalogue": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/index.json",
+    "documentation": {
+      "Documentation/SATP Formal.tex": "4a741c7fab02279d094beab1fe4df824968ae8e4",
+      "Documentation/SATP Technical Specification.docx": "4a82512a35d52b638e308c3777b0498bcd36f180",
+      "docs/pdf/satp_formal.pdf": "15635fbc6a5ec4c2f92cae526ff28ea13ca4bc60",
+      "docs/pdf/satp_specification.pdf": "83eefdcfe51b8dec6c79b2bc240f59f4e3ab4247"
+    },
+    "prior_findings": "Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md and Assurance/README.md"
+  },
+  "reuse": {
+    "accepted_jobs": [
+      "RUNTIME-RCS",
+      "THREAD-RCS",
+      "FUZZ-STATE-RCS",
+      "STATIC-RCS",
+      "MACOS-RCS",
+      "RUNTIME-AES-GCM",
+      "THREAD-AES-GCM",
+      "FUZZ-STATE-AES-GCM",
+      "STATIC-AES-GCM",
+      "MACOS-AES-GCM",
+      "FUZZ-HEADER",
+      "CBMC",
+      "TAMARIN",
+      "DUDECT-SHARED",
+      "BINSEC-AES-INIT",
+      "PA04-RUNTIME-RCS",
+      "PA04-RUNTIME-AES-GCM",
+      "PA04-THREAD-RCS",
+      "PA04-THREAD-AES-GCM",
+      "PA04-TAMARIN"
+    ],
+    "count": 20,
+    "automatic_core_run": 52147376943,
+    "core_archives_id_name_digest": [
+      [
+        17991760064,
+        "SATP-windows-latest-RCS-evidence",
+        "sha256:0cfca59f3f21ca899889fb81caa789fcd1f4facca8dff6a48ded5bc331e73bb2"
+      ],
+      [
+        17991306304,
+        "SATP-windows-latest-AES-GCM-evidence",
+        "sha256:cceb234ae8f5ee08568e429ae01b84cc25254f666e68c698a609b89184323add"
+      ],
+      [
+        17991043615,
+        "SATP-ubuntu-latest-RCS-evidence",
+        "sha256:fa17cbada863e7b5e0f5570ed953d4049d286003dc9e230bbe853a2b65252a2e"
+      ],
+      [
+        17990258621,
+        "SATP-ubuntu-latest-AES-GCM-evidence",
+        "sha256:18e4276d18c909f6d37bd41f5426948dae5143ddda82a22d60cc57044eb96bb1"
+      ]
+    ],
+    "core_verification": "Four SHA-256 and ZIP CRC checks. Eight JUnit reports with four targets each, zero failures, disabled or skipped. Root and Source reports overlap.",
+    "automatic_codeql_run": 52147376971,
+    "codeql_jobs_id_name_conclusion": [
+      [
+        161250076376,
+        "CodeQL ubuntu-latest / AES-GCM",
+        "success"
+      ],
+      [
+        161250076692,
+        "CodeQL windows-latest / RCS",
+        "success"
+      ],
+      [
+        161250076746,
+        "CodeQL macos-latest / RCS",
+        "success"
+      ],
+      [
+        161250076765,
+        "CodeQL macos-latest / AES-GCM",
+        "success"
+      ],
+      [
+        161250076869,
+        "CodeQL windows-latest / AES-GCM",
+        "success"
+      ],
+      [
+        161250076981,
+        "CodeQL ubuntu-latest / RCS",
+        "success"
+      ]
+    ],
+    "codeql_limit": "Workflow completion verified. No renewed diagnostic-free claim.",
+    "shared_controls_run_artifact_digest": [
+      [
+        51516242439,
+        17739907195,
+        "sha256:bb71abe69bd9782e10483edc3730228388302840f4bf17c017e653f964df3b78"
+      ],
+      [
+        51516242439,
+        17739576541,
+        "sha256:899e94971f34d35b6962f05b2f9493ef9ad29e12071f8946d9bbb222e57f0521"
+      ],
+      [
+        51527609273,
+        17744985192,
+        "sha256:310c3c2cd9a3dc8ab64ba8b3c31b8a3255b8ac584129b16e1cc4d39c6a6a3a14"
+      ],
+      [
+        51522765023,
+        17741393680,
+        "sha256:d6779608f6d489211c338b545c04815f54dccc2145e8503e5bbffad880e35c4e"
+      ],
+      [
+        52146908483,
+        17991190503,
+        "sha256:b2f5534c8fbe4995a530d9cf0abb1fc61c9ee191d13761db1ea18d15de62bb38"
+      ],
+      [
+        52146908483,
+        17990912222,
+        "sha256:9044fc336f25acfffab0173335ca70ea74c215eee2d9942931e7bb7c01feefb7"
+      ]
+    ],
+    "shared_control_repositories": "DKTP for 515-series runs. HKDS for 52146908483. Original SHA-256 and CRC verified.",
+    "analytical": "Preserve published CBMC bounds, three completed fuzz budgets, exact timing and ELF32 scopes. No new general analyzer, fuzzer, timing or binary jobs."
+  },
+  "properties": [
+    {
+      "property_id": "R-01-DESIGN",
+      "requirement_id": "R-01",
+      "scope": "Revision 2 exchange, admission and transmit reservation",
+      "applicable": true,
+      "rationale": "Revision 2 exchange, admission and transmit reservation",
+      "evidence_ids": [
+        "PA04-TAMARIN",
+        "PA04-RUNTIME-RCS",
+        "PA04-RUNTIME-AES-GCM"
+      ],
+      "reuse_decision": "Retain evaluated wire evidence.",
+      "change_impact": "Subsequent specification and formal manuscript revisions align the two-token context and sequence reservation.",
+      "residual_gap": "Owner adoption, RX-TERM and remaining proof scope.",
+      "analytical_disposition": "Engineering mapping complete. Authority decision outstanding."
+    },
+    {
+      "property_id": "R-02-SOURCE",
+      "requirement_id": "R-02",
+      "scope": "Public native source and contracts",
+      "applicable": true,
+      "rationale": "Public native source and contracts",
+      "evidence_ids": [
+        "STATIC-RCS",
+        "STATIC-AES-GCM",
+        "52147376971"
+      ],
+      "reuse_decision": "Reuse static results only within original call paths.",
+      "change_impact": "Source tree unchanged from PA-04.",
+      "residual_gap": "RX-TERM production disposition.",
+      "analytical_disposition": "Review recorded for 99 definitions and ten headers. Three definitions remain open."
+    },
+    {
+      "property_id": "H-03",
+      "requirement_id": "R-03",
+      "scope": "Synchronized clean thread control",
+      "applicable": true,
+      "rationale": "Synchronized clean thread control",
+      "evidence_ids": [
+        "DKTP:17739907195",
+        "HKDS:17990912222"
+      ],
+      "reuse_decision": "Retain expected Clang race. Clean DKTP binary had no workers.",
+      "change_impact": "HKDS GCC 14 is a different runtime.",
+      "residual_gap": "Clean synchronized Clang 18 result.",
+      "analytical_disposition": "One new clean control."
+    },
+    {
+      "property_id": "H-04",
+      "requirement_id": "R-03",
+      "scope": "Known-defect C/C++ CodeQL control",
+      "applicable": true,
+      "rationale": "Known-defect C/C++ CodeQL control",
+      "evidence_ids": [
+        "DKTP:17744985192",
+        "52147376971"
+      ],
+      "reuse_decision": "Inherit extraction and prior Clang analyzer control.",
+      "change_impact": "Existing alerts were not predefined synthetic controls.",
+      "residual_gap": "Exact unsigned comparison rule and location.",
+      "analytical_disposition": "Isolate intentional redundant comparison. No SATP product alert upload."
+    },
+    {
+      "property_id": "H-05",
+      "requirement_id": "R-03",
+      "scope": "Independent uncovered source line",
+      "applicable": true,
+      "rationale": "Independent uncovered source line",
+      "evidence_ids": [
+        "DKTP:17739576541",
+        "HKDS:17991190503"
+      ],
+      "reuse_decision": "Prior one-line fixture supports branches.",
+      "change_impact": "GCC gcov cannot calibrate LLVM 18.",
+      "residual_gap": "Separate covered and uncovered source positions.",
+      "analytical_disposition": "Require exact counts."
+    },
+    {
+      "property_id": "H-10",
+      "requirement_id": "R-03",
+      "scope": "Tamarin and Maude support",
+      "applicable": true,
+      "rationale": "Tamarin and Maude support",
+      "evidence_ids": [
+        "DKTP:17741393680",
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain scoped historical results and original warning.",
+      "change_impact": "Tamarin 1.10.0 rejected Maude 3.2 as unsupported despite functional execution.",
+      "residual_gap": "Supported version pair plus positive and negative controls before residual proofs.",
+      "analytical_disposition": "Tamarin 1.12.0 lists Maude 3.5.1 in src/Main/Console.hs. New pair requires its own controls. No repeat of earlier product lemmas."
+    },
+    {
+      "property_id": "R-04-INHERIT",
+      "requirement_id": "R-04",
+      "scope": "QSC release evidence at pinned source",
+      "applicable": true,
+      "rationale": "QSC release evidence at pinned source",
+      "evidence_ids": [
+        "qsc_catalogue",
+        "STATIC-RCS",
+        "STATIC-AES-GCM"
+      ],
+      "reuse_decision": "Require exact file and configuration match.",
+      "change_impact": "Only aes.c differs in the 59-file comparison.",
+      "residual_gap": "Authoritative pinned AES and RCS design and release configuration acceptance.",
+      "analytical_disposition": "Keep pin and existing diagnostics. No primitive campaign or dependency change."
+    },
+    {
+      "property_id": "R-05-COVERAGE",
+      "requirement_id": "R-05",
+      "scope": "Conservative revision-2 production coverage",
+      "applicable": true,
+      "rationale": "Conservative revision-2 production coverage",
+      "evidence_ids": [
+        "RUNTIME-RCS",
+        "RUNTIME-AES-GCM",
+        "PA04-RUNTIME-RCS",
+        "PA04-RUNTIME-AES-GCM"
+      ],
+      "reuse_decision": "All four archive hashes, CRC, source, pin and branch masks verified.",
+      "change_impact": "Only current kex.c outcomes retained.",
+      "residual_gap": "Seven RCS and five AES-GCM additional distinct branch outcomes.",
+      "analytical_disposition": "Count only matching LLVM branch keys and previously zero sides. Retain full denominators."
+    },
+    {
+      "property_id": "R-05-FAIL",
+      "requirement_id": "R-05",
+      "scope": "Unmeasured v2 failure transitions and terminal transmit contract",
+      "applicable": true,
+      "rationale": "Unmeasured v2 failure transitions and terminal transmit contract",
+      "evidence_ids": [
+        "PA04-RUNTIME-RCS",
+        "PA04-RUNTIME-AES-GCM"
+      ],
+      "reuse_decision": "No KX01 through KX05 replay.",
+      "change_impact": "Current kex.c has no inherited v1 hits.",
+      "residual_gap": "New v2 failure and caller close checks. RX-TERM remains a separate decision within this requirement.",
+      "analytical_disposition": "K01 to K07 and S01 on both wire profiles."
+    },
+    {
+      "property_id": "R-05-STATE",
+      "requirement_id": "R-05",
+      "scope": "Concurrent authentication, pause, resume and shutdown",
+      "applicable": true,
+      "rationale": "Concurrent authentication, pause, resume and shutdown",
+      "evidence_ids": [
+        "PA04-THREAD-RCS",
+        "PA04-THREAD-AES-GCM"
+      ],
+      "reuse_decision": "Retain single-session IPv4 and IPv6 traces.",
+      "change_impact": "No prior overlap or queued admission evidence.",
+      "residual_gap": "Two independently authenticated clients during the same listener lifetime.",
+      "analytical_disposition": "Run a single coordinated client lifecycle per configuration."
+    },
+    {
+      "property_id": "R-05-PEER",
+      "requirement_id": "R-05",
+      "scope": "Independent protocol endpoint",
+      "applicable": true,
+      "rationale": "Independent protocol endpoint",
+      "evidence_ids": [
+        "PA04-RUNTIME-RCS",
+        "PA04-RUNTIME-AES-GCM"
+      ],
+      "reuse_decision": "Prior same-source live and primitive comparisons remain scoped.",
+      "change_impact": "No independent revised protocol client in previous fixtures.",
+      "residual_gap": "Confirm, admit, exchange distinct protected records and drain on both profiles.",
+      "analytical_disposition": "peer.c uses no SATP headers or protocol calls. Same test process and pinned QSC primitives, independent client state and wire encoding. Native server role only."
+    },
+    {
+      "property_id": "R-05-PLATFORM",
+      "requirement_id": "R-05",
+      "scope": "Revised Windows, macOS and accelerated Linux handshake",
+      "applicable": true,
+      "rationale": "Revised Windows, macOS and accelerated Linux handshake",
+      "evidence_ids": [
+        "52147376943",
+        "52147376971",
+        "QPA-SATP-01",
+        "QPA-SATP-04"
+      ],
+      "reuse_decision": "Retain existing core and CodeQL runs.",
+      "change_impact": "Neither core CTest entry executes v2 exchange.",
+      "residual_gap": "Per-profile revised wire execution with exact compiler, ISA flags and hardware.",
+      "analytical_disposition": "No fallback from an unavailable instruction set. No repetition of general build or analysis suites."
+    },
+    {
+      "property_id": "FP-01",
+      "requirement_id": "R-01/R-03",
+      "scope": "New witness for admission and completion under partial disclosure. Reuse historical honest reachability only for its own model.",
+      "applicable": true,
+      "rationale": "New witness for admission and completion under partial disclosure. Reuse historical honest reachability only for its own model.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-02",
+      "requirement_id": "R-01/R-03",
+      "scope": "Residual response origin. The client verifies the protected confirmation before publication.",
+      "applicable": true,
+      "rationale": "Residual response origin. The client verifies the protected confirmation before publication.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-03",
+      "requirement_id": "R-01/R-03",
+      "scope": "Admission origin is conditional on protected credentials and the application policy. Establishment alone is insufficient.",
+      "applicable": true,
+      "rationale": "Admission origin is conditional on protected credentials and the application policy. Establishment alone is insufficient.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-04",
+      "requirement_id": "R-01/R-03",
+      "scope": "Direct c2s and s2c secrecy conditional on leaf and branch protection.",
+      "applicable": true,
+      "rationale": "Direct c2s and s2c secrecy conditional on leaf and branch protection.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-05",
+      "requirement_id": "R-01/R-03",
+      "scope": "Key pairing and context equality between client and server under ideal expansion.",
+      "applicable": true,
+      "rationale": "Key pairing and context equality between client and server under ideal expansion.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-06",
+      "requirement_id": "R-01/R-03",
+      "scope": "Retain PA04 per-run receive uniqueness and server-session separation. Deployment rollback remains R-07.",
+      "applicable": true,
+      "rationale": "Retain PA04 per-run receive uniqueness and server-session separation. Deployment rollback remains R-07.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": null,
+      "analytical_disposition": "source_or_inherited_scope"
+    },
+    {
+      "property_id": "FP-07",
+      "requirement_id": "R-01/R-03",
+      "scope": "Conditional response and admission origin under the explicitly modeled disclosure events.",
+      "applicable": true,
+      "rationale": "Conditional response and admission origin under the explicitly modeled disclosure events.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-08",
+      "requirement_id": "R-01/R-03",
+      "scope": "Network inputs remain adversarial. Model claims are limited to the stated events and ideal primitives.",
+      "applicable": true,
+      "rationale": "Network inputs remain adversarial. Model claims are limited to the stated events and ideal primitives.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-09",
+      "requirement_id": "R-01/R-03",
+      "scope": "Paired keys imply equal KID, context and server branch under provisioned unique identities.",
+      "applicable": true,
+      "rationale": "Paired keys imply equal KID, context and server branch under provisioned unique identities.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-10",
+      "requirement_id": "R-01/R-03",
+      "scope": "Distinguish disclosure of validation, passphrase, leaf and branch. No unconditional KCI claim for full compromise of a shared credential. Scope requires reviewer acceptance.",
+      "applicable": true,
+      "rationale": "Distinguish disclosure of validation, passphrase, leaf and branch. No unconditional KCI claim for full compromise of a shared credential. Scope requires reviewer acceptance.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-11",
+      "requirement_id": "R-01/R-03",
+      "scope": "Unconditional forward secrecy is outside the stated symmetric inventory design. No credit for this property.",
+      "applicable": false,
+      "rationale": "Unconditional forward secrecy is outside the stated symmetric inventory design. No credit for this property.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": null,
+      "analytical_disposition": "outside_claimed_design"
+    },
+    {
+      "property_id": "FP-12",
+      "requirement_id": "R-01/R-03",
+      "scope": "No post-compromise healing claim. Operational recovery belongs to R-07.",
+      "applicable": false,
+      "rationale": "No post-compromise healing claim. Operational recovery belongs to R-07.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": null,
+      "analytical_disposition": "outside_claimed_design"
+    },
+    {
+      "property_id": "FP-13",
+      "requirement_id": "R-01/R-03",
+      "scope": "Context covers profile, full KID and both tokens. Exact byte encoding is checked by the independent endpoint. Header AAD is outside the symbolic abstraction.",
+      "applicable": true,
+      "rationale": "Context covers profile, full KID and both tokens. Exact byte encoding is checked by the independent endpoint. Header AAD is outside the symbolic abstraction.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": null,
+      "analytical_disposition": "source_or_inherited_scope"
+    },
+    {
+      "property_id": "FP-14",
+      "requirement_id": "R-01/R-03",
+      "scope": "Symbolic directions are distinct constructors. Production uses disjoint slices of one expansion, subject to the cSHAKE assumption.",
+      "applicable": true,
+      "rationale": "Symbolic directions are distinct constructors. Production uses disjoint slices of one expansion, subject to the cSHAKE assumption.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-15",
+      "requirement_id": "R-01/R-03",
+      "scope": "No protocol ratchet. One-time inventory consumption is distinct from ratcheting.",
+      "applicable": false,
+      "rationale": "No protocol ratchet. One-time inventory consumption is distinct from ratcheting.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": null,
+      "analytical_disposition": "outside_claimed_design"
+    },
+    {
+      "property_id": "FP-16",
+      "requirement_id": "R-01/R-03",
+      "scope": "Linear Entry models one reservation. The native client loads a leaf. Persistence and trusted monotonic advancement are external obligations.",
+      "applicable": true,
+      "rationale": "Linear Entry models one reservation. The native client loads a leaf. Persistence and trusted monotonic advancement are external obligations.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-17",
+      "requirement_id": "R-01/R-03",
+      "scope": "Fixed compiled profiles have distinct identifiers with no version fallback. Single-profile symbolic results do not prove cross-profile security.",
+      "applicable": true,
+      "rationale": "Fixed compiled profiles have distinct identifiers with no version fallback. Single-profile symbolic results do not prove cross-profile security.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": null,
+      "analytical_disposition": "source_or_inherited_scope"
+    },
+    {
+      "property_id": "FP-18",
+      "requirement_id": "R-01/R-03",
+      "scope": "Retain PA04 fresh-response separation. Add concurrent distinct-device lifecycle evidence.",
+      "applicable": true,
+      "rationale": "Retain PA04 fresh-response separation. Add concurrent distinct-device lifecycle evidence.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": null,
+      "analytical_disposition": "source_or_inherited_scope"
+    },
+    {
+      "property_id": "FP-19",
+      "requirement_id": "R-01/R-03",
+      "scope": "Separate leaf, validation, branch and application disclosure events. No claim after full credential or host compromise.",
+      "applicable": true,
+      "rationale": "Separate leaf, validation, branch and application disclosure events. No claim after full credential or host compromise.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": "Review residual results and correspondence.",
+      "analytical_disposition": "residual_model"
+    },
+    {
+      "property_id": "FP-20",
+      "requirement_id": "R-01/R-03",
+      "scope": "See directional_contract. Verify native state progression against the independent wire implementation. No primitive security bound is inferred from functional agreement.",
+      "applicable": true,
+      "rationale": "See directional_contract. Verify native state progression against the independent wire implementation. No primitive security bound is inferred from functional agreement.",
+      "evidence_ids": [
+        "PA04-TAMARIN"
+      ],
+      "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
+      "change_impact": "Refined model separates branch, leaf, validation and admission.",
+      "residual_gap": null,
+      "analytical_disposition": "source_or_inherited_scope"
+    }
+  ],
+  "source_review": {
+    "method": "Single assistant source inspection with separate challenge pass tracing ownership after failed transforms, pause versus established clients, thread joins and credential consumption. No independent human sign-off. Line anchors refer to the frozen baseline.",
+    "criteria": {
+      "SR-01/02": "Checked and fixed-size framing, serialized widths, inventory and arithmetic limits.",
+      "SR-03/04": "Aligned pool lifetime, caller capacity, secret erasure and diagnostic boundary.",
+      "SR-05/06": "Entropy, key hierarchy, role mapping and pinned provider calls.",
+      "SR-07/08/09": "Admission before delivery, counters, failure terminality and disposal. RX-TERM open.",
+      "SR-10/11": "Receiver joins, shared logger and pool, pause, partial I/O and cooperative shutdown.",
+      "SR-12/13": "Fixed-width comparisons, explicit public errors, bounded records and pool. No whole-program timing or availability guarantee.",
+      "SR-14/15": "Build-dependent cipher layouts and ISA alignment reviewed. All 16 files match public notice after BOM normalization. No general style rewrite or claim of exhaustive MISRA compliance."
+    },
+    "inventory": {
+      "Source/SATP/client.c": {
+        "blob": "fb4e069c4e0b92ebf09dda750077c0a4df2a65ae",
+        "functions": {
+          "client_connection_dispose": {
+            "line": 97,
+            "disposition": "reviewed_under_contract",
+            "review": "After worker completion, close then dispose. Callers must serialize closure with transmission."
+          },
+          "client_initialize": {
+            "line": 113,
+            "disposition": "reviewed_under_contract",
+            "review": "Before selecting a leaf, bound the big-endian index, check expiry and reject erased bytes. Persistence belongs to the caller."
+          },
+          "client_receive_loop": {
+            "line": 159,
+            "disposition": "open_RX-TERM",
+            "review": "Require complete bounded reads and authenticated data before callback. Error-record transform failure can fall through to another read. See RX-TERM."
+          },
+          "client_authentication_request": {
+            "line": 301,
+            "disposition": "reviewed_under_contract",
+            "review": "Fixed identity and passphrase are protected before send. Exact reply size, decrypted length and branch prefix precede success. Temporary plaintext is erased."
+          },
+          "satp_client_send_error": {
+            "line": 368,
+            "disposition": "reviewed_under_contract",
+            "review": "Connected socket and fixed pre-session notice only. This does not authenticate a peer."
+          },
+          "satp_client_connect_ipv4": {
+            "line": 405,
+            "disposition": "reviewed_under_contract",
+            "review": "IPv4 checks expiry, pointers and port, allocates aligned connection, admits before callback, signals and joins receiver, then frees owned state."
+          },
+          "satp_client_connect_ipv6": {
+            "line": 569,
+            "disposition": "reviewed_under_contract",
+            "review": "IPv6 follows the same ownership order and checks its own transport return. The credential remains borrowed."
+          },
+          "satp_client_connection_close": {
+            "line": 727,
+            "disposition": "reviewed_under_contract",
+            "review": "Closing disposes state and may send a notification. Requires exclusive ownership with workers stopped."
+          }
+        }
+      },
+      "Source/SATP/client.h": {
+        "blob": "de4e5c77744f52063650fefe3a535b3714eef2c8",
+        "review": "Borrowed callbacks, owned shutdown, address and credential lifetimes."
+      },
+      "Source/SATP/connections.c": {
+        "blob": "5974d8d3bbcb61317d913f246be52465db227cd8",
+        "functions": {
+          "satp_connections_active": {
+            "line": 84,
+            "disposition": "reviewed_under_contract",
+            "review": "Check initialized pool and index while reading the slot under mutex."
+          },
+          "satp_connections_available": {
+            "line": 108,
+            "disposition": "reviewed_under_contract",
+            "review": "Count inactive slots under lock. Snapshot does not reserve a slot."
+          },
+          "satp_connections_clear": {
+            "line": 134,
+            "disposition": "reviewed_under_contract",
+            "review": "Clear only inactive state under lock. Active workers own their state."
+          },
+          "satp_connections_dispose": {
+            "line": 156,
+            "disposition": "reviewed_under_contract",
+            "review": "Release aligned pool, bitmap and mutex only after drain. Listener lifetime excludes concurrent initialization and disposal."
+          },
+          "satp_connections_index": {
+            "line": 193,
+            "disposition": "reviewed_under_contract",
+            "review": "Return a bounded borrowed pointer after unlock. Caller must separately establish lifetime and ownership."
+          },
+          "satp_connections_full": {
+            "line": 217,
+            "disposition": "reviewed_under_contract",
+            "review": "Scan under lock. Use next for an atomic reservation."
+          },
+          "satp_connections_get": {
+            "line": 246,
+            "disposition": "reviewed_under_contract",
+            "review": "CID lookup holds the pool lock during search. Returned pointer does not confer ownership or assure activity."
+          },
+          "satp_connections_initialize": {
+            "line": 276,
+            "disposition": "reviewed_under_contract",
+            "review": "Check count, multiplication and singleton state. Partial allocations unwind in reverse order. Aligned pool and invalid handles precede publication."
+          },
+          "satp_connections_next": {
+            "line": 333,
+            "disposition": "reviewed_under_contract",
+            "review": "Select and mark an inactive slot under one lock. Caller installs the accepted handle before worker launch."
+          },
+          "satp_connections_reset": {
+            "line": 362,
+            "disposition": "reviewed_under_contract",
+            "review": "Erase and restore slot identity and invalid handle under lock. Requires caller to have closed any owned socket."
+          },
+          "satp_connections_shutdown_active": {
+            "line": 388,
+            "disposition": "reviewed_under_contract",
+            "review": "Signal initialized active handles under pool lock. Does not take worker close ownership."
+          },
+          "satp_connections_close_reset": {
+            "line": 411,
+            "disposition": "reviewed_under_contract",
+            "review": "Validate saved index and activity, close once, erase, restore identifier and release under lock."
+          },
+          "satp_connections_size": {
+            "line": 433,
+            "disposition": "reviewed_under_contract",
+            "review": "Read capacity under lock within the initialized lifetime."
+          }
+        }
+      },
+      "Source/SATP/connections.h": {
+        "blob": "9d50094839f4d619618851d7535227ed447acef3",
+        "review": "Pool lifetime, lock boundaries and borrowed slots."
+      },
+      "Source/SATP/doxymain.h": {
+        "blob": "6f1314f0bd77fa0a61c3fccda876ece8578a06cb",
+        "review": "Documentation-only overview. High-level handshake omits v2 detail. Use the exact versioned contract for wire interpretation."
+      },
+      "Source/SATP/kex.c": {
+        "blob": "8b91fadccfc36f1a68b74d871f48a439412029d1",
+        "functions": {
+          "kex_session_initialize": {
+            "line": 104,
+            "disposition": "reviewed_under_contract",
+            "review": "Bind revision, 25-byte profile, KID and both tokens. Directional slices are reversed at the peer. Erase temporary expansion and parameters."
+          },
+          "client_kex_reset": {
+            "line": 159,
+            "disposition": "reviewed_under_contract",
+            "review": "Erase temporary leaf, confirmation, client contribution and validation material on exchange exit."
+          },
+          "client_connect_request": {
+            "line": 182,
+            "disposition": "reviewed_under_contract",
+            "review": "Require valid credential and entropy before composing the fixed request. Clear token on entropy error."
+          },
+          "server_kex_reset": {
+            "line": 222,
+            "disposition": "reviewed_under_contract",
+            "review": "Erase branch, validation and pending confirmation state after response or failure."
+          },
+          "server_connect_response": {
+            "line": 245,
+            "disposition": "reviewed_under_contract",
+            "review": "Check exact request, expiry, server prefix and leaf index. Fresh server entropy precedes derivation. Protect confirmation and erase the leaf."
+          },
+          "satp_kex_client_key_exchange": {
+            "line": 311,
+            "disposition": "reviewed_under_contract",
+            "review": "Require exact transfers, valid response header, protected confirmation and fixed-time comparison before establishment. Dispose directions on error."
+          },
+          "satp_kex_server_key_exchange_bound": {
+            "line": 431,
+            "disposition": "reviewed_under_contract",
+            "review": "Clear output DID initially. Publish only after validated request and full response transmission. Application admission is separate."
+          },
+          "satp_kex_server_key_exchange": {
+            "line": 529,
+            "disposition": "reviewed_under_contract",
+            "review": "Compatibility entry delegates to bound exchange and discards the candidate DID. It cannot provide application admission."
+          }
+        }
+      },
+      "Source/SATP/kex.h": {
+        "blob": "78acb3342e223e75174bdc8ba6c2e053ec92c64c",
+        "review": "Fixed temporary credential fields and exchange role entry points."
+      },
+      "Source/SATP/logger.c": {
+        "blob": "e1dd6d65ca5550b83f1ce0aeb243cc5342b3d84a",
+        "functions": {
+          "logger_lock": {
+            "line": 79,
+            "disposition": "reviewed_under_contract",
+            "review": "Acquire process-lifetime SRW or pthread lock before touching shared configuration."
+          },
+          "logger_unlock": {
+            "line": 89,
+            "disposition": "reviewed_under_contract",
+            "review": "Release matching exclusive lock. No caller-owned callback under lock."
+          },
+          "logger_default_path": {
+            "line": 102,
+            "disposition": "reviewed_under_contract",
+            "review": "Bound folder and filename concatenation, disable unavailable destination. Filesystem trust is external."
+          },
+          "logger_exists_locked": {
+            "line": 134,
+            "disposition": "reviewed_under_contract",
+            "review": "Require configured nonempty path before checking existence. No file ownership guarantee."
+          },
+          "logger_reset_locked": {
+            "line": 143,
+            "disposition": "reviewed_under_contract",
+            "review": "Write initial header only under lock and propagate file setup failure."
+          },
+          "logger_configure_locked": {
+            "line": 168,
+            "disposition": "reviewed_under_contract",
+            "review": "Select default, explicit or disabled path. Clear destination on setup failure."
+          },
+          "satp_logger_acquire": {
+            "line": 188,
+            "disposition": "reviewed_under_contract",
+            "review": "Configure implicit destination on first use under lock. Native clients must balance every acquire."
+          },
+          "satp_logger_release": {
+            "line": 202,
+            "disposition": "reviewed_under_contract",
+            "review": "Prevent reference underflow and clear implicit path only when last native user exits."
+          },
+          "satp_logger_dispose": {
+            "line": 220,
+            "disposition": "reviewed_under_contract",
+            "review": "Clear explicit configuration while retaining process-lifetime lock."
+          },
+          "satp_logger_initialize": {
+            "line": 231,
+            "disposition": "reviewed_under_contract",
+            "review": "Serialize explicit destination selection. Only caller-approved diagnostic paths."
+          },
+          "satp_logger_exists": {
+            "line": 242,
+            "disposition": "reviewed_under_contract",
+            "review": "Return a locked existence snapshot, with no guarantee after unlock."
+          },
+          "satp_logger_print": {
+            "line": 254,
+            "disposition": "reviewed_under_contract",
+            "review": "Limit each read to the local buffer and close file under lock. Diagnostic text is not trusted input for authorization."
+          },
+          "satp_logger_read": {
+            "line": 283,
+            "disposition": "reviewed_under_contract",
+            "review": "Check destination and nonzero capacity, clear before bounded file read. Treat contents as length-bounded."
+          },
+          "satp_logger_reset": {
+            "line": 300,
+            "disposition": "reviewed_under_contract",
+            "review": "Request locked header reset. Void interface offers no persistence guarantee."
+          },
+          "satp_logger_size": {
+            "line": 310,
+            "disposition": "reviewed_under_contract",
+            "review": "Report file length under lock. Callers must bound any subsequent allocation."
+          },
+          "satp_logger_write": {
+            "line": 331,
+            "disposition": "reviewed_under_contract",
+            "review": "Bound message length, append timestamp and check write and close. Application must exclude secrets and untrusted log formatting."
+          }
+        }
+      },
+      "Source/SATP/logger.h": {
+        "blob": "ca1637e35d29d22e5df127ba7adb199032357063",
+        "review": "Destination lifetime and serialized diagnostics."
+      },
+      "Source/SATP/satp.c": {
+        "blob": "114d38021d6b7a155f50cfb74a45d1a8c37bc980",
+        "functions": {
+          "satp_cipher_initialize": {
+            "line": 141,
+            "disposition": "reviewed_under_contract",
+            "review": "AES only. Dispose previous state, validate fixed key and nonce lengths, then copy to exclusive directional state."
+          },
+          "satp_cipher_dispose": {
+            "line": 161,
+            "disposition": "reviewed_under_contract",
+            "review": "AES only. Securely erase the complete directional structure."
+          },
+          "satp_cipher_record_transform": {
+            "line": 178,
+            "disposition": "reviewed_under_contract",
+            "review": "RCS authenticates the header and maintains stream state. AES consumes increasing transmit sequence, XORs its little-endian bytes into the trailing nonce and erases temporary material."
+          },
+          "satp_connection_close": {
+            "line": 240,
+            "disposition": "reviewed_under_contract",
+            "review": "Optional notification consumes a bounded transmit sequence. Native handle is closed independently of notification success. Suppress notification for terminal transmit faults."
+          },
+          "satp_connection_dispose": {
+            "line": 301,
+            "disposition": "reviewed_under_contract",
+            "review": "Clear both ciphers and mutable connection fields. This does not replace socket close."
+          },
+          "satp_decrypt_error_message": {
+            "line": 327,
+            "disposition": "open_RX-TERM",
+            "review": "Check fixed length, type, time and next sequence before transform. Return an authenticated error only on success. Failed transform is indistinguishable to callers from a rejected header. See RX-TERM."
+          },
+          "satp_decrypt_packet": {
+            "line": 384,
+            "disposition": "reviewed_under_contract",
+            "review": "Reject sequence exhaustion and invalid time or size. Advance sequence and publish length only on success. Erase failed plaintext."
+          },
+          "satp_encrypt_packet": {
+            "line": 459,
+            "disposition": "reviewed_under_contract",
+            "review": "Check channel, size and exhaustion before reservation. Transform failure clears flag, length and body. Caller must stop without retry."
+          },
+          "satp_deserialize_device_key": {
+            "line": 507,
+            "disposition": "reviewed_under_contract",
+            "review": "Fixed device record requires prevalidated full input. Borrowed passphrase pointer remains outside serialization."
+          },
+          "satp_serialize_device_key": {
+            "line": 533,
+            "disposition": "reviewed_under_contract",
+            "review": "Caller supplies complete writable device record. Passphrase is excluded."
+          },
+          "satp_deserialize_master_key": {
+            "line": 559,
+            "disposition": "reviewed_under_contract",
+            "review": "Fixed master input and encoded expiration require caller-validated buffer and trust."
+          },
+          "satp_serialize_master_key": {
+            "line": 583,
+            "disposition": "reviewed_under_contract",
+            "review": "Master serialization exposes secret bytes to the caller. Require protected destination."
+          },
+          "satp_deserialize_server_key": {
+            "line": 607,
+            "disposition": "reviewed_under_contract",
+            "review": "Decode fixed server fields from a complete trusted-length record. Check scope and expiry before use."
+          },
+          "satp_serialize_server_key": {
+            "line": 633,
+            "disposition": "reviewed_under_contract",
+            "review": "Serialize fixed branch material and expiration. Caller protects the encoded output."
+          },
+          "satp_increment_device_key": {
+            "line": 660,
+            "disposition": "reviewed_under_contract",
+            "review": "Bound inventory index, erase consumed leaf and store incremented index. No atomic storage or rollback guarantee."
+          },
+          "satp_get_error_description": {
+            "line": 697,
+            "disposition": "reviewed_under_contract",
+            "review": "Bound the message index before selecting static descriptive text."
+          },
+          "satp_log_system_error": {
+            "line": 716,
+            "disposition": "reviewed_under_contract",
+            "review": "Combine only known status strings into bounded diagnostics."
+          },
+          "satp_log_error": {
+            "line": 740,
+            "disposition": "reviewed_under_contract",
+            "review": "Fixed diagnostic buffer and QSC string operations. Inputs must be terminated public text."
+          },
+          "satp_log_message": {
+            "line": 782,
+            "disposition": "reviewed_under_contract",
+            "review": "Forward recognized message descriptions only."
+          },
+          "satp_log_write": {
+            "line": 798,
+            "disposition": "reviewed_under_contract",
+            "review": "Check message and destination bounds before appending public context."
+          },
+          "satp_packet_error_message": {
+            "line": 831,
+            "disposition": "reviewed_under_contract",
+            "review": "Require writable body before encoding the fixed pre-establishment status."
+          },
+          "satp_error_to_string": {
+            "line": 853,
+            "disposition": "reviewed_under_contract",
+            "review": "Check unsigned range before looking up a static error string."
+          },
+          "satp_extract_device_key": {
+            "line": 876,
+            "disposition": "reviewed_under_contract",
+            "review": "Bound leaf index before deriving using complete KID. Caller checks branch scope and supplies full buffers."
+          },
+          "satp_credential_expiration_valid": {
+            "line": 906,
+            "disposition": "reviewed_under_contract",
+            "review": "Require valid nonzero clock and strictly future expiry. Clock trust is external."
+          },
+          "satp_generate_device_key_checked": {
+            "line": 922,
+            "disposition": "reviewed_under_contract",
+            "review": "Clear output first, check parent expiry and prefix, derive bounded inventory and reset index. Issuer guarantees unique identities."
+          },
+          "satp_generate_device_key": {
+            "line": 960,
+            "disposition": "reviewed_under_contract",
+            "review": "Legacy void wrapper delegates to checked issuance. Prefer the status-returning interface."
+          },
+          "satp_generate_master_key": {
+            "line": 971,
+            "disposition": "reviewed_under_contract",
+            "review": "Check clock, duration addition and entropy. Clear destination on rejection and erase random temporary."
+          },
+          "satp_generate_server_key": {
+            "line": 1006,
+            "disposition": "reviewed_under_contract",
+            "review": "Check parent lifetime and domain and fresh salt before derivation. Inherit expiration and erase local salt."
+          },
+          "satp_packet_clear": {
+            "line": 1040,
+            "disposition": "reviewed_under_contract",
+            "review": "Clear a bounded supplied body and metadata. Caller owns actual capacity."
+          },
+          "satp_packet_header_create": {
+            "line": 1066,
+            "disposition": "reviewed_under_contract",
+            "review": "Construct fixed fields and set UTC time. Caller validates semantic bounds."
+          },
+          "satp_packet_header_deserialize": {
+            "line": 1084,
+            "disposition": "reviewed_under_contract",
+            "review": "Decode little-endian fields from 21 readable bytes. No implicit body capacity check."
+          },
+          "satp_packet_header_serialize": {
+            "line": 1105,
+            "disposition": "reviewed_under_contract",
+            "review": "Write fixed fields to caller-provided 21-byte destination."
+          },
+          "satp_packet_header_validate": {
+            "line": 1129,
+            "disposition": "reviewed_under_contract",
+            "review": "Validate expected time, length, sequence and type. Pre-session error cannot signal authenticated success."
+          },
+          "satp_packet_set_utc_time": {
+            "line": 1191,
+            "disposition": "reviewed_under_contract",
+            "review": "Store current UTC on non-null destination. Peer performs freshness validation."
+          },
+          "satp_packet_time_valid": {
+            "line": 1210,
+            "disposition": "reviewed_under_contract",
+            "review": "Check clock and both arithmetic boundaries before applying the permitted time window."
+          },
+          "satp_packet_to_stream": {
+            "line": 1244,
+            "disposition": "reviewed_under_contract",
+            "review": "Legacy encoder checks protocol maximum. Destination capacity remains a caller precondition."
+          },
+          "satp_packet_to_stream_checked": {
+            "line": 1273,
+            "disposition": "reviewed_under_contract",
+            "review": "Initialize written length to zero and check protocol bound and capacity before copying."
+          },
+          "satp_stream_to_packet_checked": {
+            "line": 1316,
+            "disposition": "reviewed_under_contract",
+            "review": "Decode into temporary state and check exact frame length and body capacity before publication."
+          },
+          "satp_send_network_error": {
+            "line": 1355,
+            "disposition": "reviewed_under_contract",
+            "review": "Send only the fixed connection error on a connected socket. It carries no authentication guarantee."
+          },
+          "satp_stream_to_packet": {
+            "line": 1378,
+            "disposition": "reviewed_under_contract",
+            "review": "Legacy decoder requires a complete prevalidated frame and writable destination. Use the checked decoder at untrusted boundaries."
+          }
+        }
+      },
+      "Source/SATP/satp.h": {
+        "blob": "0eda31b3300e0f1edd1c557b32ed5c62dff6612c",
+        "review": "Profile selection, fixed sizes, packet buffers, checked versus legacy contracts and sequence ownership."
+      },
+      "Source/SATP/satpcipher.h": {
+        "blob": "1fee208a5f3fbf03085d2d1d5aab6bc6c9da636c",
+        "review": "Exclusive directional state. Failed transformation is terminal. Basis for RX-TERM."
+      },
+      "Source/SATP/satpcommon.h": {
+        "blob": "f82788a3ba94056146f1943afbb288d7dedfd2d4",
+        "review": "Assertion and export configuration. Runtime input checks must stand without assertions."
+      },
+      "Source/SATP/satpcredential.h": {
+        "blob": "636e6ca77124b4783488b4fc5e41757221cfe269",
+        "review": "Checked issuance, validation, verifier and bound channel obligations."
+      },
+      "Source/SATP/server.c": {
+        "blob": "cc01bc7aa08fef50d211a0303aeea9a231e77c64",
+        "functions": {
+          "server_state_initialize": {
+            "line": 116,
+            "disposition": "reviewed_under_contract",
+            "review": "Copy only required branch context into exchange workspace and drop borrowed key pointer after copy."
+          },
+          "server_authentication_response": {
+            "line": 132,
+            "disposition": "reviewed_under_contract",
+            "review": "Protect the branch prefix and require exact checked encoding and complete send before admitting."
+          },
+          "server_receive_loop": {
+            "line": 164,
+            "disposition": "open_RX-TERM",
+            "review": "Match candidate DID and fixed record before application authorization. Clear plaintext and release saved slot on exit. Failed encrypted error handling remains RX-TERM."
+          },
+          "server_start": {
+            "line": 374,
+            "disposition": "reviewed_under_contract",
+            "review": "Bound worker allocation by pool size, recheck pause after readiness and wait for prior slot worker. Signal and join workers before disposal."
+          },
+          "satp_server_passphrase_generate_checked": {
+            "line": 514,
+            "disposition": "reviewed_under_contract",
+            "review": "Sample printable characters from provider bytes. Erase output on entropy failure. Caller supplies capacity."
+          },
+          "satp_server_passphrase_generate": {
+            "line": 554,
+            "disposition": "reviewed_under_contract",
+            "review": "Void compatibility wrapper uses the checked generator. Consumers needing failure status use checked form."
+          },
+          "satp_server_passphrase_hash_generate_checked": {
+            "line": 565,
+            "disposition": "reviewed_under_contract",
+            "review": "Constrain SCB input sizes, retain fixed output length and clear rejected output."
+          },
+          "satp_server_passphrase_hash_generate": {
+            "line": 592,
+            "disposition": "reviewed_under_contract",
+            "review": "Delegate to checked verifier generation. Status unavailable through the void wrapper."
+          },
+          "satp_server_passphrase_hash_verify": {
+            "line": 603,
+            "disposition": "reviewed_under_contract",
+            "review": "Compare fixed verifier length via QSC verification and erase temporary hash."
+          },
+          "satp_server_pause": {
+            "line": 627,
+            "disposition": "reviewed_under_contract",
+            "review": "Atomically suspend future acceptance. Established workers continue independently."
+          },
+          "satp_server_quit": {
+            "line": 638,
+            "disposition": "reviewed_under_contract",
+            "review": "Atomically stop and unpause listener. Callers await blocking start return for completion."
+          },
+          "satp_server_resume": {
+            "line": 651,
+            "disposition": "reviewed_under_contract",
+            "review": "Atomically re-enable listener checks. Queued sockets still require admission."
+          },
+          "satp_server_start_ipv4": {
+            "line": 675,
+            "disposition": "reviewed_under_contract",
+            "review": "Validate callbacks, credential lifetime and singleton ownership. Close IPv4 listener and release logger and ownership on return."
+          },
+          "satp_server_start_ipv6": {
+            "line": 771,
+            "disposition": "reviewed_under_contract",
+            "review": "Apply the same gate and cleanup to IPv6. One listener across both families per process."
+          }
+        }
+      },
+      "Source/SATP/server.h": {
+        "blob": "503db5e958a0c96aa49c6828f4ffe67469ddaede",
+        "review": "Singleton listener, cooperative stop and required admission callback."
+      }
+    }
+  },
+  "design_review": {
+    "TM-01/02/05/06 DR-01/06": "Master and branch derivation secrets, per-device inventory and application passphrase have separate owners. Protected provisioning, fresh entropy and clock are assumed. Network delivery is untrusted. Application admission and revocation are external policy.",
+    "TM-03/04 DR-02/03/04/08": "Version 2 authenticates confirmation over profile, KID and both tokens. Server publishes candidate identity only after response transmission. Admission checks fixed DID and passphrase before application delivery. No automatic negotiation or downgrade.",
+    "TM-07 DR-09/11": "Validate exact bounded bodies before delivery and cap simultaneous workers. Blocking transport, timeouts and cooperative callback exit leave operational availability dependent on the host. RX-TERM remains open.",
+    "TM-08/09 DR-05/07/10": "The model assumes a single reserved entry and fresh contributions. Native inventory advancement is caller-managed. No ratchet, unconditional forward secrecy or rollback-resilient storage is inferred. Formal manuscript scope is RCS only. Deployment recovery stays separate."
+  },
+  "directional_contract": {
+    "wire": "21-byte header. KEX request and response use sequence 0. Native counters advance to 1. Protected admission uses 2 and first application record 3. Complete frames must be serialized.",
+    "derivation": "106 bytes = version 2 in one byte, configuration 25, KID 16, Nh 32 and Ns 32. First directional slice belongs to client transmit and server receive. Second belongs to server transmit and client receive. Disjoint positions alone do not guarantee independent values.",
+    "AES-GCM": "96-byte expansion, 32-byte keys at offsets 0 and 48, 16-byte IVs at 32 and 80. XOR of the last eight IV bytes with LE64(sequence) is injective for a fixed base and distinct sequences. Transmit guard rejects reuse and exhaustion. Cross-session uniqueness still depends on fresh material.",
+    "RCS": "128-byte expansion, keys at 0 and 64, 32-byte initial nonces at 32 and 96. RCS maintains sequential directional state including server confirmation. Require serialized completion and terminal failure. Counter limits and primitive design remain tied to QSC.",
+    "model_boundary": "Fresh ideal tokens, one profile, one indexed leaf per device, unique provisioned identities, ideal encryption and symbolic key expansion. Models provisioned identities only. No concrete primitive, clock, storage or transport proof."
+  },
+  "qsc_inheritance": {
+    "comparison_commit": "afa3f060f58397181ecb115b35e7ce38d414e0d4",
+    "mapping": "28 build units, 28 matching headers and three configuration or transport headers. Columns are pinned and catalogue Git blobs. 58 match, aes.c differs.",
+    "configuration": "Keep pinned defaults for RCS-256, Keccak, AES-GCM, SCB, entropy, memory, sockets and async. No transfer of later AES hardening, unmeasured release ISAs, primitive assurance beyond catalogue claims or later binary results.",
+    "files": {
+      "acp.c": [
+        "b11f176a3e0d668647bb947cc21c2b00c9204b79",
+        "b11f176a3e0d668647bb947cc21c2b00c9204b79"
+      ],
+      "acp.h": [
+        "97b795f42c5fd477e97141a7a9eabeb8cc41f217",
+        "97b795f42c5fd477e97141a7a9eabeb8cc41f217"
+      ],
+      "aes.c": [
+        "b4ab4997aa51240ac2169d8a9b29c33112ebb77d",
+        "5fb63da07d6369f0a9bbf5b80d242cbdcbc57bf4"
+      ],
+      "aes.h": [
+        "cfa06f97d97ca145288bc59b9034ad0bcb13fef7",
+        "cfa06f97d97ca145288bc59b9034ad0bcb13fef7"
+      ],
+      "arrayutils.c": [
+        "ce4bfe55344e5c432a9a67ab6272f1d9233ba51c",
+        "ce4bfe55344e5c432a9a67ab6272f1d9233ba51c"
+      ],
+      "arrayutils.h": [
+        "7ae439e7c7f53466324c95cb3403c6d9f66c6855",
+        "7ae439e7c7f53466324c95cb3403c6d9f66c6855"
+      ],
+      "async.c": [
+        "a1384a960320d2e921cd1b26ce0beb9c664677dc",
+        "a1384a960320d2e921cd1b26ce0beb9c664677dc"
+      ],
+      "async.h": [
+        "431fcba94c55090db4cc12249faaf2d94f0c04ba",
+        "431fcba94c55090db4cc12249faaf2d94f0c04ba"
+      ],
+      "cjp.c": [
+        "ceeeceadcd79d862a11122b4be97302730cb8f6b",
+        "ceeeceadcd79d862a11122b4be97302730cb8f6b"
+      ],
+      "cjp.h": [
+        "2398794de9e12d2800cf644dde7ea8d2a93dbfe5",
+        "2398794de9e12d2800cf644dde7ea8d2a93dbfe5"
+      ],
+      "consoleutils.c": [
+        "e8b35f1e9d2ad3cdaddb09f551bf30d36f482efd",
+        "e8b35f1e9d2ad3cdaddb09f551bf30d36f482efd"
+      ],
+      "consoleutils.h": [
+        "8660e9067545f0897c1cb2197d3caa42735ad2a7",
+        "8660e9067545f0897c1cb2197d3caa42735ad2a7"
+      ],
+      "cpuidex.c": [
+        "0e55218d074038b4116ed79612e4007af59657d4",
+        "0e55218d074038b4116ed79612e4007af59657d4"
+      ],
+      "cpuidex.h": [
+        "4753fe3bd1ece901624cc808f9bae0f76f6d9412",
+        "4753fe3bd1ece901624cc808f9bae0f76f6d9412"
+      ],
+      "csp.c": [
+        "51e7f5edab76885405b2ad0b630cde1b63ceb734",
+        "51e7f5edab76885405b2ad0b630cde1b63ceb734"
+      ],
+      "csp.h": [
+        "faf7573971c3d73ba37b1f46e52e48d83df04a5f",
+        "faf7573971c3d73ba37b1f46e52e48d83df04a5f"
+      ],
+      "encoding.c": [
+        "1bd3596c96700d84618a2d9f5a5fd643c8a8ba27",
+        "1bd3596c96700d84618a2d9f5a5fd643c8a8ba27"
+      ],
+      "encoding.h": [
+        "1cfc868922f0cb42cdee8eab5e81f448a22f7c19",
+        "1cfc868922f0cb42cdee8eab5e81f448a22f7c19"
+      ],
+      "etr.c": [
+        "001b6015d397325381d978bede89403e8e69c6cc",
+        "001b6015d397325381d978bede89403e8e69c6cc"
+      ],
+      "etr.h": [
+        "1d530ac24637a1b269b55c5b2f0ac61c08e086bc",
+        "1d530ac24637a1b269b55c5b2f0ac61c08e086bc"
+      ],
+      "fileutils.c": [
+        "86a1ae12319032fee9f61da475257ea7ebbfec58",
+        "86a1ae12319032fee9f61da475257ea7ebbfec58"
+      ],
+      "fileutils.h": [
+        "da6c6230c2d8fb50b09a55d39bc511ecf0c4de2b",
+        "da6c6230c2d8fb50b09a55d39bc511ecf0c4de2b"
+      ],
+      "folderutils.c": [
+        "e46f2e9f0c4581a4ef38013e4ea2601846e40cc2",
+        "e46f2e9f0c4581a4ef38013e4ea2601846e40cc2"
+      ],
+      "folderutils.h": [
+        "ef5c394d4409cdaff65ecf42a199fb87d936296f",
+        "ef5c394d4409cdaff65ecf42a199fb87d936296f"
+      ],
+      "intrinsics.h": [
+        "0db786927144a1e1508f99c495c2e148e8f7bf4a",
+        "0db786927144a1e1508f99c495c2e148e8f7bf4a"
+      ],
+      "intutils.c": [
+        "895963ef2f691fdec5f566944fe12396e5c2dc57",
+        "895963ef2f691fdec5f566944fe12396e5c2dc57"
+      ],
+      "intutils.h": [
+        "2625ccb78b16f9b578e0b46e8fbaba92cf109591",
+        "2625ccb78b16f9b578e0b46e8fbaba92cf109591"
+      ],
+      "ipinfo.c": [
+        "21f6b19b5c499ad144ff5300d1904e7029dcad12",
+        "21f6b19b5c499ad144ff5300d1904e7029dcad12"
+      ],
+      "ipinfo.h": [
+        "f2bd015c69a298a98561b6432726bf63cfb57a01",
+        "f2bd015c69a298a98561b6432726bf63cfb57a01"
+      ],
+      "memutils.c": [
+        "9942d80a62e301aceaaf15215d00c1885fd3a75d",
+        "9942d80a62e301aceaaf15215d00c1885fd3a75d"
+      ],
+      "memutils.h": [
+        "52bc4232f1b62c9065c33fc8f9ebaa085917ed09",
+        "52bc4232f1b62c9065c33fc8f9ebaa085917ed09"
+      ],
+      "netutils.c": [
+        "92e4e3d628a66d371d4d9aa99dc42792cefb2254",
+        "92e4e3d628a66d371d4d9aa99dc42792cefb2254"
+      ],
+      "netutils.h": [
+        "ba7c3ac8e0433cdd61eb13081d8d9d3448fb23d7",
+        "ba7c3ac8e0433cdd61eb13081d8d9d3448fb23d7"
+      ],
+      "qsccommon.h": [
+        "1c44b7a18d42305be92c91e1afc4b27bdb2efa4a",
+        "1c44b7a18d42305be92c91e1afc4b27bdb2efa4a"
+      ],
+      "rcs.c": [
+        "20690c657296ab7351ead506fa04777c6b7d3dd5",
+        "20690c657296ab7351ead506fa04777c6b7d3dd5"
+      ],
+      "rcs.h": [
+        "facd835e374c2624b432194932edc60a918c0936",
+        "facd835e374c2624b432194932edc60a918c0936"
+      ],
+      "rdp.c": [
+        "bcbc3d5f11c5ea7943daa289be90a8edcb38809b",
+        "bcbc3d5f11c5ea7943daa289be90a8edcb38809b"
+      ],
+      "rdp.h": [
+        "b7c5eb5176b77f15e84d6e3782e8c147b478c394",
+        "b7c5eb5176b77f15e84d6e3782e8c147b478c394"
+      ],
+      "scb.c": [
+        "1907b7f2f6082e49c47f4a4b6f20bd764718311a",
+        "1907b7f2f6082e49c47f4a4b6f20bd764718311a"
+      ],
+      "scb.h": [
+        "5b9bf109c0c1baf57e840446765fea3b0a137715",
+        "5b9bf109c0c1baf57e840446765fea3b0a137715"
+      ],
+      "sha2.c": [
+        "62fa995037c1e838b980b304ce01ebab85b35d2c",
+        "62fa995037c1e838b980b304ce01ebab85b35d2c"
+      ],
+      "sha2.h": [
+        "32b0c79494f7ff9242372b9f59fb0ea6b621aee6",
+        "32b0c79494f7ff9242372b9f59fb0ea6b621aee6"
+      ],
+      "sha3.c": [
+        "a42c0a178acd2e51a99ccbce910b4d9a2ea492d7",
+        "a42c0a178acd2e51a99ccbce910b4d9a2ea492d7"
+      ],
+      "sha3.h": [
+        "679e3c307e38e5b7d50224b327b6eb01a63bd65d",
+        "679e3c307e38e5b7d50224b327b6eb01a63bd65d"
+      ],
+      "socket.c": [
+        "f7e9329f48b0730980465061fb8621e13d4a7ca6",
+        "f7e9329f48b0730980465061fb8621e13d4a7ca6"
+      ],
+      "socket.h": [
+        "b49f115e92f1cdf82ed83aca94485f07aceae8c2",
+        "b49f115e92f1cdf82ed83aca94485f07aceae8c2"
+      ],
+      "socketbase.c": [
+        "3d381328eb91d0cc6f370ca6706a111a9c84c943",
+        "3d381328eb91d0cc6f370ca6706a111a9c84c943"
+      ],
+      "socketbase.h": [
+        "f26f8820af5e6dc3f2f7ac7482bd8452dd031212",
+        "f26f8820af5e6dc3f2f7ac7482bd8452dd031212"
+      ],
+      "socketclient.c": [
+        "b4bc8a7c3ce9b5bcdb87e230d1c92d868157aba4",
+        "b4bc8a7c3ce9b5bcdb87e230d1c92d868157aba4"
+      ],
+      "socketclient.h": [
+        "19cc5ec7815db38f49cb121be10954de5e0069e8",
+        "19cc5ec7815db38f49cb121be10954de5e0069e8"
+      ],
+      "socketflags.h": [
+        "fd7a8cc5b29aa08008c4f39913148e6a28fb4e72",
+        "fd7a8cc5b29aa08008c4f39913148e6a28fb4e72"
+      ],
+      "socketserver.c": [
+        "17f9071492666f0fb88f8e3adc931b0a62e93549",
+        "17f9071492666f0fb88f8e3adc931b0a62e93549"
+      ],
+      "socketserver.h": [
+        "a7ec5ec5022ebaa0c9adac00f475f84c40bae6e3",
+        "a7ec5ec5022ebaa0c9adac00f475f84c40bae6e3"
+      ],
+      "stringutils.c": [
+        "09a31526b871d74cac2c6e9b555b670fc73eada1",
+        "09a31526b871d74cac2c6e9b555b670fc73eada1"
+      ],
+      "stringutils.h": [
+        "68facb0c8b926601230c396cca47357320946cb2",
+        "68facb0c8b926601230c396cca47357320946cb2"
+      ],
+      "sysutils.c": [
+        "c41e7f9c109b733e721864a70f5f59a51e0b8c93",
+        "c41e7f9c109b733e721864a70f5f59a51e0b8c93"
+      ],
+      "sysutils.h": [
+        "7e04a44e2f3fad172baaa67c2c8dc8d83378ec8f",
+        "7e04a44e2f3fad172baaa67c2c8dc8d83378ec8f"
+      ],
+      "timestamp.c": [
+        "efa6fc468eb635ad081dd783fb5783cccd46bf89",
+        "efa6fc468eb635ad081dd783fb5783cccd46bf89"
+      ],
+      "timestamp.h": [
+        "bc9d66afa0f6204f2b06927cf5c30dcc798a0444",
+        "bc9d66afa0f6204f2b06927cf5c30dcc798a0444"
+      ]
+    }
+  },
+  "coverage": {
+    "RCS": {
+      "files": {
+        "client.c": {
+          "coordinates_sha256": "9ecbb1a9d82c8a996a883e8c3a321ca80cfc302d8490d98d08cf8cdd74cb8948",
+          "hit_mask": "1010101011111110111110111111111111101010101010101111111011111111111111111111111111111111111110111111111111111111111111111111111111111110111111111111"
+        },
+        "connections.c": {
+          "coordinates_sha256": "fa9dd3535e274a34a73b1f670a6bebd5c73e40ed928e936e0abc87d956d31641",
+          "hit_mask": "11111111111111111111101010101111111111111111111110101111111111111111111111111111111111111111"
+        },
+        "kex.c": {
+          "coordinates_sha256": "c5b11b0f33207625928adb1e8d07f80c6dac6643669750dc7b4a849c648c64eb",
+          "hit_mask": "111110101010100110101010101010101001010111101010101011101110110110101010101011101101"
+        },
+        "logger.c": {
+          "coordinates_sha256": "2a1138fdf422f4ab53dd7b8901dd5003d046b0208c7e3dffb2cff6cc9c8851ee",
+          "hit_mask": "101110101110101011111110111111111111111111111111111011111111111111111110101001"
+        },
+        "satp.c": {
+          "coordinates_sha256": "7a85f239be7fafa7422f4a0d56d3f7f9a18ed4bb0d44310f3046dc65389283c5",
+          "hit_mask": "111111111111111111111110111111111111111111111110111111111111111111111111111111111111111111111110111111111111111111111111111111111011111110111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "server.c": {
+          "coordinates_sha256": "045a232e92f8bbfc0342adcb1ac61f842bb7d571e0dfd9881b99746e3d46edea",
+          "hit_mask": "01101010111010111111111111111111111111101110101101110111010111100110111011111111111011111111111111111111111111111111110111111111111111110111111111"
+        }
+      },
+      "branches": [
+        773,
+        866
+      ],
+      "lines": [
+        2231,
+        2347
+      ]
+    },
+    "AES-GCM": {
+      "files": {
+        "client.c": {
+          "coordinates_sha256": "9ecbb1a9d82c8a996a883e8c3a321ca80cfc302d8490d98d08cf8cdd74cb8948",
+          "hit_mask": "1010101011111110111110111111111111101010101010101111111011111111111111111111111111111111111110111111111111111111111111111111111111111110111111111111"
+        },
+        "connections.c": {
+          "coordinates_sha256": "fa9dd3535e274a34a73b1f670a6bebd5c73e40ed928e936e0abc87d956d31641",
+          "hit_mask": "11111111111111111111101010101111111111111111111110101111111111111111111111111111111111111111"
+        },
+        "kex.c": {
+          "coordinates_sha256": "c5b11b0f33207625928adb1e8d07f80c6dac6643669750dc7b4a849c648c64eb",
+          "hit_mask": "111110101010100110101010101010101001010111101010101011101110110110101010101011101101"
+        },
+        "logger.c": {
+          "coordinates_sha256": "2a1138fdf422f4ab53dd7b8901dd5003d046b0208c7e3dffb2cff6cc9c8851ee",
+          "hit_mask": "101110101110101011111110111111111111111111111111111011111111111111111110101001"
+        },
+        "satp.c": {
+          "coordinates_sha256": "04ae946206c68cebe3731ac78ff498ca8181b244581265de62e0d844463010be",
+          "hit_mask": "11111111111111111111111111111111111111111111111110111111111111111111111110111111111111111111111111111111111111111111111110111111111111111111111111111111111011111110111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "server.c": {
+          "coordinates_sha256": "045a232e92f8bbfc0342adcb1ac61f842bb7d571e0dfd9881b99746e3d46edea",
+          "hit_mask": "01101010111010111110111111111111111111101110101101110111010111100110111011111111111011111111111111111111111111111111110111111111111111110111111111"
+        }
+      },
+      "branches": [
+        798,
+        892
+      ],
+      "lines": [
+        2282,
+        2398
+      ]
+    }
+  },
+  "coverage_method": "PA-05 full denominators. Original and current artifacts retained by catalogue ID. Sorted LLVM branch coordinates, file IDs and kind hashed per file. Mask pairs give true then false. Current kex.c only. Unchanged file outcomes ORed. Preserve conservative line counts. An absent object receives zero additional credit. Any coordinate drift blocks merging. No denominator exclusions.",
+  "finding_ids": [
+    "F04",
+    "F05",
+    "RX-TERM"
+  ],
+  "blockers": {
+    "R-01": "QRCS approval of exact revised normative text and review of model-to-source limits. Formal manuscript covers RCS.",
+    "R-02": "RX-TERM: satp_decrypt_error_message returns false for both invalid headers and failed authentication transforms. client_receive_loop and server_receive_loop only stop on a true result in that path. satpcipher.h requires termination after failed transformation. Keep other rejected-header behavior. Production decision required. No exploit or severity rating inferred.",
+    "R-03": "Hosted controls and residual symbolic results unexecuted. The earlier unsupported solver warning remains on the old evidence. A new successful pair cannot retrospectively certify that run.",
+    "R-04": "QSC acceptance for pin-specific AES, broader RCS and applicable release profiles remains with QSC.",
+    "R-05": "Hosted residual native coverage, state, peer and machine evidence pending. Separately track the RX-TERM production decision. No automatic rerun if source changes.",
+    "R-06": "Commercial hosted execution deferred. No private paths, code or jobs.",
+    "R-07": "Custody, monotonic state, recovery and production admission policy remain deployment-specific."
+  },
+  "workflow": ".github/workflows/satp-public-residual.yml",
+  "inputs_sha256": {
+    ".github/workflows/satp-public-residual.yml": "a307403a0c619c99485afce68ecc61cb3cb244f7647a236d06138cd97fa01204",
+    "Assurance/Residual/CMakeLists.txt": "8b50378e08254232ddfc675eb6c613697f19cfe48075d61e5eb0b56618c414e2",
+    "Assurance/Residual/codeql.sh": "7f294e7cfb99e186989389914ff22e39a295d870df0016bcab4cec4877b14228",
+    "Assurance/Residual/control.spthy": "1af05c46c0f961feb018a3e54b3db0d402348c2e35d821ba42912ad78ebbc00d",
+    "Assurance/Residual/controls.c": "8c793e64e030aa77d00830317a165775388025ae860c9f3fc11485c5e49d8e6b",
+    "Assurance/Residual/coverage.py": "c567d1660fcd699a83946f5b8aba18d1251a8cf2f84425855ff4a3a66f5e5917",
+    "Assurance/Residual/formal.sh": "32e906f975774db48306458de5565170b943f86a553dcc6830c7995cfd3a7580",
+    "Assurance/Residual/listener.c": "4855177175d4fe17b978bf2f44b2d59aacce9e9c66fef1b96829fa96f8759f67",
+    "Assurance/Residual/negative.spthy": "ae2474ec1086651c13d4290f334a0bc1b39aceca44596acb70fcccd4e3756e45",
+    "Assurance/Residual/peer.c": "7da92a2f11756110313ff8c35c62b25bdca4466a4fc1de00d4c6f450f4205a8d",
+    "Assurance/Residual/residual.spthy": "d23340221d3ad01896e683f682586e27a98e19179228039d8c39d3f9b41df31b",
+    "Assurance/Residual/residual_kex.c": "ffa3f035f2f1c84ede88b7a49213e65dd51922bf8a88b922161904370aeff656",
+    "Assurance/Residual/run.py": "799ef78b4fb661e9f570fc1a24589d349b5c63e96fefef4e6656fc49f7a61e28"
+  },
+  "jobs": [
+    {
+      "job_id": "H03",
+      "property_ids": [
+        "H-03"
+      ],
+      "test_ids": [
+        "synchronized_increment"
+      ],
+      "baseline": "baseline",
+      "mode": "control",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": null,
+      "cipher": null,
+      "isa": null,
+      "tool_version": "Clang 18 TSan",
+      "command": "python3 Assurance/Residual/run.py H03",
+      "expected": "Two synchronized increments, clean TSan and final count two.",
+      "acceptance_criteria": "Two synchronized increments, clean TSan and final count two. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 6,
+        "executable_seconds": null
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-H03-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "H05",
+      "property_ids": [
+        "H-05"
+      ],
+      "test_ids": [
+        "line-marker"
+      ],
+      "baseline": "baseline",
+      "mode": "control",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": null,
+      "cipher": null,
+      "isa": null,
+      "tool_version": "Clang/LLVM 18",
+      "command": "python3 Assurance/Residual/run.py H05",
+      "expected": "LLVM shows one hit and zero hits on separate designated lines with 0/1 branch counts.",
+      "acceptance_criteria": "LLVM shows one hit and zero hits on separate designated lines with 0/1 branch counts. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 6,
+        "executable_seconds": null
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-H05-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "H04",
+      "property_ids": [
+        "H-04"
+      ],
+      "test_ids": [
+        "cpp/unsigned-comparison-zero"
+      ],
+      "baseline": "baseline",
+      "mode": "codeql",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": null,
+      "cipher": null,
+      "isa": null,
+      "tool_version": "CodeQL 2.27.7 C++ security-and-quality",
+      "command": "bash Assurance/Residual/codeql.sh && python3 Assurance/Residual/run.py H04",
+      "expected": "Required CodeQL rule at the marked synthetic unsigned comparison, isolated from product diagnostics.",
+      "acceptance_criteria": "Required CodeQL rule at the marked synthetic unsigned comparison, isolated from product diagnostics. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": null
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-H04-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "FORMAL",
+      "property_ids": [
+        "H-10",
+        "FP-01",
+        "FP-02",
+        "FP-03",
+        "FP-04",
+        "FP-05",
+        "FP-07",
+        "FP-08",
+        "FP-09",
+        "FP-10",
+        "FP-14",
+        "FP-16",
+        "FP-19"
+      ],
+      "test_ids": [
+        "control:reachable",
+        "control:secrecy",
+        "negative:secrecy",
+        "partial_disclosure_reachable",
+        "outbound_key_secrecy",
+        "inbound_key_secrecy",
+        "paired_identity_binding",
+        "server_origin_with_partial_disclosure",
+        "admission_origin_with_partial_disclosure",
+        "direction_separation",
+        "single_reservation"
+      ],
+      "baseline": "baseline",
+      "mode": "formal",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": null,
+      "cipher": null,
+      "isa": null,
+      "tool_version": "Tamarin 1.12.0 + Maude 3.5.1",
+      "command": "python3 Assurance/Residual/run.py FORMAL",
+      "expected": "Supported pair, control witness and secrecy verified, synthetic negative secrecy falsified, eight residual results verified with non-vacuity. Timeout or any proof warning is inconclusive.",
+      "acceptance_criteria": "Supported pair, control witness and secrecy verified, synthetic negative secrecy falsified, eight residual results verified with non-vacuity. Timeout or any proof warning is inconclusive. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 35,
+        "executable_seconds": null
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-FORMAL-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "V2-FAULT-RCS",
+      "property_ids": [
+        "R-05-FAIL",
+        "R-05-COVERAGE"
+      ],
+      "test_ids": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "S01"
+      ],
+      "baseline": "baseline",
+      "mode": "failure",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": "clang-18",
+      "cipher": "RCS",
+      "isa": "SCALAR",
+      "tool_version": "Clang/LLVM 18, Linux scalar",
+      "command": "python3 Assurance/Residual/run.py V2-FAULT-RCS",
+      "expected": "Eight exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent.",
+      "acceptance_criteria": "Eight exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-V2-FAULT-RCS-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "OVERLAP-RCS",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-STATE"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "thread",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": "clang-18",
+      "cipher": "RCS",
+      "isa": "SCALAR",
+      "tool_version": "Clang 18 TSan",
+      "command": "python3 Assurance/Residual/run.py OVERLAP-RCS",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. No TSan report.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. No TSan report. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-OVERLAP-RCS-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "WIN-RCS",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-PLATFORM"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "peer",
+      "runner": "windows-2022",
+      "architecture": "x86_64",
+      "compiler": "cl",
+      "cipher": "RCS",
+      "isa": "SCALAR",
+      "tool_version": "MSVC VS2022 x64",
+      "command": "python3 Assurance/Residual/run.py WIN-RCS",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-WIN-RCS-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "MAC-RCS",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-PLATFORM"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "peer",
+      "runner": "macos-15",
+      "architecture": "arm64",
+      "compiler": "clang",
+      "cipher": "RCS",
+      "isa": "SCALAR",
+      "tool_version": "Apple Clang on macos-15, retain actual version",
+      "command": "python3 Assurance/Residual/run.py MAC-RCS",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-MAC-RCS-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "MACX-RCS",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-PLATFORM"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "peer",
+      "runner": "macos-15-intel",
+      "architecture": "x86_64",
+      "compiler": "clang",
+      "cipher": "RCS",
+      "isa": "SCALAR",
+      "tool_version": "Apple Clang on macos-15, retain actual version",
+      "command": "python3 Assurance/Residual/run.py MACX-RCS",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-MACX-RCS-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "AVX2-RCS",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-PLATFORM"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "peer",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": "gcc-14",
+      "cipher": "RCS",
+      "isa": "AVX2-AESNI",
+      "tool_version": "GCC 14",
+      "command": "python3 Assurance/Residual/run.py AVX2-RCS",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-AVX2-RCS-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "AVX512-RCS",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-PLATFORM"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "peer",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": "gcc-14",
+      "cipher": "RCS",
+      "isa": "AVX512-VAES",
+      "tool_version": "GCC 14",
+      "command": "python3 Assurance/Residual/run.py AVX512-RCS",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-AVX512-RCS-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "V2-FAULT-AES",
+      "property_ids": [
+        "R-05-FAIL",
+        "R-05-COVERAGE"
+      ],
+      "test_ids": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "S01"
+      ],
+      "baseline": "baseline",
+      "mode": "failure",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": "clang-18",
+      "cipher": "AES-GCM",
+      "isa": "SCALAR",
+      "tool_version": "Clang/LLVM 18, Linux scalar",
+      "command": "python3 Assurance/Residual/run.py V2-FAULT-AES",
+      "expected": "Eight exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent.",
+      "acceptance_criteria": "Eight exact terminal and v2 failure results under ASan/UBSan/LSan, frozen branch union at least 90 percent and conservative lines at least 95 percent. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-V2-FAULT-AES-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "OVERLAP-AES",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-STATE"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "thread",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": "clang-18",
+      "cipher": "AES-GCM",
+      "isa": "SCALAR",
+      "tool_version": "Clang 18 TSan",
+      "command": "python3 Assurance/Residual/run.py OVERLAP-AES",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. No TSan report.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. No TSan report. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-OVERLAP-AES-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "WIN-AES",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-PLATFORM"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "peer",
+      "runner": "windows-2022",
+      "architecture": "x86_64",
+      "compiler": "cl",
+      "cipher": "AES-GCM",
+      "isa": "SCALAR",
+      "tool_version": "MSVC VS2022 x64",
+      "command": "python3 Assurance/Residual/run.py WIN-AES",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-WIN-AES-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "MAC-AES",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-PLATFORM"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "peer",
+      "runner": "macos-15",
+      "architecture": "arm64",
+      "compiler": "clang",
+      "cipher": "AES-GCM",
+      "isa": "SCALAR",
+      "tool_version": "Apple Clang on macos-15, retain actual version",
+      "command": "python3 Assurance/Residual/run.py MAC-AES",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-MAC-AES-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "MACX-AES",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-PLATFORM"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "peer",
+      "runner": "macos-15-intel",
+      "architecture": "x86_64",
+      "compiler": "clang",
+      "cipher": "AES-GCM",
+      "isa": "SCALAR",
+      "tool_version": "Apple Clang on macos-15, retain actual version",
+      "command": "python3 Assurance/Residual/run.py MACX-AES",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-MACX-AES-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "AVX2-AES",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-PLATFORM"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "peer",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": "gcc-14",
+      "cipher": "AES-GCM",
+      "isa": "AVX2-AESNI",
+      "tool_version": "GCC 14",
+      "command": "python3 Assurance/Residual/run.py AVX2-AES",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-AVX2-AES-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    },
+    {
+      "job_id": "AVX512-AES",
+      "property_ids": [
+        "R-05-PEER",
+        "R-05-PLATFORM"
+      ],
+      "test_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "baseline": "baseline",
+      "mode": "peer",
+      "runner": "ubuntu-24.04",
+      "architecture": "x86_64",
+      "compiler": "gcc-14",
+      "cipher": "AES-GCM",
+      "isa": "AVX512-VAES",
+      "tool_version": "GCC 14",
+      "command": "python3 Assurance/Residual/run.py AVX512-AES",
+      "expected": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration.",
+      "acceptance_criteria": "Independent wire client and native listener. Exact confirmation, protected admission, queued second join, first session served during pause, resume, two concurrent identities, three exact echoes, two drained workers. Record compiler, architecture and required ISA. Unsupported hardware blocks this configuration. Require exact identity, zero failures, no unexpected diagnostics, complete retained evidence and reviewer confirmation.",
+      "resource_limits": {
+        "timeout_minutes": 20,
+        "executable_seconds": 90
+      },
+      "artifact_paths": [
+        "evidence/"
+      ],
+      "artifact_name": "SATP-residual-AVX512-AES-<run_id>-<attempt>",
+      "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
+      "run_id": null,
+      "actual_job_id": null,
+      "execution_status": "prepared_unexecuted",
+      "evidence_ids": [],
+      "retention_status": null
+    }
+  ],
+  "execution_policy": {
+    "dispatch": "Manual only. No dispatch during freeze. First authorized selection all, subsequent selection one outstanding ID only. A separate matrix-selection step performs no qualification. Before execution check accepted job IDs, source and existing runs. Do not dispatch superseded configurations.",
+    "budget": "18 qualification jobs plus one matrix-selection job. Maximum 350 runner-minutes including selector, six simultaneous qualification jobs. Planning estimate 55 to 100 aggregate runner-minutes, dependent on hosted images. No paid or private runners.",
+    "retention": "30-day upload. Recover archives on completion, verify digest, CRC, internal sums, exact source, diagnostics and completeness before recording acceptance. Retain outside expiring Actions storage.",
+    "hosted_limits": "Hosted labels checked against actions/runner-images. Actual CPU, queue availability, tool image and job limits require hosted confirmation. Unavailable ISA, control failure, proof warning, timeout or missing evidence blocks corresponding acceptance.",
+    "preflight": "Linux GCC local compile/link and diagnostic runs only for the new eight failure groups and coordinated two-client lifecycle on RCS and AES-GCM. No previous suite executed. Host lacked CMake, Clang 18, Tamarin, CodeQL and target OS images. First hosted execution is also integration validation.",
+    "dependencies": "H03 gates thread acceptance. H05 gates coverage acceptance. H04 gates selected CodeQL capability. FORMAL checks changed H10 controls before new lemmas. One failing job never invalidates independent passed evidence."
+  },
+  "acceptance": {
+    "authority": "QRCS Corporation",
+    "date": null,
+    "disposition": "scoped_public_evidence_retained",
+    "full_public_qualification": "blocked",
+    "waivers": [],
+    "private_execution": "deferred",
+    "execution_authorized_by_freeze": false
+  }
+}

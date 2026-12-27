@@ -1,0 +1,117 @@
+theory SATP_Residual
+begin
+
+builtins: symmetric-encryption
+functions: leaf/2, expand/3, confirm/3
+
+// One fixed profile per interpretation. Unique branch, unique DID per issuance,
+// one reserved inventory entry per device, separate validation and admission secrets.
+// No assumption of unboundedly reusable device entries or post-compromise recovery.
+rule Branch:
+  [ Fr(~sid), Fr(~seed), Fr(~stc) ]
+  --[ Created(~sid) ]->
+  [ !Branch(~sid,~seed,~stc), Out(~sid) ]
+
+rule Provision:
+  let did = <sid,~device>
+      kid = <did,'index'>
+      dk = leaf(seed,kid)
+  in
+  [ !Branch(sid,seed,stc), Fr(~device), Fr(~pass) ]
+  --[ Issued(kid,did) ]->
+  [ Entry(kid,dk,stc,~pass), !Provisioned(kid,dk,stc,~pass) ]
+
+rule Start:
+  [ Entry(kid,dk,stc,pass), Fr(~nh) ]
+  --[ Reserved(kid) ]->
+  [ Pending(kid,dk,stc,pass,~nh), Out(<kid,~nh>) ]
+
+rule Respond:
+  let kid = <<sid,device>,'index'>
+      ctx = <'v2','profile',kid,nh,~ns>
+      tx = expand(dk,ctx,'c2s')
+      rx = expand(dk,ctx,'s2c')
+  in
+  [ !Provisioned(kid,dk,stc,pass), In(<kid,nh>), Fr(~ns) ]
+  --[ Response(kid,ctx,tx,rx,sid) ]->
+  [ Wait(kid,ctx,tx,rx,sid,pass), Out(<~ns,senc(confirm(ctx,dk,stc),rx)>) ]
+
+rule Confirm:
+  let kid = <<sid,device>,'index'>
+      ctx = <'v2','profile',kid,nh,ns>
+      tx = expand(dk,ctx,'c2s')
+      rx = expand(dk,ctx,'s2c')
+  in
+  [ Pending(kid,dk,stc,pass,nh), In(<ns,senc(confirm(ctx,dk,stc),rx)>) ]
+  --[ Confirmed(kid,ctx,tx,rx,sid) ]->
+  [ AwaitAck(kid,ctx,tx,rx,sid), Out(senc(<'admit',<sid,device>,pass>,tx)) ]
+
+rule Admit:
+  let kid = <<sid,device>,'index'>
+  in
+  [ Wait(kid,ctx,tx,rx,sid,pass), In(senc(<'admit',<sid,device>,pass>,tx)) ]
+  --[ Admission(kid,ctx,tx,rx,sid) ]->
+  [ Out(senc(<'ack',sid>,rx)) ]
+
+rule Acknowledge:
+  [ AwaitAck(kid,ctx,tx,rx,sid), In(senc(<'ack',sid>,rx)) ]
+  --[ Complete(kid,ctx,tx,rx,sid) ]->
+  [ ]
+
+rule LeafDisclosure:
+  [ !Provisioned(kid,dk,stc,pass) ]
+  --[ LeafKnown(kid) ]->
+  [ Out(dk) ]
+
+rule ValidationDisclosure:
+  [ !Branch(sid,seed,stc) ]
+  --[ ValidationKnown(sid) ]->
+  [ Out(stc) ]
+
+rule BranchDisclosure:
+  [ !Branch(sid,seed,stc) ]
+  --[ BranchKnown(sid) ]->
+  [ Out(seed), Out(stc) ]
+
+rule PassDisclosure:
+  [ !Provisioned(kid,dk,stc,pass) ]
+  --[ PassKnown(kid) ]->
+  [ Out(pass) ]
+
+lemma partial_disclosure_reachable:
+  exists-trace
+  "Ex k c a b s #i #j #l #m. PassKnown(k) @ i & ValidationKnown(s) @ j &
+    Admission(k,c,a,b,s) @ l & Complete(k,c,a,b,s) @ m & i < l & j < l & l < m &
+    not (Ex #r. LeafKnown(k) @ r) & not (Ex #r. BranchKnown(s) @ r)"
+
+lemma outbound_key_secrecy:
+  "All k c a b s #i #j. Confirmed(k,c,a,b,s) @ i & K(a) @ j
+    ==> (Ex #r. LeafKnown(k) @ r & r < j) | (Ex #r. BranchKnown(s) @ r & r < j)"
+
+lemma inbound_key_secrecy:
+  "All k c a b s #i #j. Confirmed(k,c,a,b,s) @ i & K(b) @ j
+    ==> (Ex #r. LeafKnown(k) @ r & r < j) | (Ex #r. BranchKnown(s) @ r & r < j)"
+
+lemma paired_identity_binding:
+  "All k k2 c d a b s t #i #j. Confirmed(k,c,a,b,s) @ i & Admission(k2,d,a,b,t) @ j
+    ==> k = k2 & s = t & c = d"
+
+lemma server_origin_with_partial_disclosure:
+  "All k c a b s #i. Confirmed(k,c,a,b,s) @ i
+    ==> (Ex #r. Response(k,c,a,b,s) @ r & r < i)
+      | (Ex #r. BranchKnown(s) @ r & r < i)
+      | (Ex #r #t. LeafKnown(k) @ r & ValidationKnown(s) @ t & r < i & t < i)"
+
+lemma admission_origin_with_partial_disclosure:
+  "All k c a b s #i. Admission(k,c,a,b,s) @ i
+    ==> (Ex #r. Confirmed(k,c,a,b,s) @ r & r < i)
+      | (Ex #r. BranchKnown(s) @ r & r < i)
+      | (Ex #r. LeafKnown(k) @ r & r < i)"
+
+lemma direction_separation:
+  "All k c a b s #i. Confirmed(k,c,a,b,s) @ i ==> not (a = b)"
+
+lemma single_reservation:
+  "All k #i #j. Reserved(k) @ i & Reserved(k) @ j ==> #i = #j"
+
+end
