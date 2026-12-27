@@ -73,7 +73,7 @@ SATP_EXPORT_API typedef struct satp_kex_client_state
 	uint8_t dk[SATP_DKEY_SIZE];		/*!< The device derivation key */
 	uint8_t kid[SATP_KID_SIZE];		/*!< The device key identity string */
 	uint8_t hc[SATP_HASH_SIZE];		/*!< The device session hash */
-	uint8_t hp[SATP_HASH_SIZE];		/*!< Reserved client exchange field; cleared during reset */
+	uint8_t hp[SATP_HASH_SIZE];		/*!< Client session token; retained until response and erased during reset */
 	uint8_t stc[SATP_SALT_SIZE];		/*!< The server session salt */
 	uint64_t expiration;							/*!< The expiration time, in seconds from epoch */
 	uint32_t kidx;									/*!< The current key index */

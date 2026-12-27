@@ -1,0 +1,99 @@
+name: SATP PA-04 targeted exchange regression
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        description: Execute affected v2 native qualification
+        required: true
+        type: choice
+        default: all
+        options: [all, runtime, thread]
+permissions:
+  contents: read
+jobs:
+  runtime:
+    if: inputs.group == 'all' || inputs.group == 'runtime'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cipher: [RCS, AES-GCM]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - name: Build changed handshake and live transport
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/profiles
+          { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; uname -a; clang-18 --version; cmake --version; } > evidence/environment.txt
+          cmake -S Assurance/PA04 -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_BUILD_TYPE=Debug -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR -DSATP_PA04_CHILD_PROFILE=ON -DCMAKE_C_FLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fprofile-instr-generate -fcoverage-mapping" 2>&1 | tee evidence/configure.txt
+          cmake --build build --target SATPKexV2 SATPPA04Live 2>&1 | tee evidence/build.txt
+          ctest --test-dir build -N -R '^satp_pa04_(kex_v2|live)$' | tee evidence/discovery.txt
+      - name: Execute targeted cases under ASan and UBSan
+        shell: bash
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          export LLVM_PROFILE_FILE="$PWD/evidence/profiles/%m-%p.profraw"
+          export SATP_PA_PROFILE_DIR="$PWD/evidence/profiles"
+          ctest --test-dir build -R '^satp_pa04_(kex_v2|live)$' --no-tests=error -V --output-on-failure --output-junit "$PWD/evidence/targeted.xml" 2>&1 | tee evidence/targeted.txt
+          for id in KX01 KX02 KX03 KX04 KX05; do
+            grep -F "[PASS] SATP-PA04-$id" evidence/targeted.txt
+          done
+          shopt -s nullglob
+          child_profiles=(evidence/profiles/live-child-*.profraw)
+          test "${#child_profiles[@]}" -eq 2
+          for profile in "${child_profiles[@]}"; do test -s "$profile"; done
+          llvm-profdata-18 merge -sparse evidence/profiles/*.profraw -o evidence/coverage.profdata
+          llvm-cov-18 export build/SATPKexV2 -object=build/SATPPA04Live -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' > evidence/coverage.json
+          llvm-cov-18 report build/SATPKexV2 -object=build/SATPPA04Live -instr-profile=evidence/coverage.profdata -ignore-filename-regex='/(qsc-src|Assurance|Test)/' | tee evidence/coverage.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA04-runtime-${{ matrix.cipher }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
+  thread:
+    if: inputs.group == 'all' || inputs.group == 'thread'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cipher: [RCS, AES-GCM]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 4889ff080750cbbe490b18253040201a38863736
+          path: qsc-src
+          persist-credentials: false
+      - name: Requalify affected live session under TSan
+        shell: bash
+        env:
+          TSAN_OPTIONS: halt_on_error=1
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          { git rev-parse HEAD; git -C qsc-src rev-parse HEAD; uname -a; clang-18 --version; } > evidence/environment.txt
+          cmake -S Assurance/PA04 -B build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_BUILD_TYPE=Debug -DQSC_ROOT="$PWD/qsc-src/Source/QSC" -DSATP_CIPHER="${{ matrix.cipher }}" -DSATP_ISA=SCALAR -DCMAKE_C_FLAGS="-O1 -g -fsanitize=thread -fno-omit-frame-pointer" 2>&1 | tee evidence/configure.txt
+          cmake --build build --target SATPPA04Live 2>&1 | tee evidence/build.txt
+          ctest --test-dir build -R '^satp_pa04_live$' --no-tests=error -V --output-on-failure --output-junit "$PWD/evidence/thread.xml" 2>&1 | tee evidence/thread.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SATP-PA04-thread-${{ matrix.cipher }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14

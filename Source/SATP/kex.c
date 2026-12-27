@@ -74,11 +74,83 @@
 /*! \def SATP_CONNECT_RESPONSE_MESSAGE_SIZE
  * \brief Fixed encoded body size for the response.
  */
-#define SATP_CONNECT_RESPONSE_MESSAGE_SIZE (SATP_HASH_SIZE + SATP_MACTAG_SIZE)
+#define SATP_CONNECT_RESPONSE_MESSAGE_SIZE (SATP_STOK_SIZE + SATP_HASH_SIZE + SATP_MACTAG_SIZE)
 /*! \def SATP_CONNECT_RESPONSE_PACKET_SIZE
  * \brief Fixed encoded packet size for the response.
  */
 #define SATP_CONNECT_RESPONSE_PACKET_SIZE (SATP_HEADER_SIZE + SATP_CONNECT_RESPONSE_MESSAGE_SIZE)
+
+/*! \def SATP_KEX_VERSION
+ * \brief Handshake context version; independent of the credential derivation profile.
+ */
+#define SATP_KEX_VERSION 2U
+/*! \def SATP_KEX_CONTEXT_SIZE
+ * \brief Fixed version, profile, identity and two-token context size.
+ */
+#define SATP_KEX_CONTEXT_SIZE (1U + SATP_CONFIG_SIZE + SATP_KID_SIZE + (2U * SATP_STOK_SIZE))
+
+/*!
+ * \brief Install v2 directional cipher states and derive the expected confirmation.
+ * \param cns Exclusive writable connection state.
+ * \param hc Writable SATP_HASH_SIZE-byte confirmation buffer.
+ * \param dk Readable SATP_DKEY_SIZE-byte device leaf.
+ * \param stc Readable SATP_SALT_SIZE-byte validation secret.
+ * \param kid Readable SATP_KID_SIZE-byte identity.
+ * \param nh Readable SATP_STOK_SIZE-byte client token.
+ * \param ns Readable SATP_STOK_SIZE-byte server token.
+ * \param client True for the client direction mapping.
+ * \note Call after validated complete token acquisition. Temporary key material is erased.
+ */
+static void kex_session_initialize(satp_connection_state* cns, uint8_t* hc, const uint8_t* dk, const uint8_t* stc,
+	const uint8_t* kid, const uint8_t* nh, const uint8_t* ns, bool client)
+{
+	uint8_t context[SATP_KEX_CONTEXT_SIZE] = { 0U };
+	uint8_t prnd[(SATP_SKEY_SIZE + SATP_NONCE_SIZE) * 2U] = { 0U };
+	satp_cipher_keyparams kp = { 0U };
+
+	context[0U] = SATP_KEX_VERSION;
+	qsc_memutils_copy(context + 1U, SATP_CONFIG_STRING, SATP_CONFIG_SIZE);
+	qsc_memutils_copy(context + 1U + SATP_CONFIG_SIZE, kid, SATP_KID_SIZE);
+	qsc_memutils_copy(context + 1U + SATP_CONFIG_SIZE + SATP_KID_SIZE, nh, SATP_STOK_SIZE);
+	qsc_memutils_copy(context + 1U + SATP_CONFIG_SIZE + SATP_KID_SIZE + SATP_STOK_SIZE, ns, SATP_STOK_SIZE);
+
+	qsc_cshake256_compute(prnd, sizeof(prnd), dk, SATP_DKEY_SIZE, (const uint8_t*)SATP_CONFIG_STRING, SATP_CONFIG_SIZE, context, sizeof(context));
+	qsc_cshake256_compute(hc, SATP_HASH_SIZE, context, sizeof(context), dk, SATP_DKEY_SIZE, stc, SATP_SALT_SIZE);
+
+	kp.key = prnd;
+	kp.keylen = SATP_SKEY_SIZE;
+#if !defined(SATP_USE_RCS_ENCRYPTION)
+	kp.noncelen = SATP_NONCE_SIZE;
+#endif
+	kp.nonce = prnd + SATP_SKEY_SIZE;
+	kp.info = NULL;
+	kp.infolen = 0U;
+
+	if (client == true)
+	{
+		satp_cipher_initialize(&cns->txcpr, &kp, true);
+	}
+	else
+	{
+		satp_cipher_initialize(&cns->rxcpr, &kp, false);
+	}
+
+	kp.key = prnd + SATP_SKEY_SIZE + SATP_NONCE_SIZE;
+	kp.nonce = prnd + SATP_SKEY_SIZE + SATP_NONCE_SIZE + SATP_SKEY_SIZE;
+
+	if (client == true)
+	{
+		satp_cipher_initialize(&cns->rxcpr, &kp, false);
+	}
+	else
+	{
+		satp_cipher_initialize(&cns->txcpr, &kp, true);
+	}
+
+	qsc_memutils_secure_erase(&kp, sizeof(kp));
+	qsc_memutils_secure_erase(prnd, sizeof(prnd));
+	qsc_memutils_secure_erase(context, sizeof(context));
+}
 
 /*!
  * \brief Erase temporary client key-exchange material.
@@ -101,7 +173,7 @@ static void client_kex_reset(satp_kex_client_state* cls)
 }
 
 /*!
- * \brief Prepare the native client session request and directional cipher state.
+ * \brief Prepare the native client request and retain its session token until the response.
  * \param cls Initialized client key exchange state.
  * \param cns Exclusively owned connection state.
  * \param packetout Caller-owned packet with request-body capacity.
@@ -113,10 +185,9 @@ satp_errors client_connect_request(satp_kex_client_state* cls, satp_connection_s
 	SATP_ASSERT(cns != NULL);
 	SATP_ASSERT(packetout != NULL);
 
-	uint8_t kid[SATP_KID_SIZE] = { 0U };
-	uint8_t nh[SATP_STOK_SIZE] = { 0U };
-	uint8_t prnd[(SATP_SKEY_SIZE + SATP_NONCE_SIZE) * 2U] = { 0U };
 	satp_errors err;
+
+	err = satp_error_general_failure;
 
 	if (cls != NULL && cns != NULL && packetout != NULL && packetout->pmessage != NULL)
 	{
@@ -125,66 +196,20 @@ satp_errors client_connect_request(satp_kex_client_state* cls, satp_connection_s
 			cns->exflag = satp_flag_none;
 			err = satp_error_key_expired;
 		}
-		else if (qsc_acp_generate(nh, SATP_STOK_SIZE) == true)
+		else if (qsc_acp_generate(cls->hp, SATP_STOK_SIZE) == true)
 		{
-			/* assemble the device id */
-			qsc_memutils_copy(kid, cls->kid, SATP_KID_SIZE);
-
-			/* generate the session keys */
-			qsc_cshake256_compute(prnd, sizeof(prnd), cls->dk, SATP_DKEY_SIZE, (uint8_t*)SATP_CONFIG_STRING, SATP_CONFIG_SIZE, nh, SATP_STOK_SIZE);
-			
-			/* compute the session hash */
-			qsc_cshake256_compute(cls->hc, SATP_HASH_SIZE, nh, SATP_STOK_SIZE, cls->dk, SATP_DKEY_SIZE, cls->stc, SATP_SALT_SIZE);
-
-			/* assemble the connection-request packet */
-			qsc_memutils_copy(packetout->pmessage, kid, SATP_KID_SIZE);
-			qsc_memutils_copy(packetout->pmessage + SATP_KID_SIZE, nh, SATP_STOK_SIZE);
-
-			/* erase the nonce */
-			qsc_memutils_secure_erase(nh, SATP_STOK_SIZE);
-
-			/* assemble the connect-response packet */
+			qsc_memutils_copy(packetout->pmessage, cls->kid, SATP_KID_SIZE);
+			qsc_memutils_copy(packetout->pmessage + SATP_KID_SIZE, cls->hp, SATP_STOK_SIZE);
 			satp_packet_header_create(packetout, satp_flag_connect_request, cns->txseq, SATP_CONNECT_REQUEST_MESSAGE_SIZE);
-
-			/* initialize the symmetric cipher, and raise client channel-1 tx */
-			satp_cipher_keyparams kp = { 0 };
-			kp.key = prnd;
-			kp.keylen = SATP_SKEY_SIZE;
-#if !defined(SATP_USE_RCS_ENCRYPTION)
-			kp.noncelen = SATP_NONCE_SIZE;
-#endif
-			kp.nonce = prnd + SATP_SKEY_SIZE;
-			kp.info = NULL;
-			kp.infolen = 0U;
-			satp_cipher_initialize(&cns->txcpr, &kp, true);
-
-			/* initialize the symmetric cipher, and raise client channel-1 rx */
-			kp.key = prnd + SATP_SKEY_SIZE + SATP_NONCE_SIZE;
-			kp.keylen = SATP_SKEY_SIZE;
-#if !defined(SATP_USE_RCS_ENCRYPTION)
-			kp.noncelen = SATP_NONCE_SIZE;
-#endif
-			kp.nonce = prnd + SATP_SKEY_SIZE + SATP_NONCE_SIZE + SATP_SKEY_SIZE;
-			kp.info = NULL;
-			kp.infolen = 0U;
-			satp_cipher_initialize(&cns->rxcpr, &kp, false);
-
-			/* clear the keys */
-			qsc_memutils_secure_erase((uint8_t*)&kp, sizeof(satp_cipher_keyparams));
-			qsc_memutils_secure_erase(prnd, sizeof(prnd));
-
 			cns->exflag = satp_flag_connect_request;
 			err = satp_error_none;
 		}
 		else
 		{
+			qsc_memutils_secure_erase(cls->hp, SATP_STOK_SIZE);
 			cns->exflag = satp_flag_none;
 			err = satp_error_random_failure;
 		}
-	}
-	else
-	{
-		err = satp_error_general_failure;
 	}
 
 	return err;
@@ -222,19 +247,18 @@ static satp_errors server_connect_response(satp_kex_server_state* svs, satp_conn
 	uint8_t dk[SATP_DKEY_SIZE] = { 0U };
 	uint8_t kid[SATP_KID_SIZE] = { 0U };
 	uint8_t nh[SATP_STOK_SIZE] = { 0U };
-	uint8_t prnd[(SATP_SKEY_SIZE + SATP_NONCE_SIZE) * 2U] = { 0U };
+	uint8_t ns[SATP_STOK_SIZE] = { 0U };
 	uint8_t shdr[SATP_HEADER_SIZE] = { 0U };
 	satp_errors err;
+
+	err = satp_error_general_failure;
 
 	if (svs != NULL && cns != NULL && packetin != NULL && packetout != NULL &&
 		packetin->pmessage != NULL && packetout->pmessage != NULL && packetin->msglen == SATP_CONNECT_REQUEST_MESSAGE_SIZE)
 	{
-
-		/* copy the device id, and configuration strings */
 		qsc_memutils_copy(kid, packetin->pmessage, SATP_KID_SIZE);
 		qsc_memutils_copy(nh, packetin->pmessage + SATP_KID_SIZE, SATP_STOK_SIZE);
 
-		/* Validate the local credential and identity scope before deriving a leaf. */
 		if (satp_credential_expiration_valid(svs->expiration) == false)
 		{
 			err = satp_error_key_expired;
@@ -243,46 +267,23 @@ static satp_errors server_connect_response(satp_kex_server_state* svs, satp_conn
 		{
 			err = satp_error_key_not_recognized;
 		}
-		else if (satp_extract_device_key(dk, svs->sdk, kid) == true)
+		else if (satp_extract_device_key(dk, svs->sdk, kid) == false)
 		{
-			qsc_cshake256_compute(prnd, sizeof(prnd), dk, SATP_DKEY_SIZE, (uint8_t*)SATP_CONFIG_STRING, SATP_CONFIG_SIZE, nh, SATP_STOK_SIZE);
+			err = satp_error_key_expired;
+		}
+		else if (qsc_acp_generate(ns, SATP_STOK_SIZE) == false)
+		{
+			err = satp_error_random_failure;
+		}
+		else
+		{
+			kex_session_initialize(cns, svs->hc, dk, svs->stc, kid, nh, ns, false);
 
-			/* initialize the symmetric cipher, and raise client channel-1 rx */
-			satp_cipher_keyparams kp = { 0 };
-			kp.key = prnd;
-			kp.keylen = SATP_SKEY_SIZE;
-#if !defined(SATP_USE_RCS_ENCRYPTION)
-			kp.noncelen = SATP_NONCE_SIZE;
-#endif
-			kp.nonce = prnd + SATP_SKEY_SIZE;
-			kp.info = NULL;
-			kp.infolen = 0U;
-			satp_cipher_initialize(&cns->rxcpr, &kp, false);
-
-			/* initialize the symmetric cipher, and raise client channel-1 tx */
-			kp.key = prnd + SATP_SKEY_SIZE + SATP_NONCE_SIZE;
-			kp.keylen = SATP_SKEY_SIZE;
-#if !defined(SATP_USE_RCS_ENCRYPTION)
-			kp.noncelen = SATP_NONCE_SIZE;
-#endif
-			kp.nonce = prnd + SATP_SKEY_SIZE + SATP_NONCE_SIZE + SATP_SKEY_SIZE;
-			kp.info = NULL;
-			kp.infolen = 0U;
-			satp_cipher_initialize(&cns->txcpr, &kp, true);
-
-			/* clear the keys */
-			qsc_memutils_secure_erase((uint8_t*)&kp, sizeof(satp_cipher_keyparams));
-			qsc_memutils_secure_erase(prnd, sizeof(prnd));
-
-			/* compute the session hash */
-			qsc_cshake256_compute(svs->hc, SATP_HASH_SIZE, nh, SATP_STOK_SIZE, dk, SATP_SKEY_SIZE, svs->stc, SATP_SALT_SIZE);
-
-			/* assemble the connect-response packet */
 			satp_packet_header_create(packetout, satp_flag_connect_response, cns->txseq, SATP_CONNECT_RESPONSE_MESSAGE_SIZE);
-
-			/* encrypt and add schash to establish request */
+			qsc_memutils_copy(packetout->pmessage, ns, SATP_STOK_SIZE);
 			satp_packet_header_serialize(packetout, shdr);
-			if (satp_cipher_record_transform(&cns->txcpr, packetout->pmessage, svs->hc, SATP_HASH_SIZE, shdr) == true)
+
+			if (satp_cipher_record_transform(&cns->txcpr, packetout->pmessage + SATP_STOK_SIZE, svs->hc, SATP_HASH_SIZE, shdr) == true)
 			{
 				cns->exflag = satp_flag_connect_request;
 				err = satp_error_none;
@@ -292,18 +293,11 @@ static satp_errors server_connect_response(satp_kex_server_state* svs, satp_conn
 				err = satp_error_cipher_auth_failure;
 			}
 		}
-		else
-		{
-			err = satp_error_key_expired;
-		}
-	}
-	else
-	{
-		err = satp_error_general_failure;
 	}
 
 	qsc_memutils_secure_erase(dk, sizeof(dk));
-	qsc_memutils_secure_erase(prnd, sizeof(prnd));
+	qsc_memutils_secure_erase(ns, sizeof(ns));
+
 	return err;
 }
 
@@ -366,11 +360,11 @@ satp_errors satp_kex_client_key_exchange(satp_kex_client_state* cls, satp_connec
 						uint8_t phash[SATP_HASH_SIZE] = { 0U };
 						uint8_t shdr[SATP_HEADER_SIZE] = { 0U };
 
-						/* add the header to aead */
+						kex_session_initialize(cns, cls->hc, cls->dk, cls->stc, cls->kid, cls->hp, resp.pmessage, true);
 						satp_packet_header_serialize(&resp, shdr);
 
-						/* decrypt the message */
-						if (satp_cipher_record_transform(&cns->rxcpr, phash, resp.pmessage, SATP_HASH_SIZE, shdr) == true)
+						/* The clear server token is bound by the derived state and confirmation. */
+						if (satp_cipher_record_transform(&cns->rxcpr, phash, resp.pmessage + SATP_STOK_SIZE, SATP_HASH_SIZE, shdr) == true)
 						{
 							/* verify the server schash */
 							if (qsc_intutils_verify(phash, cls->hc, SATP_HASH_SIZE) == 0)
@@ -410,6 +404,10 @@ satp_errors satp_kex_client_key_exchange(satp_kex_client_state* cls, satp_connec
 		}
 		else
 		{
+			satp_cipher_dispose(&cns->txcpr);
+			satp_cipher_dispose(&cns->rxcpr);
+			cns->exflag = satp_flag_none;
+
 			if (cns->target.connection_status == qsc_socket_state_connected)
 			{
 				satp_send_network_error(&cns->target, err);
@@ -507,6 +505,10 @@ satp_errors satp_kex_server_key_exchange_bound(satp_kex_server_state* svs, satp_
 		}
 		else
 		{
+			satp_cipher_dispose(&cns->txcpr);
+			satp_cipher_dispose(&cns->rxcpr);
+			cns->exflag = satp_flag_none;
+
 			if (cns->target.connection_status == qsc_socket_state_connected)
 			{
 				satp_send_network_error(&cns->target, err);
