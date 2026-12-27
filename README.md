@@ -30,14 +30,16 @@ ctest --test-dir build/rcs --output-on-failure --no-tests=error
 
 Build the alternate protocol profile in a separate directory with `-DSATP_CIPHER=AES-GCM`. The default is RCS. For accelerated evaluation, select `-DSATP_ISA=AVX2-AESNI` or `-DSATP_ISA=AVX512-VAES` with a compatible x64 CPU and matching QSC settings. On Windows, the supported Visual Studio 2022 layout is a sibling QSC checkout with native sources at `../QSC/Source/QSC`. Run `msbuild Source/SATP.sln /m /p:Configuration=Release /p:Platform=x64 /p:SATPCipher=RCS` or use `/p:SATPCipher=AES-GCM`; profile-specific output is under `build/msvc/x64/Release/`. CMake also supports Windows/MSVC. For a standalone Source entry, configure with `cmake -S Source` and the same QSC and cipher arguments. See [Assurance](Assurance/README.md) for executed tests and reproduction instructions.
 
-The [integrated engineering qualification](Assurance/QPA-SATP-04.md) passed four Windows/MSVC and Linux/GCC profiles covering both ciphers, the root and standalone Source CMake test entry points, and the Windows native Visual Studio solution. Six Linux scalar and accelerated configurations passed direct native execution. See [Assurance](Assurance/README.md) for test coverage and reproduction, and the [hosted workflow](https://github.com/QRCS-CORP/SATP/actions/workflows/build.yml) for current execution.
+The earlier [integrated engineering qualification](Assurance/QPA-SATP-04.md) passed four Windows/MSVC and Linux/GCC profiles covering both ciphers, the root and standalone Source CMake test entry points, and the Windows native Visual Studio solution. Six Linux scalar and accelerated configurations passed direct native execution. See [Assurance](Assurance/README.md) for test coverage and reproduction, and the [hosted workflow](https://github.com/QRCS-CORP/SATP/actions/workflows/build.yml) for engineering build execution.
+
+The [SATP public assurance package](Assurance/README.md) records 20 verified hosted jobs across six runs under QRCS-PSAAS-1.1, including targeted revision-2 exchange and symbolic verification. See the [evidence catalogue](Assurance/index.json) for immutable results and [release gates](Assurance/RELEASE_GATES.md) for the scoped acceptance boundary.
 
 ## Security and operating boundaries
 
 - Device credentials contain 1,024 consumable leaves. Operational rollback protection requires an independently protected, monotonic counter and secure storage outside the public core.
 - Credential lifetime, provisioning, compromise scope and key erasure are deployment-dependent. Do not interpret single-use leaves as unconditional perfect forward secrecy.
 - SATP channel establishment and application authorization are distinct.
-- RCS and AES-GCM are compile-time wire profiles; the peers must agree on the profile.
+- RCS and AES-GCM are compile-time wire profiles; both peers must use the same cipher profile and handshake revision 2. Revision 2 requires a coordinated endpoint upgrade; no downgrade or fallback is provided.
 - The optional live loopback test binds the protocol's fixed listener port and is disabled by default. Run only on a disposable isolated host.
 - Protected key custody and a trusted monotonic provider are deployment integration responsibilities. The private SDK provides additional integration interfaces.
 

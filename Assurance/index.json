@@ -1,0 +1,1534 @@
+{
+  "schema_version": "1.0",
+  "campaign_id": "SATP-PA",
+  "publication_id": "SATP-PA-05-20261226",
+  "publication_date": "2026-12-26",
+  "repository": "QRCS-CORP/SATP",
+  "standard": "QRCS-PSAAS-1.1",
+  "status": "scoped_public_evidence_accepted",
+  "full_public_qualification": "blocked",
+  "private_hosted_execution": "deferred",
+  "scope": "Public native research/evaluation implementation only; no commercial SDK, full release, deployment or independent third-party acceptance.",
+  "acceptance_authority": "QRCS Corporation, repository owner (scoped publication authorization only; no full qualification or risk waiver)",
+  "evaluated_source_commit": "628d58d53b8a7df91540fe116d34231143ee536e",
+  "revision_2_native_commit": "f111de0271a8c1d95ed271707cbb0de9d9466bb2",
+  "qsc_pin": "4889ff080750cbbe490b18253040201a38863736",
+  "qsc_catalogue": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/index.json",
+  "counting": {
+    "pa03_jobs_passed": 15,
+    "pa04_jobs_passed": 5,
+    "distinct_jobs": 20,
+    "distinct_successful_runs": 6,
+    "archive_count": 20,
+    "pa04_formal_verified_lemmas": 7,
+    "historical_formal_lemmas": 7,
+    "targeted_native_ctest_target_executions": 6,
+    "targeted_native_named_group_executions": 18,
+    "prior_runtime_ctest_targets": 15,
+    "prior_named_lifecycle_group_executions": 112,
+    "fuzz_target_executions": 3,
+    "fuzz_measured_seconds_each": 1801,
+    "cbmc_checks": 5637,
+    "cbmc_explicit_harness_assertions": 9,
+    "dudect_observations": 749835,
+    "dudect_peak_abs_t": 3.51,
+    "binsec_scope": "one completed constrained ELF32 path, 191 control flow and 314 memory checks",
+    "counting": "Separate units; overlapping historical and revised results must not be added as distinct security properties or duplicate SDK execution."
+  },
+  "retention": {
+    "verified_public_origin_archives": 20,
+    "archive_bytes": 2458144,
+    "original_archives": "QRCS-controlled evidence custody; public Actions downloads subject to retention and access requirements",
+    "published_record": "Durable public result and artifact digest catalogue; no private material redistributed."
+  },
+  "jobs": [
+    {
+      "id": "RUNTIME-RCS",
+      "label": "RUNTIME-RCS",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-native.yml",
+      "profile": "RCS",
+      "run_id": 52012434236,
+      "job_id": 160817719812,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236/job/160817719812",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17936784520,
+        "name": "SATP-PA-runtime-RCS-1",
+        "size_bytes": 378055,
+        "sha256": "a4bdf0d909687e930604ed9bed4816a11433f61b7062922b137976c6b8fa87f8",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T21:39:02Z"
+      },
+      "observations": {
+        "ctest": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "lifecycle_named_passed": 56,
+        "ASan_UBSan_LSan": "pass",
+        "coverage": {
+          "branches": {
+            "count": 860,
+            "covered": 782,
+            "notcovered": 78,
+            "percent": 90.93023255813954
+          },
+          "functions": {
+            "count": 96,
+            "covered": 94,
+            "percent": 97.91666666666666
+          },
+          "instantiations": {
+            "count": 96,
+            "covered": 94,
+            "percent": 97.91666666666666
+          },
+          "lines": {
+            "count": 2340,
+            "covered": 2251,
+            "percent": 96.19658119658119
+          },
+          "mcdc": {
+            "count": 0,
+            "covered": 0,
+            "notcovered": 0,
+            "percent": 0
+          },
+          "regions": {
+            "count": 1742,
+            "covered": 1719,
+            "notcovered": 23,
+            "percent": 98.6796785304248
+          }
+        },
+        "coverage_gate": "pass; raw denominators unchanged, no exclusions",
+        "scope": "Public SATP scalar native production, pinned QSC dependency, synthetic credentials, actual hosted Clang execution."
+      }
+    },
+    {
+      "id": "THREAD-RCS",
+      "label": "THREAD-RCS",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-native.yml",
+      "profile": "RCS",
+      "run_id": 52012434236,
+      "job_id": 160817719747,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236/job/160817719747",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17937370442,
+        "name": "SATP-PA-thread-RCS-1",
+        "size_bytes": 2553,
+        "sha256": "cc9265694229a42df2bbb6cf8e5126183923bdd81875eceba20b0877c4902f13",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T21:39:07Z"
+      },
+      "observations": {
+        "ctest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "live_fixture_groups": 2,
+        "scope": "Existing positive IPv4/IPv6 live lifecycle under TSan; isolated adversarial fixture not covered by TSan."
+      }
+    },
+    {
+      "id": "FUZZ-STATE-RCS",
+      "label": "FUZZ-STATE-RCS",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-native.yml",
+      "profile": "RCS",
+      "run_id": 52012434236,
+      "job_id": 160817719756,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236/job/160817719756",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17938835507,
+        "name": "SATP-PA-fuzz-RCS-SATPFuzzState-1",
+        "size_bytes": 36365,
+        "sha256": "8e0943b7f60f89492d46390f9d7afe415329a60b661a5b63864e29f665039872",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T22:08:58Z"
+      },
+      "observations": {
+        "executions": 974275,
+        "elapsed_seconds": 1801,
+        "required_seconds": 1800,
+        "crash_artifacts": 0,
+        "scope": "Completed retained hosted bounded fuzz campaign; no observed sanitizer failure or crash in the tested budget, not exhaustive security proof."
+      }
+    },
+    {
+      "id": "STATIC-RCS",
+      "label": "STATIC-RCS",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-native.yml",
+      "profile": "RCS",
+      "run_id": 52012434236,
+      "job_id": 160817719718,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236/job/160817719718",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17937376740,
+        "name": "SATP-PA-static-RCS-1",
+        "size_bytes": 377056,
+        "sha256": "d1be87bca8557a1e8dc893527e5b1c2ef5b087ac041f37cbad79c630a33daab2",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T21:39:34Z"
+      },
+      "observations": {
+        "SATP_diagnostics": 0,
+        "QSC_dependency_diagnostics": 10,
+        "unclassified": 0,
+        "scope": "SATP analyzer scope; QSC diagnostics retained and separately assessed, no global zero-diagnostic claim."
+      }
+    },
+    {
+      "id": "MACOS-RCS",
+      "label": "MACOS-RCS",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-codeql.yml",
+      "profile": "RCS",
+      "run_id": 52023522501,
+      "job_id": 160862959239,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52023522501",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52023522501/job/160862959239",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17941429268,
+        "name": "SATP-PA-macos-RCS-1",
+        "size_bytes": 93783,
+        "sha256": "2af6d11732762a61184a06d67c68d3d6397e874dbf899b3233795541d29ec544",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T23:21:52Z"
+      },
+      "observations": {
+        "native_groups_passed": 12,
+        "ctest_passed": 1,
+        "sarif_results": 0,
+        "scope": "macos-15 x86_64 compiler target; ARM64 host kernel noted but not native ARM64 binary qualification. Native regression and CodeQL on selected target only."
+      }
+    },
+    {
+      "id": "RUNTIME-AES-GCM",
+      "label": "RUNTIME-AES-GCM",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-native.yml",
+      "profile": "AES-GCM",
+      "run_id": 52012434236,
+      "job_id": 160817719776,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236/job/160817719776",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17937282031,
+        "name": "SATP-PA-runtime-AES-GCM-1",
+        "size_bytes": 418691,
+        "sha256": "deac36ae1e3bd0fcd24faf8bc94777d2aaae72dd6ab252920b39bb82e6375ce5",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T21:39:02Z"
+      },
+      "observations": {
+        "ctest": {
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "lifecycle_named_passed": 56,
+        "ASan_UBSan_LSan": "pass",
+        "coverage": {
+          "branches": {
+            "count": 886,
+            "covered": 807,
+            "notcovered": 79,
+            "percent": 91.08352144469526
+          },
+          "functions": {
+            "count": 98,
+            "covered": 96,
+            "percent": 97.95918367346938
+          },
+          "instantiations": {
+            "count": 98,
+            "covered": 96,
+            "percent": 97.95918367346938
+          },
+          "lines": {
+            "count": 2400,
+            "covered": 2311,
+            "percent": 96.29166666666666
+          },
+          "mcdc": {
+            "count": 0,
+            "covered": 0,
+            "notcovered": 0,
+            "percent": 0
+          },
+          "regions": {
+            "count": 1774,
+            "covered": 1751,
+            "notcovered": 23,
+            "percent": 98.70349492671929
+          }
+        },
+        "coverage_gate": "pass; raw denominators unchanged, no exclusions",
+        "scope": "Public SATP scalar native production, pinned QSC dependency, synthetic credentials, actual hosted Clang execution."
+      }
+    },
+    {
+      "id": "THREAD-AES-GCM",
+      "label": "THREAD-AES-GCM",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-native.yml",
+      "profile": "AES-GCM",
+      "run_id": 52012434236,
+      "job_id": 160817719814,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236/job/160817719814",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17937225791,
+        "name": "SATP-PA-thread-AES-GCM-1",
+        "size_bytes": 2559,
+        "sha256": "e1feb8b00676d7546517e62a65fea7225f0d8c27ab93435cf4c73d5c316ae9c1",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T21:38:58Z"
+      },
+      "observations": {
+        "ctest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "live_fixture_groups": 2,
+        "scope": "Existing positive IPv4/IPv6 live lifecycle under TSan; isolated adversarial fixture not covered by TSan."
+      }
+    },
+    {
+      "id": "FUZZ-STATE-AES-GCM",
+      "label": "FUZZ-STATE-AES-GCM",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-native.yml",
+      "profile": "AES-GCM",
+      "run_id": 52012434236,
+      "job_id": 160817719527,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236/job/160817719527",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17938239099,
+        "name": "SATP-PA-fuzz-AES-GCM-SATPFuzzState-1",
+        "size_bytes": 29199,
+        "sha256": "b5402a9791ef6daa62a1e124f840064db9af714ef37af5ec61115d72a33f6598",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T22:09:05Z"
+      },
+      "observations": {
+        "executions": 382978,
+        "elapsed_seconds": 1801,
+        "required_seconds": 1800,
+        "crash_artifacts": 0,
+        "scope": "Completed retained hosted bounded fuzz campaign; no observed sanitizer failure or crash in the tested budget, not exhaustive security proof."
+      }
+    },
+    {
+      "id": "STATIC-AES-GCM",
+      "label": "STATIC-AES-GCM",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-native.yml",
+      "profile": "AES-GCM",
+      "run_id": 52012434236,
+      "job_id": 160817719963,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236/job/160817719963",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17937435411,
+        "name": "SATP-PA-static-AES-GCM-1",
+        "size_bytes": 378018,
+        "sha256": "cbb2fa51cfdf8b14771200c7ad4e5c57633d1c2cd9b4c72c0f6e5c7a22079ae8",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T21:39:45Z"
+      },
+      "observations": {
+        "SATP_diagnostics": 0,
+        "QSC_dependency_diagnostics": 10,
+        "unclassified": 0,
+        "scope": "SATP analyzer scope; QSC diagnostics retained and separately assessed, no global zero-diagnostic claim."
+      }
+    },
+    {
+      "id": "MACOS-AES-GCM",
+      "label": "MACOS-AES-GCM",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-codeql.yml",
+      "profile": "AES-GCM",
+      "run_id": 52023522501,
+      "job_id": 160862957336,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52023522501",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52023522501/job/160862957336",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17943032038,
+        "name": "SATP-PA-macos-AES-GCM-2",
+        "size_bytes": 93787,
+        "sha256": "aa03f367224df1f22bfb9f7b85391d41b6021cbfda4db2f358e72d1be0fffa02",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T23:48:36Z"
+      },
+      "observations": {
+        "native_groups_passed": 12,
+        "ctest_passed": 1,
+        "sarif_results": 0,
+        "scope": "macos-15 x86_64 compiler target; ARM64 host kernel noted but not native ARM64 binary qualification. Native regression and CodeQL on selected target only."
+      }
+    },
+    {
+      "id": "FUZZ-HEADER",
+      "label": "FUZZ-HEADER",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-native.yml",
+      "profile": "RCS",
+      "run_id": 52012434236,
+      "job_id": 160817719745,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52012434236/job/160817719745",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17938189169,
+        "name": "SATP-PA-fuzz-RCS-SATPFuzzHeader-1",
+        "size_bytes": 12180,
+        "sha256": "f67508b0698ba6d729bb3d083a714fb73e4dcfb4791b106f71b74d37b54a6016",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T22:08:58Z"
+      },
+      "observations": {
+        "executions": 599485649,
+        "elapsed_seconds": 1801,
+        "required_seconds": 1800,
+        "crash_artifacts": 0,
+        "scope": "Completed retained hosted bounded fuzz campaign; no observed sanitizer failure or crash in the tested budget, not exhaustive security proof."
+      }
+    },
+    {
+      "id": "CBMC",
+      "label": "CBMC",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-formal.yml",
+      "profile": "profile-neutral checked frame implementation",
+      "run_id": 52023486176,
+      "job_id": 160853049200,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52023486176",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52023486176/job/160853049200",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17941840634,
+        "name": "SATP-PA-cbmc-1",
+        "size_bytes": 48201,
+        "sha256": "ab469bdea3cba6fa3e8a1b754009bdf9d3c0e70fe1d8cdb246488b8c49b0c835",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T23:15:50Z"
+      },
+      "observations": {
+        "checks_reported": 5637,
+        "failed": 0,
+        "explicit_harness_assertions": 9,
+        "scope": "Actual checked decoder, non-deterministic lengths/data, body at most 32 bytes, unwind 65 and enabled bounds, pointer, arithmetic and unwinding checks. Reported total includes other instrumented code; not 5637 distinct protocol properties."
+      }
+    },
+    {
+      "id": "TAMARIN",
+      "label": "TAMARIN",
+      "stage": "PA-03",
+      "source_commit": "1462da21d79e27e19bccf0d7321535f14909386d",
+      "workflow": ".github/workflows/satp-pa-formal.yml",
+      "profile": "symbolic single profile abstraction",
+      "run_id": 52023486176,
+      "job_id": 160853049353,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52023486176",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52023486176/job/160853049353",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17942025305,
+        "name": "SATP-PA-tamarin-1",
+        "size_bytes": 5142,
+        "sha256": "17a92527cbe6827c3927b290b48ca05720e771fc850ea0844d728e4c08a5abd7",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-09T23:16:12Z"
+      },
+      "observations": {
+        "lemmas": {
+          "honest_reachability": {
+            "quantifier": "exists-trace",
+            "steps": 12
+          },
+          "conditional_server_agreement": {
+            "quantifier": "all-traces",
+            "steps": 14
+          },
+          "conditional_client_confirmation": {
+            "quantifier": "all-traces",
+            "steps": 7
+          },
+          "conditional_record_origin": {
+            "quantifier": "all-traces",
+            "steps": 28
+          },
+          "conditional_record_secrecy": {
+            "quantifier": "all-traces",
+            "steps": 10
+          },
+          "per_run_record_uniqueness": {
+            "quantifier": "all-traces",
+            "steps": 24
+          },
+          "duplicate_server_state_reachable": {
+            "quantifier": "exists-trace",
+            "steps": 5
+          }
+        },
+        "wellformedness": "successful",
+        "model_sha256": "5a9a278440a0aac62d9ac046eb6dce100923312a5d8202a74fdb71c50f215334",
+        "maude": "3.2 vendor compatibility warning retained. H-10 functional scope only.",
+        "scope": "Finite two-record abstraction with ideal AEAD, distinct admission credential and conditional assumptions; honest trace and duplicate server-state witness reached. Historical version-1 F04 witness; revision-2 remediation verified separately; not an assertion of full replay protection or concrete protocol verification."
+      }
+    },
+    {
+      "id": "DUDECT-SHARED",
+      "label": "DUDECT-SHARED",
+      "stage": "PA-03",
+      "source_commit": "b4c1c74e96e64d4fecd7bb01bd3f5e31e1bae752",
+      "workflow": ".github/workflows/satp-pa-analytical.yml",
+      "profile": "profile-independent satp_extract_device_key (RCS build)",
+      "run_id": 52029156361,
+      "job_id": 160871149259,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52029156361",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52029156361/job/160871149259",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17943815639,
+        "name": "SATP-PA-timing-1",
+        "size_bytes": 4413,
+        "sha256": "aa3c190f9e79d7aacc5cea40afe8143c11b6d12702c2d6fc1206a8c6e7fe0e6e",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-10T00:06:45Z"
+      },
+      "observations": {
+        "repetitions": [
+          {
+            "repetition": 1,
+            "class_counts": [
+              124933,
+              125012
+            ],
+            "max_reported_abs_t": 2.15
+          },
+          {
+            "repetition": 2,
+            "class_counts": [
+              125084,
+              124861
+            ],
+            "max_reported_abs_t": 2.69
+          },
+          {
+            "repetition": 3,
+            "class_counts": [
+              125405,
+              124540
+            ],
+            "max_reported_abs_t": 3.51
+          }
+        ],
+        "measurements": 749835,
+        "peak_reported_abs_t": 3.51,
+        "scope": "Actual satp_extract_device_key, fixed public KID, secret branch-key classes, RCS scalar build, three repetitions; no timing evidence above selected threshold. No general constant-time proof."
+      }
+    },
+    {
+      "id": "BINSEC-AES-INIT",
+      "label": "BINSEC-AES-INIT",
+      "stage": "PA-03",
+      "source_commit": "b4c1c74e96e64d4fecd7bb01bd3f5e31e1bae752",
+      "workflow": ".github/workflows/satp-pa-analytical.yml",
+      "profile": "constrained scalar ELF32 i386 AES initialization/disposal",
+      "run_id": 52029156361,
+      "job_id": 160871149510,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52029156361",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52029156361/job/160871149510",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17943059463,
+        "name": "SATP-PA-relational-1",
+        "size_bytes": 60235,
+        "sha256": "6d518cf841245be1d428ab0b78fa4d8da4c4905b7dc5ff1abac2bea4d5411394",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-10T00:11:37Z"
+      },
+      "observations": {
+        "verdict": "secure",
+        "statistics": {
+          "total paths": 1,
+          "completed/cut paths": 1,
+          "pending paths": 0,
+          "discontinued paths": 0,
+          "failed assertions": 0,
+          "max path depth": 1048,
+          "visited instructions (unrolled)": 1048,
+          "visited instructions (static)": 131
+        },
+        "control_flow_checks": {
+          "passed": 191,
+          "total": 191
+        },
+        "memory_access_checks": {
+          "passed": 314,
+          "total": 314
+        },
+        "binary_sha256": "b3212f85341e011c992ca421dbbbf21b4c9ea225ddac291539423ebdf4754cb3",
+        "previous_binary_byte_identical": true,
+        "disassembly_byte_identical": true,
+        "checkct_byte_identical": true,
+        "tool": "BINSEC 0.11.3",
+        "budget": {
+          "depth": 100000,
+          "wall_seconds": 1200
+        },
+        "scope": "Constrained scalar ELF32 i386 valid AES directional-state initialization/disposal; fixed public lengths and addresses; synthetic secret key+nonce global; explicit scalar memcpy model. One feasible path fully explored. Not AES encryption internals, arbitrary API arguments, full protocol or native x64/ARM64 release binary."
+      }
+    },
+    {
+      "id": "PA04-RUNTIME-RCS",
+      "label": "runtime (RCS)",
+      "stage": "PA-04",
+      "source_commit": "f111de0271a8c1d95ed271707cbb0de9d9466bb2",
+      "workflow": ".github/workflows/satp-pa04-targeted.yml",
+      "profile": "RCS",
+      "run_id": 52052492332,
+      "job_id": 160946597283,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52052492332",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52052492332/job/160946597283",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17953400838,
+        "name": "SATP-PA04-runtime-RCS-1",
+        "size_bytes": 245833,
+        "sha256": "c5eafe5b4f28ff7a558cd86115b259d201a439e0f1cfc0df29af4fe98872fbd4",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-10T03:46:19Z"
+      },
+      "observations": {
+        "platform": "Ubuntu 24.04 x86_64 scalar",
+        "compiler": "Clang 18.1.3",
+        "mode": "runtime",
+        "ctest_targets": [
+          "satp_pa04_kex_v2",
+          "satp_pa04_live"
+        ],
+        "named_passes": [
+          "SATP-PA04-KX01 Bidirectional authenticated session",
+          "SATP-PA04-KX02 Distinct server contributions",
+          "SATP-PA04-KX03 Server entropy failure",
+          "SATP-PA04-KX04 Server token integrity",
+          "SATP-PA04-KX05 Incomplete response",
+          "SATP03B-01 IPv4 binary and maximum-size echo; cooperative shutdown",
+          "SATP03B-02 IPv6 binary and maximum-size echo; cooperative shutdown"
+        ],
+        "sanitizers": [
+          "ASan",
+          "UBSan",
+          "LSan"
+        ],
+        "reported_sanitizer_findings": 0,
+        "coverage": {
+          "scope": "Targeted fixture and live transport only; no full-campaign coverage acceptance or replacement; all targeted denominators retained",
+          "totals": {
+            "branches": {
+              "count": 866,
+              "covered": 343,
+              "notcovered": 523,
+              "percent": 39.607390300230946
+            },
+            "functions": {
+              "count": 97,
+              "covered": 62,
+              "percent": 63.91752577319587
+            },
+            "instantiations": {
+              "count": 97,
+              "covered": 62,
+              "percent": 63.91752577319587
+            },
+            "lines": {
+              "count": 2347,
+              "covered": 1410,
+              "percent": 60.07669365146996
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0
+            },
+            "regions": {
+              "count": 1769,
+              "covered": 1264,
+              "notcovered": 505,
+              "percent": 71.4527981910684
+            }
+          },
+          "kex_c": {
+            "branches": {
+              "count": 84,
+              "covered": 50,
+              "notcovered": 34,
+              "percent": 59.523809523809526
+            },
+            "functions": {
+              "count": 8,
+              "covered": 7,
+              "percent": 87.5
+            },
+            "instantiations": {
+              "count": 8,
+              "covered": 7,
+              "percent": 87.5
+            },
+            "lines": {
+              "count": 300,
+              "covered": 249,
+              "percent": 83
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0
+            },
+            "regions": {
+              "count": 363,
+              "covered": 349,
+              "notcovered": 14,
+              "percent": 96.14325068870524
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "PA04-RUNTIME-AES-GCM",
+      "label": "runtime (AES-GCM)",
+      "stage": "PA-04",
+      "source_commit": "f111de0271a8c1d95ed271707cbb0de9d9466bb2",
+      "workflow": ".github/workflows/satp-pa04-targeted.yml",
+      "profile": "AES-GCM",
+      "run_id": 52052492332,
+      "job_id": 160946597494,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52052492332",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52052492332/job/160946597494",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17953141697,
+        "name": "SATP-PA04-runtime-AES-GCM-1",
+        "size_bytes": 261583,
+        "sha256": "fb1ed855434b88296faee24a017ebbd0eac08c30fb9ea4faf07a13e3b75de4cc",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-10T03:46:22Z"
+      },
+      "observations": {
+        "platform": "Ubuntu 24.04 x86_64 scalar",
+        "compiler": "Clang 18.1.3",
+        "mode": "runtime",
+        "ctest_targets": [
+          "satp_pa04_kex_v2",
+          "satp_pa04_live"
+        ],
+        "named_passes": [
+          "SATP-PA04-KX01 Bidirectional authenticated session",
+          "SATP-PA04-KX02 Distinct server contributions",
+          "SATP-PA04-KX03 Server entropy failure",
+          "SATP-PA04-KX04 Server token integrity",
+          "SATP-PA04-KX05 Incomplete response",
+          "SATP03B-01 IPv4 binary and maximum-size echo; cooperative shutdown",
+          "SATP03B-02 IPv6 binary and maximum-size echo; cooperative shutdown"
+        ],
+        "sanitizers": [
+          "ASan",
+          "UBSan",
+          "LSan"
+        ],
+        "reported_sanitizer_findings": 0,
+        "coverage": {
+          "scope": "Targeted fixture and live transport only; no full-campaign coverage acceptance or replacement; all targeted denominators retained",
+          "totals": {
+            "branches": {
+              "count": 892,
+              "covered": 360,
+              "notcovered": 532,
+              "percent": 40.35874439461883
+            },
+            "functions": {
+              "count": 99,
+              "covered": 64,
+              "percent": 64.64646464646465
+            },
+            "instantiations": {
+              "count": 99,
+              "covered": 64,
+              "percent": 64.64646464646465
+            },
+            "lines": {
+              "count": 2398,
+              "covered": 1461,
+              "percent": 60.925771476230196
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0
+            },
+            "regions": {
+              "count": 1794,
+              "covered": 1289,
+              "notcovered": 505,
+              "percent": 71.85061315496098
+            }
+          },
+          "kex_c": {
+            "branches": {
+              "count": 84,
+              "covered": 50,
+              "notcovered": 34,
+              "percent": 59.523809523809526
+            },
+            "functions": {
+              "count": 8,
+              "covered": 7,
+              "percent": 87.5
+            },
+            "instantiations": {
+              "count": 8,
+              "covered": 7,
+              "percent": 87.5
+            },
+            "lines": {
+              "count": 303,
+              "covered": 252,
+              "percent": 83.16831683168317
+            },
+            "mcdc": {
+              "count": 0,
+              "covered": 0,
+              "notcovered": 0,
+              "percent": 0
+            },
+            "regions": {
+              "count": 356,
+              "covered": 342,
+              "notcovered": 14,
+              "percent": 96.06741573033707
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "PA04-THREAD-RCS",
+      "label": "thread (RCS)",
+      "stage": "PA-04",
+      "source_commit": "f111de0271a8c1d95ed271707cbb0de9d9466bb2",
+      "workflow": ".github/workflows/satp-pa04-targeted.yml",
+      "profile": "RCS",
+      "run_id": 52052492332,
+      "job_id": 160946597592,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52052492332",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52052492332/job/160946597592",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17952853482,
+        "name": "SATP-PA04-thread-RCS-1",
+        "size_bytes": 2561,
+        "sha256": "e5d9da73d3df0e8a2d8377e2061eb50146062954a3ccb493fec9909b08462568",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-10T03:46:15Z"
+      },
+      "observations": {
+        "platform": "Ubuntu 24.04 x86_64 scalar",
+        "compiler": "Clang 18.1.3",
+        "mode": "thread",
+        "ctest_targets": [
+          "satp_pa04_live"
+        ],
+        "named_passes": [
+          "SATP03B-01 IPv4 binary and maximum-size echo; cooperative shutdown",
+          "SATP03B-02 IPv6 binary and maximum-size echo; cooperative shutdown"
+        ],
+        "sanitizers": [
+          "TSan"
+        ],
+        "reported_sanitizer_findings": 0
+      }
+    },
+    {
+      "id": "PA04-THREAD-AES-GCM",
+      "label": "thread (AES-GCM)",
+      "stage": "PA-04",
+      "source_commit": "f111de0271a8c1d95ed271707cbb0de9d9466bb2",
+      "workflow": ".github/workflows/satp-pa04-targeted.yml",
+      "profile": "AES-GCM",
+      "run_id": 52052492332,
+      "job_id": 160946597548,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52052492332",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52052492332/job/160946597548",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17952704277,
+        "name": "SATP-PA04-thread-AES-GCM-1",
+        "size_bytes": 2560,
+        "sha256": "1c40b0ec819959a602e101d690f62bce8e969c3f72b4006f5ae548776dcb181a",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-10T03:46:18Z"
+      },
+      "observations": {
+        "platform": "Ubuntu 24.04 x86_64 scalar",
+        "compiler": "Clang 18.1.3",
+        "mode": "thread",
+        "ctest_targets": [
+          "satp_pa04_live"
+        ],
+        "named_passes": [
+          "SATP03B-01 IPv4 binary and maximum-size echo; cooperative shutdown",
+          "SATP03B-02 IPv6 binary and maximum-size echo; cooperative shutdown"
+        ],
+        "sanitizers": [
+          "TSan"
+        ],
+        "reported_sanitizer_findings": 0
+      }
+    },
+    {
+      "id": "PA04-TAMARIN",
+      "label": "Revision-2 model",
+      "stage": "PA-04",
+      "source_commit": "628d58d53b8a7df91540fe116d34231143ee536e",
+      "workflow": ".github/workflows/satp-pa04-formal.yml",
+      "profile": "symbolic single abstract profile",
+      "run_id": 52057417907,
+      "job_id": 160962344924,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52057417907",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52057417907/job/160962344924",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17955177592,
+        "name": "SATP-PA04-formal-1",
+        "size_bytes": 5370,
+        "sha256": "23d62445b4ca2c0f0d8625478e8299bea26d9af8c968f77819973cfd4c9b3d9b",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-10T04:37:42Z"
+      },
+      "observations": {
+        "tool": "Tamarin 1.10.0",
+        "solver": "Maude 3.2 (vendor unsupported warning retained)",
+        "lemmas": {
+          "honest_reachability": {
+            "quantifier": "exists-trace",
+            "steps": 13,
+            "outcome": "verified"
+          },
+          "conditional_server_agreement": {
+            "quantifier": "all-traces",
+            "steps": 8,
+            "outcome": "verified"
+          },
+          "conditional_client_confirmation": {
+            "quantifier": "all-traces",
+            "steps": 7,
+            "outcome": "verified"
+          },
+          "conditional_record_origin": {
+            "quantifier": "all-traces",
+            "steps": 16,
+            "outcome": "verified"
+          },
+          "conditional_record_secrecy": {
+            "quantifier": "all-traces",
+            "steps": 10,
+            "outcome": "verified"
+          },
+          "per_run_record_uniqueness": {
+            "quantifier": "all-traces",
+            "steps": 24,
+            "outcome": "verified"
+          },
+          "server_session_separation": {
+            "quantifier": "all-traces",
+            "steps": 2,
+            "outcome": "verified"
+          }
+        },
+        "wellformedness": "successful",
+        "processing_seconds": 1.59,
+        "model_sha256": "cd2390c20d119c069d0be6d8f09a221d824a7d1176e0bae19b9e2a8f958a98c9",
+        "model_git_blob": "24ef90b942f40ee63723ac6129a57b8b6567bc98",
+        "version_sha256": "3a8b2804457bb70eb3ae20cf2ca1f186bccfdce09087db0ce3fff15ed2e532a3",
+        "package_sha256": "538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c",
+        "package_check": "OK",
+        "scope": "Ideal symbolic freshness, KDF and encryption, fixed abstract profile, conditional leaf compromise and at most two client-to-server records; direct key secrecy, KCI/UKS and full concrete correspondence not established. Maude compatibility warning remains."
+      }
+    }
+  ],
+  "coverage_reconciliation": {
+    "method": "Compare PA-03 runtime 1462da2 to public main 628d58d: only kex.c and comment-only kex.h production changes. QSC pin and Clang 18 Linux x64 scalar profile matched. For unchanged file locations retain conservative max observed line/function counts; OR matched distinct branch coordinate/kind pairs if counts agree; changed kex uses only current targeted capture. Denominators from current capture, no removed lines/branches. These are conservative cross-revision evidence-based counts, not a full instrumented revision-2 run or a replacement for the raw prior/targeted measurements. No new execution.",
+    "profiles": {
+      "RCS": {
+        "totals": {
+          "lines": {
+            "covered": 2231,
+            "count": 2347,
+            "percent": 95.05752023860246,
+            "minimum_target": 95,
+            "additional_hits_needed": 0
+          },
+          "branches": {
+            "covered": 773,
+            "count": 866,
+            "percent": 89.26096997690532,
+            "minimum_target": 90,
+            "additional_hits_needed": 7
+          },
+          "functions": {
+            "covered": 94,
+            "count": 97,
+            "percent": 96.90721649484536,
+            "minimum_target": null,
+            "additional_hits_needed": null
+          }
+        },
+        "files": [
+          {
+            "file": "client.c",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 442,
+                "count": 442
+              },
+              "branches": {
+                "covered": 132,
+                "count": 148
+              },
+              "functions": {
+                "covered": 8,
+                "count": 8
+              }
+            }
+          },
+          {
+            "file": "connections.c",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 242,
+                "count": 242
+              },
+              "branches": {
+                "covered": 86,
+                "count": 92
+              },
+              "functions": {
+                "covered": 13,
+                "count": 13
+              }
+            }
+          },
+          {
+            "file": "kex.c",
+            "unchanged": false,
+            "method": "Current capture only (changed source)",
+            "reconciled": {
+              "lines": {
+                "covered": 249,
+                "count": 300
+              },
+              "branches": {
+                "covered": 50,
+                "count": 84
+              },
+              "functions": {
+                "covered": 7,
+                "count": 8
+              }
+            }
+          },
+          {
+            "file": "logger.c",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 179,
+                "count": 182
+              },
+              "branches": {
+                "covered": 66,
+                "count": 78
+              },
+              "functions": {
+                "covered": 16,
+                "count": 16
+              }
+            }
+          },
+          {
+            "file": "logger.h",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 0,
+                "count": 0
+              },
+              "branches": {
+                "covered": 0,
+                "count": 0
+              },
+              "functions": {
+                "covered": 0,
+                "count": 0
+              }
+            }
+          },
+          {
+            "file": "satp.c",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 687,
+                "count": 694
+              },
+              "branches": {
+                "covered": 313,
+                "count": 318
+              },
+              "functions": {
+                "covered": 38,
+                "count": 38
+              }
+            }
+          },
+          {
+            "file": "satp.h",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 0,
+                "count": 0
+              },
+              "branches": {
+                "covered": 0,
+                "count": 0
+              },
+              "functions": {
+                "covered": 0,
+                "count": 0
+              }
+            }
+          },
+          {
+            "file": "satpcommon.h",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 0,
+                "count": 0
+              },
+              "branches": {
+                "covered": 0,
+                "count": 0
+              },
+              "functions": {
+                "covered": 0,
+                "count": 0
+              }
+            }
+          },
+          {
+            "file": "server.c",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 432,
+                "count": 487
+              },
+              "branches": {
+                "covered": 126,
+                "count": 146
+              },
+              "functions": {
+                "covered": 12,
+                "count": 14
+              }
+            }
+          },
+          {
+            "file": "server.h",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 0,
+                "count": 0
+              },
+              "branches": {
+                "covered": 0,
+                "count": 0
+              },
+              "functions": {
+                "covered": 0,
+                "count": 0
+              }
+            }
+          }
+        ]
+      },
+      "AES-GCM": {
+        "totals": {
+          "lines": {
+            "covered": 2282,
+            "count": 2398,
+            "percent": 95.16263552960801,
+            "minimum_target": 95,
+            "additional_hits_needed": 0
+          },
+          "branches": {
+            "covered": 798,
+            "count": 892,
+            "percent": 89.46188340807174,
+            "minimum_target": 90,
+            "additional_hits_needed": 5
+          },
+          "functions": {
+            "covered": 96,
+            "count": 99,
+            "percent": 96.96969696969697,
+            "minimum_target": null,
+            "additional_hits_needed": null
+          }
+        },
+        "files": [
+          {
+            "file": "client.c",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 442,
+                "count": 442
+              },
+              "branches": {
+                "covered": 132,
+                "count": 148
+              },
+              "functions": {
+                "covered": 8,
+                "count": 8
+              }
+            }
+          },
+          {
+            "file": "connections.c",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 242,
+                "count": 242
+              },
+              "branches": {
+                "covered": 86,
+                "count": 92
+              },
+              "functions": {
+                "covered": 13,
+                "count": 13
+              }
+            }
+          },
+          {
+            "file": "kex.c",
+            "unchanged": false,
+            "method": "Current capture only (changed source)",
+            "reconciled": {
+              "lines": {
+                "covered": 252,
+                "count": 303
+              },
+              "branches": {
+                "covered": 50,
+                "count": 84
+              },
+              "functions": {
+                "covered": 7,
+                "count": 8
+              }
+            }
+          },
+          {
+            "file": "logger.c",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 179,
+                "count": 182
+              },
+              "branches": {
+                "covered": 66,
+                "count": 78
+              },
+              "functions": {
+                "covered": 16,
+                "count": 16
+              }
+            }
+          },
+          {
+            "file": "logger.h",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 0,
+                "count": 0
+              },
+              "branches": {
+                "covered": 0,
+                "count": 0
+              },
+              "functions": {
+                "covered": 0,
+                "count": 0
+              }
+            }
+          },
+          {
+            "file": "satp.c",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 735,
+                "count": 742
+              },
+              "branches": {
+                "covered": 339,
+                "count": 344
+              },
+              "functions": {
+                "covered": 40,
+                "count": 40
+              }
+            }
+          },
+          {
+            "file": "satp.h",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 0,
+                "count": 0
+              },
+              "branches": {
+                "covered": 0,
+                "count": 0
+              },
+              "functions": {
+                "covered": 0,
+                "count": 0
+              }
+            }
+          },
+          {
+            "file": "satpcommon.h",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 0,
+                "count": 0
+              },
+              "branches": {
+                "covered": 0,
+                "count": 0
+              },
+              "functions": {
+                "covered": 0,
+                "count": 0
+              }
+            }
+          },
+          {
+            "file": "server.c",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 432,
+                "count": 487
+              },
+              "branches": {
+                "covered": 125,
+                "count": 146
+              },
+              "functions": {
+                "covered": 12,
+                "count": 14
+              }
+            }
+          },
+          {
+            "file": "server.h",
+            "unchanged": true,
+            "method": "Unchanged source: conservative maximum of observed line/function counts; exact OR of unique identical branch coordinates/kind",
+            "reconciled": {
+              "lines": {
+                "covered": 0,
+                "count": 0
+              },
+              "branches": {
+                "covered": 0,
+                "count": 0
+              },
+              "functions": {
+                "covered": 0,
+                "count": 0
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "remaining_acceptance": [
+    {
+      "id": "R-01",
+      "status": "blocked",
+      "scope": "Normative adoption of revised exchange and sequence contract; broader design and formal properties remain."
+    },
+    {
+      "id": "R-02",
+      "status": "blocked",
+      "scope": "Full public per-function source disposition remains; verified changed path and contract-family assessment retained."
+    },
+    {
+      "id": "R-03",
+      "status": "blocked",
+      "scope": "H-03 synchronized clean TSan, H-04 CodeQL known-defect, H-05 uncovered-line control, H-10 solver compatibility; additional applicable formal properties."
+    },
+    {
+      "id": "R-04",
+      "status": "partial",
+      "scope": "Exact QSC inheritance; later AES evidence excluded, broader RCS design and applicable release ISA acceptance remain."
+    },
+    {
+      "id": "R-05",
+      "status": "blocked",
+      "scope": "Residual branch/state obligations, revised applicable platform/ISA scope and independent authenticated endpoint."
+    },
+    {
+      "id": "R-06",
+      "status": "deferred",
+      "scope": "Commercial-only SDK qualification is outside the public package."
+    },
+    {
+      "id": "R-07",
+      "status": "separate",
+      "scope": "Protected custody, trusted monotonic state, recovery and commercial deployment gates."
+    }
+  ],
+  "references": {
+    "overview": "README.md",
+    "evidence": "Evidence/README.md",
+    "historical_results": "Evidence/RESULTS.md",
+    "release_gates": "RELEASE_GATES.md",
+    "reproduction": "Runners/README.md",
+    "conformance": "../Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md",
+    "integrity_manifest": "SHA256SUMS"
+  },
+  "pa05": {
+    "new_product_tests": 0,
+    "new_hosted_dispatches": 0,
+    "change_scope": "Documentation and evidence catalogue only; prior signed-off results retained at exact baseline."
+  }
+}
