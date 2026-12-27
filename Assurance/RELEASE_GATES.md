@@ -1,18 +1,25 @@
-# SATP public assurance and release gates
+# SATP public acceptance decision
 
-**Disposition (26 December 2026):** scoped public evidence accepted under QRCS-PSAAS-1.1. All 20 planned public hosted jobs are verified and retained at their recorded baselines. Full public qualification remains blocked by the mandatory requirements below; commercial-only qualification is separate. See the [assurance overview](README.md) and [evidence catalogue](index.json).
+QRCS Corporation · 27 December 2026 · QRCS-PSAAS-1.1 · PA-05
 
-| Area | Acceptance disposition |
-|---|---|
-| Scheduled public execution and evidence integrity | Scoped accepted. All scheduled jobs accounted for; original artifact digests and final public documentation integrity are traceable. |
-| Source and design | Revision-2 F04 technical remediation verified, F05 sequence and terminal-send contract reconciled; owner-approved normative specification adoption, full applicable function-level source review and broader design acceptance remain required. |
-| Runtime, static and thread analysis | Scoped passed for recorded workloads. H-03 synchronized clean TSan control, H-04 CodeQL known-defect control, H-05 independently uncovered-line control and H-10 solver compatibility disposition remain required. |
-| Coverage and lifecycle | Original coverage criteria met; conservative revision-2 branch coverage below required threshold. Concurrent independent authenticated sessions, pause/resume and terminal transform failure paths remain open; unchanged denominators retained. |
-| Formal and leakage analysis | Selected bounded decoder, statistical timing, relational binary fixture and seven revision-2 symbolic results accepted within their measured scope. Direct key secrecy, KCI/UKS, concrete directional key/nonce properties and wider state/compromise verification remain open. |
-| QSC inheritance | Exact external pin and matching configurations only; later AES hardening evidence, broader RCS design and untested release ISA scope not inherited. Applicable dependency release acceptance remains required. |
-| Platforms and independent endpoint | Historical Linux/Windows/macOS profile evidence, revised Linux x64 scalar targeted evidence; independent authenticated endpoint and remaining applicable revised platform/ISA scope are open. |
-| Trust and recovery | Protected key custody, independently trusted monotonic state, end-to-end interruption/rollback recovery and production admission/revocation policy require deployment-specific qualification. |
-| Private SDK | Commercial-only hosted qualification deferred; no private execution or commercial acceptance recorded by this public package. |
-| Licensing | The public library is distributed under QRCS-PREL. Commercial distribution and production use require separate QRCS authorization. |
+**Scoped acceptance granted.** QRCS accepts the published engineering evidence for the public native C implementation, including the revision-2 exchange and RX-TERM receive handling. The frozen public execution plan and publication are complete. All 38 job records have a disposition. No public job is pending.
 
-The owner authorized publication and scoped evidence acceptance. This disposition does not remove mandatory outstanding gates or authorize full acceptance. No additional product tests or private execution are part of PA-05.
+The [campaign register](campaign.json) identifies the [production revision](https://github.com/QRCS-CORP/SATP/commit/46d4d2115faba11d2d81759c4436345aeab3a6b5), source tree, dependency pin and individual measurements. Earlier observations apply at their recorded revisions. The repository owner authorized scoped acceptance and publication. Technical review comprised one assistant review with a separate challenge pass. QRCS retains authority for normative approval and risk decisions. No waiver was granted.
+
+## Acceptance decisions
+
+| ID | Disposition | Decision and evidence |
+|---|---|---|
+| R-01 · Protocol and design | Scoped acceptance, normative decision open | The two fresh contributions, context, confirmation and transmit reservation agree with the revised specification. The residual model covers conditional origin, identity binding and directional secrecy under its assumptions. QRCS must approve the exact normative text and reconcile the manuscript’s general termination rule with pre-transform rejection of protected error headers. See the [conformance record](../Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md). |
+| R-02 · Source | Accepted for the reviewed core | The register covers 99 definitions and ten headers. RX-TERM stops both receive loops on a failed protected error transform. Both profiles verified rejection before transformation, terminal failure, unchanged sequence and zero delivery. |
+| R-03 · Hosted controls and analysis | Accepted for the recorded tools and claims | H-03, H-04 and H-05 met their control criteria. H-10 demonstrated the supported Tamarin and Maude pair, a reachable trace, positive secrecy and the expected negative result. Eight residual lemmas verified. The historical solver warning stays attached to its original results. |
+| R-04 · QSC inheritance | Partial, dependency decision open | The 59-file comparison matches 58 blobs. QRCS must confirm evidence applicable to the pinned AES implementation, RCS design and release configurations. A later AES revision receives no inherited credit. The QSC wakeup diagnostic remains recorded with the dependency. |
+| R-05 · Runtime, coverage and interoperability | Accepted for the measured configurations | Both ciphers met the line and branch targets. The independent client exercised a native server, overlapping sessions, pause, resume and shutdown. Results cover Linux scalar and accelerated profiles, Windows x64 and both macOS architectures. |
+| R-06 · Commercial interfaces | Deferred | Private execution and commercial SDK acceptance remain separate. |
+| R-07 · Deployment | Deployment-specific | Production operators must establish protected custody, independent monotonic state, interruption and rollback recovery, and admission and revocation policy. Loopback results confer no deployment approval. |
+
+## Qualification boundary
+
+Full protocol qualification remains blocked by R-01 and R-04. R-07 remains a condition for the intended deployment. The frozen public plan contains no additional execution for these decisions. QRCS holds the remaining approvals. The measured scope and original acceptance thresholds are unchanged.
+
+The [assurance overview](README.md) explains the results. The [evidence catalogue](index.json) preserves the GitHub conclusions separately from the engineering decisions, including two coverage reports reconciled from the original exports.

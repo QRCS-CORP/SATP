@@ -1,16 +1,24 @@
-# Public SATP assurance evidence
+# SATP public evidence custody
 
-The [public assurance catalogue](../index.json) is the durable index of the 20 accepted public hosted jobs and their individual result records. It identifies each immutable source commit, workflow, GitHub Actions run and job, artifact ID, size and SHA-256. The original public Actions archive bytes (20 archives, 2,458,144 bytes) were checked against the hosted digests and ZIP CRCs and retained in QRCS-controlled evidence custody. All 20 artifacts were available at the publication review date (26 December 2026). GitHub artifact downloads remain subject to their retention period and access requirements; the published result and digest records remain usable for provenance.
+The [catalogue](../index.json) links 38 job results to 38 measurement archives. Two further archives document AVX-512 host refusals before compilation. The [register](../campaign.json) preserves the allocations, failed reporting steps, recovery decisions and original conclusions.
 
-The [assurance overview](../README.md) interprets the results and scope; the [release gates](../RELEASE_GATES.md) identify outstanding acceptance obligations. Private SDK material is not redistributed here.
+At the 27 December 2026 review, all 40 GitHub archives were available. The review matched 2,989,042 bytes to the recorded sizes and SHA-256 digests and verified each ZIP CRC. The 20 archives from residual execution contain 223 payload files verified against their internal checksums. QRCS retains the original evidence separately from expiring GitHub downloads.
 
-## Earlier source baselines
+## Trace a result
 
-- [14 December public-core results](RESULTS.md), including the original [target logs](Logs/) and QSC archive digest.
-- [Integrated engineering qualification](../QPA-SATP-04.md) and [direct native profile record](../QPA-SATP-01.md), with their corresponding revisions.
+1. Find the stable job ID in the catalogue. Match the source revision, profile, workflow and GitHub job to its archive.
+2. Compare the original ZIP size and SHA-256 before extraction. Check its CRC and any internal checksum list.
+3. For residual evidence, match the recorded environment to the job, source tree and applicable QSC revision. The [reproduction notes](../Runners/README.md) identify the coverage inputs and reporting exceptions.
 
-Registered CTest targets, named groups, hosted jobs and analytical observations are distinct measurement units. Earlier tests retain their original source/profile identity; they are not counted as current revision-2 executions or added to the accepted campaign job count.
+The [acceptance decision](../RELEASE_GATES.md) defines the claims supported by this evidence. The repository manifest covers publication files and named inputs. Individual archive digests remain in the catalogue and register.
 
-## Integrity
+## Earlier engineering records
 
-From the repository root, run `sha256sum -c Assurance/SHA256SUMS` against the final publication files and selected unchanged revision-2 reproduction inputs. For a downloaded Actions artifact, compare its ZIP bytes and SHA-256 against the exact job entry in the catalogue before interpreting its internal files. This manifest does not replace the separate archive digests.
+- [14 December core results](RESULTS.md) and [target logs](Logs/)
+- [Integrated engineering qualification](../QPA-SATP-04.md) and [direct native profiles](../QPA-SATP-01.md)
+
+These records retain their own revisions and counting units. They contribute no additional jobs to the 38-job plan.
+
+## Publication integrity
+
+From the repository root, verify the [publication manifest](../SHA256SUMS) with `sha256sum -c Assurance/SHA256SUMS`. The [register checksum](../Residual/campaign.sha256) also permits a separate check of the campaign record.

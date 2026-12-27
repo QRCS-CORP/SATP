@@ -1,25 +1,25 @@
 {
   "schema_version": "1.0",
   "campaign_id": "SATP-PA",
-  "publication_id": "SATP-PA-05-20261226",
-  "publication_date": "2026-12-26",
+  "publication_id": "SATP-PA-05-20261227",
+  "publication_date": "2026-12-27",
   "repository": "QRCS-CORP/SATP",
   "standard": "QRCS-PSAAS-1.1",
   "status": "scoped_public_evidence_accepted",
   "full_public_qualification": "blocked",
   "private_hosted_execution": "deferred",
-  "scope": "Public native research/evaluation implementation only; no commercial SDK, full release, deployment or independent third-party acceptance.",
-  "acceptance_authority": "QRCS Corporation, repository owner (scoped publication authorization only; no full qualification or risk waiver)",
-  "evaluated_source_commit": "628d58d53b8a7df91540fe116d34231143ee536e",
+  "scope": "Public native SATP evidence at the listed revisions and configurations.",
+  "acceptance_authority": "QRCS Corporation, repository owner authorization for scoped acceptance and publication. No risk waiver.",
+  "evaluated_source_commit": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
   "revision_2_native_commit": "f111de0271a8c1d95ed271707cbb0de9d9466bb2",
   "qsc_pin": "4889ff080750cbbe490b18253040201a38863736",
   "qsc_catalogue": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/index.json",
   "counting": {
     "pa03_jobs_passed": 15,
     "pa04_jobs_passed": 5,
-    "distinct_jobs": 20,
-    "distinct_successful_runs": 6,
-    "archive_count": 20,
+    "distinct_jobs": 38,
+    "distinct_successful_runs": 8,
+    "archive_count": 40,
     "pa04_formal_verified_lemmas": 7,
     "historical_formal_lemmas": 7,
     "targeted_native_ctest_target_executions": 6,
@@ -33,13 +33,23 @@
     "dudect_observations": 749835,
     "dudect_peak_abs_t": 3.51,
     "binsec_scope": "one completed constrained ELF32 path, 191 control flow and 314 memory checks",
-    "counting": "Separate units; overlapping historical and revised results must not be added as distinct security properties or duplicate SDK execution."
+    "counting": "Count each job ID once. Synthetic controls, executable groups, proofs and platform repetitions are separate units. Exclude selectors, pre-build host refusals, unassigned cancellations and carried-forward job metadata from the measurement count.",
+    "distinct_runs": 9,
+    "measurement_archives": 38,
+    "host_refusal_archives": 2,
+    "residual_jobs": 18,
+    "github_successful_measurement_jobs": 36,
+    "reporting_failures_reconciled": 2,
+    "residual_verified_lemmas": 8,
+    "residual_fault_groups_per_profile": 10,
+    "public_jobs_pending": 0
   },
   "retention": {
-    "verified_public_origin_archives": 20,
-    "archive_bytes": 2458144,
-    "original_archives": "QRCS-controlled evidence custody; public Actions downloads subject to retention and access requirements",
-    "published_record": "Durable public result and artifact digest catalogue; no private material redistributed."
+    "verified_public_origin_archives": 40,
+    "archive_bytes": 2989042,
+    "original_archives": "QRCS evidence custody. GitHub access is subject to retention and permissions.",
+    "published_record": "Measurement archives are indexed by job. Host refusals are indexed under allocation_evidence.",
+    "residual_payload_files_verified": 223
   },
   "jobs": [
     {
@@ -1039,6 +1049,850 @@
         "package_check": "OK",
         "scope": "Ideal symbolic freshness, KDF and encryption, fixed abstract profile, conditional leaf compromise and at most two client-to-server records; direct key secrecy, KCI/UKS and full concrete correspondence not established. Maude compatibility warning remains."
       }
+    },
+    {
+      "id": "H03",
+      "label": "H03",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": null,
+      "run_id": 52162003615,
+      "job_id": 161296927006,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927006",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17996931831,
+        "name": "SATP-residual-H03-52162003615-1",
+        "size_bytes": 2174,
+        "sha256": "a45f78b6ac11af2658e13715d2b7566a7614e5ebf9c58c3a7fca76ea91b2fa6d",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:47:13Z"
+      },
+      "observations": {
+        "mode": "control",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": null,
+        "isa": null,
+        "tool": "Clang 18 TSan",
+        "verified_ids": [
+          "synchronized_increment"
+        ],
+        "properties": [
+          "H-03"
+        ],
+        "result": "Two synchronized increments, no TSan race reported."
+      }
+    },
+    {
+      "id": "H05",
+      "label": "H05",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": null,
+      "run_id": 52162003615,
+      "job_id": 161296927046,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927046",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17996588157,
+        "name": "SATP-residual-H05-52162003615-1",
+        "size_bytes": 5857,
+        "sha256": "2f216c0c2466ce2de6fb0a7254a30e1369be142df4e6ef995f03c5a51e658ca9",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:47:21Z"
+      },
+      "observations": {
+        "mode": "control",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": null,
+        "isa": null,
+        "tool": "Clang/LLVM 18",
+        "verified_ids": [
+          "line-marker"
+        ],
+        "properties": [
+          "H-05"
+        ],
+        "result": "One covered and one uncovered source marker. Untaken true branch confirmed."
+      }
+    },
+    {
+      "id": "H04",
+      "label": "H04",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": null,
+      "run_id": 52162003615,
+      "job_id": 161296927011,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927011",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17996484717,
+        "name": "SATP-residual-H04-52162003615-1",
+        "size_bytes": 32135,
+        "sha256": "a0a9130cc43fabab4625593aba19b5854101e1e656c3c45e05f870624a089b5d",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:47:29Z"
+      },
+      "observations": {
+        "mode": "codeql",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": null,
+        "isa": null,
+        "tool": "CodeQL 2.27.7 C++ security-and-quality",
+        "verified_ids": [
+          "cpp/unsigned-comparison-zero"
+        ],
+        "properties": [
+          "H-04"
+        ],
+        "result": "Expected unsigned comparison diagnostic at controls.c line 61."
+      }
+    },
+    {
+      "id": "FORMAL",
+      "label": "FORMAL",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": null,
+      "run_id": 52162003615,
+      "job_id": 161296927025,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927025",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17996143174,
+        "name": "SATP-residual-FORMAL-52162003615-1",
+        "size_bytes": 10593,
+        "sha256": "243918451e56b7bf28fd236b71edb60082d680609a34a3d83c746cf96fa323c7",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:47:16Z"
+      },
+      "observations": {
+        "mode": "formal",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": null,
+        "isa": null,
+        "tool": "Tamarin 1.12.0 + Maude 3.5.1",
+        "verified_ids": [
+          "control:reachable",
+          "control:secrecy",
+          "negative:secrecy",
+          "partial_disclosure_reachable",
+          "outbound_key_secrecy",
+          "inbound_key_secrecy",
+          "paired_identity_binding",
+          "server_origin_with_partial_disclosure",
+          "admission_origin_with_partial_disclosure",
+          "direction_separation",
+          "single_reservation"
+        ],
+        "properties": [
+          "H-10",
+          "FP-01",
+          "FP-02",
+          "FP-03",
+          "FP-04",
+          "FP-05",
+          "FP-07",
+          "FP-08",
+          "FP-09",
+          "FP-10",
+          "FP-14",
+          "FP-16",
+          "FP-19"
+        ],
+        "result": "Control witness and positive secrecy verified, negative secrecy falsified as expected. Eight residual lemmas verified."
+      }
+    },
+    {
+      "id": "V2-FAULT-RCS",
+      "label": "V2-FAULT-RCS",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "RCS",
+      "run_id": 52162003615,
+      "job_id": 161296927062,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927062",
+      "attempt": 1,
+      "github_conclusion": "failure",
+      "result": "tests_passed_reporting_failure_reconciled",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17995639514,
+        "name": "SATP-residual-V2-FAULT-RCS-52162003615-1",
+        "size_bytes": 187863,
+        "sha256": "5a27b8da34802859443bfc267f11680bf43bed8e9f795aacc248c61f9f26e5ca",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:47:32Z"
+      },
+      "observations": {
+        "mode": "failure",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": "clang-18",
+        "isa": "SCALAR",
+        "tool": "Clang/LLVM 18, Linux scalar",
+        "verified_ids": [
+          "K01",
+          "K02",
+          "K03",
+          "K04",
+          "K05",
+          "K06",
+          "K07",
+          "S01",
+          "RXC",
+          "RXS"
+        ],
+        "properties": [
+          "R-05-FAIL",
+          "R-05-COVERAGE",
+          "R-02-SOURCE"
+        ],
+        "reporting": "All ten checks passed. The original line forecast omitted two receive conditions. The corrected calculation used the retained export without repeating the workload.",
+        "coverage": {
+          "lines": {
+            "covered": 2234,
+            "count": 2350,
+            "percent": 95.06
+          },
+          "branches": {
+            "covered": 788,
+            "count": 870,
+            "percent": 90.57
+          },
+          "decision": "met",
+          "additional_branch_outcomes": 15
+        }
+      }
+    },
+    {
+      "id": "OVERLAP-RCS",
+      "label": "OVERLAP-RCS",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "RCS",
+      "run_id": 52162003615,
+      "job_id": 161296927016,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927016",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17995804826,
+        "name": "SATP-residual-OVERLAP-RCS-52162003615-1",
+        "size_bytes": 7789,
+        "sha256": "af3b3286c42ea43ba9025d923f87e9c5fb6df43a84350d1d08aed5c8fec6888d",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:47:32Z"
+      },
+      "observations": {
+        "mode": "thread",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": "clang-18",
+        "isa": "SCALAR",
+        "tool": "Clang 18 TSan",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-STATE"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections."
+      }
+    },
+    {
+      "id": "WIN-RCS",
+      "label": "WIN-RCS",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "RCS",
+      "run_id": 52162003615,
+      "job_id": 161296926988,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296926988",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17995599617,
+        "name": "SATP-residual-WIN-RCS-52162003615-1",
+        "size_bytes": 6384,
+        "sha256": "81d1c9d01416f4779a6b15dbba9d35022082b2351f585d7eb5d0bb1a58107b5e",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:48:09Z"
+      },
+      "observations": {
+        "mode": "peer",
+        "platform": "windows-2022",
+        "architecture": "x86_64",
+        "compiler": "cl",
+        "isa": "SCALAR",
+        "tool": "MSVC VS2022 x64",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-PLATFORM"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections."
+      }
+    },
+    {
+      "id": "MAC-RCS",
+      "label": "MAC-RCS",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "RCS",
+      "run_id": 52162003615,
+      "job_id": 161302824565,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161302824565",
+      "attempt": 2,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17997906503,
+        "name": "SATP-residual-MAC-RCS-52162003615-2",
+        "size_bytes": 6590,
+        "sha256": "b948587cff1c7c1678592206037639e1fd3ae7b76e22b7c140fb35b60bc29c4b",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T20:03:21Z"
+      },
+      "observations": {
+        "mode": "peer",
+        "platform": "macos-15",
+        "architecture": "arm64",
+        "compiler": "clang",
+        "isa": "SCALAR",
+        "tool": "Apple Clang on macos-15, retain actual version",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-PLATFORM"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections."
+      }
+    },
+    {
+      "id": "MACX-RCS",
+      "label": "MACX-RCS",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "RCS",
+      "run_id": 52162003615,
+      "job_id": 161296927005,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927005",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17996851441,
+        "name": "SATP-residual-MACX-RCS-52162003615-1",
+        "size_bytes": 6702,
+        "sha256": "2f542fe3fcd5fe60c62e600fef0b07b9e31fd88d0521ac6a00d355fa47c51a99",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:48:08Z"
+      },
+      "observations": {
+        "mode": "peer",
+        "platform": "macos-15-intel",
+        "architecture": "x86_64",
+        "compiler": "clang",
+        "isa": "SCALAR",
+        "tool": "Apple Clang on macos-15, retain actual version",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-PLATFORM"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections."
+      }
+    },
+    {
+      "id": "AVX2-RCS",
+      "label": "AVX2-RCS",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "RCS",
+      "run_id": 52162003615,
+      "job_id": 161296927013,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927013",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17996841860,
+        "name": "SATP-residual-AVX2-RCS-52162003615-1",
+        "size_bytes": 7906,
+        "sha256": "faeed0a4693865cec6cf265b6c4fe75227b5eb2b8a52754a4fd7933efea46369",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:48:05Z"
+      },
+      "observations": {
+        "mode": "peer",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": "gcc-14",
+        "isa": "AVX2-AESNI",
+        "tool": "GCC 14",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-PLATFORM"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections.",
+        "dependency_diagnostic": "Pinned QSC socketbase.c line 2507, unused read result in wakeup handling. Recorded separately from SATP."
+      }
+    },
+    {
+      "id": "AVX512-RCS",
+      "label": "AVX512-RCS",
+      "stage": "PA-04",
+      "source_commit": "faa636c036ee572dbd212919b9230d4627e30c12",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "RCS",
+      "run_id": 52162507727,
+      "job_id": 161298538984,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162507727",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162507727/job/161298538984",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17995889480,
+        "name": "SATP-residual-AVX512-RCS-52162507727-1",
+        "size_bytes": 8073,
+        "sha256": "e6c4dc31b54005c9c7192be126a23c0bbe9550b2feebd7ed9ed6531697fbdd36",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:51:42Z"
+      },
+      "observations": {
+        "mode": "peer",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": "gcc-14",
+        "isa": "AVX512-VAES",
+        "tool": "GCC 14",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-PLATFORM"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections.",
+        "dependency_diagnostic": "Pinned QSC socketbase.c line 2507, unused read result in wakeup handling. Recorded separately from SATP."
+      }
+    },
+    {
+      "id": "V2-FAULT-AES",
+      "label": "V2-FAULT-AES",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "AES-GCM",
+      "run_id": 52162003615,
+      "job_id": 161296927021,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927021",
+      "attempt": 1,
+      "github_conclusion": "failure",
+      "result": "tests_passed_reporting_failure_reconciled",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17997001070,
+        "name": "SATP-residual-V2-FAULT-AES-52162003615-1",
+        "size_bytes": 198624,
+        "sha256": "3b2436028c384cb4e154d85baf8b5b055a2b0b92e8aba261e62b86a1a8e18926",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:47:57Z"
+      },
+      "observations": {
+        "mode": "failure",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": "clang-18",
+        "isa": "SCALAR",
+        "tool": "Clang/LLVM 18, Linux scalar",
+        "verified_ids": [
+          "K01",
+          "K02",
+          "K03",
+          "K04",
+          "K05",
+          "K06",
+          "K07",
+          "S01",
+          "RXC",
+          "RXS"
+        ],
+        "properties": [
+          "R-05-FAIL",
+          "R-05-COVERAGE",
+          "R-02-SOURCE"
+        ],
+        "reporting": "All ten checks passed. The original line forecast omitted two receive conditions. The corrected calculation used the retained export without repeating the workload.",
+        "coverage": {
+          "lines": {
+            "covered": 2285,
+            "count": 2401,
+            "percent": 95.17
+          },
+          "branches": {
+            "covered": 813,
+            "count": 896,
+            "percent": 90.74
+          },
+          "decision": "met",
+          "additional_branch_outcomes": 15
+        }
+      }
+    },
+    {
+      "id": "OVERLAP-AES",
+      "label": "OVERLAP-AES",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "AES-GCM",
+      "run_id": 52162003615,
+      "job_id": 161296927143,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927143",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17996238798,
+        "name": "SATP-residual-OVERLAP-AES-52162003615-1",
+        "size_bytes": 7830,
+        "sha256": "b0f4304353e5709b419a9e9b5e5d30d494c7b6b4e1a1e44313f8d71a290afd83",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:48:12Z"
+      },
+      "observations": {
+        "mode": "thread",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": "clang-18",
+        "isa": "SCALAR",
+        "tool": "Clang 18 TSan",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-STATE"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections."
+      }
+    },
+    {
+      "id": "WIN-AES",
+      "label": "WIN-AES",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "AES-GCM",
+      "run_id": 52162003615,
+      "job_id": 161296927033,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927033",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17996004604,
+        "name": "SATP-residual-WIN-AES-52162003615-1",
+        "size_bytes": 6446,
+        "sha256": "431edabd9572b416333b810689a953f263895da29fdee1d6c124ad9ab57a3d8c",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:48:46Z"
+      },
+      "observations": {
+        "mode": "peer",
+        "platform": "windows-2022",
+        "architecture": "x86_64",
+        "compiler": "cl",
+        "isa": "SCALAR",
+        "tool": "MSVC VS2022 x64",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-PLATFORM"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections."
+      }
+    },
+    {
+      "id": "MAC-AES",
+      "label": "MAC-AES",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "AES-GCM",
+      "run_id": 52162003615,
+      "job_id": 161296927039,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927039",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17997645807,
+        "name": "SATP-residual-MAC-AES-52162003615-1",
+        "size_bytes": 6676,
+        "sha256": "39b56ee2c849c3e39ff1e7f9c4759592c2fe032360ad9b60c68b84002054e862",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:53:35Z"
+      },
+      "observations": {
+        "mode": "peer",
+        "platform": "macos-15",
+        "architecture": "arm64",
+        "compiler": "clang",
+        "isa": "SCALAR",
+        "tool": "Apple Clang on macos-15, retain actual version",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-PLATFORM"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections."
+      }
+    },
+    {
+      "id": "MACX-AES",
+      "label": "MACX-AES",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "AES-GCM",
+      "run_id": 52162003615,
+      "job_id": 161296927093,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927093",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17997027567,
+        "name": "SATP-residual-MACX-AES-52162003615-1",
+        "size_bytes": 6790,
+        "sha256": "0769bfc1c5f9d82f02e8a5eaa2040ae32fc693a21536b51c32ab96dd7d69cc8b",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:48:51Z"
+      },
+      "observations": {
+        "mode": "peer",
+        "platform": "macos-15-intel",
+        "architecture": "x86_64",
+        "compiler": "clang",
+        "isa": "SCALAR",
+        "tool": "Apple Clang on macos-15, retain actual version",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-PLATFORM"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections."
+      }
+    },
+    {
+      "id": "AVX2-AES",
+      "label": "AVX2-AES",
+      "stage": "PA-04",
+      "source_commit": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "AES-GCM",
+      "run_id": 52162003615,
+      "job_id": 161296928820,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296928820",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17997266412,
+        "name": "SATP-residual-AVX2-AES-52162003615-1",
+        "size_bytes": 7989,
+        "sha256": "98e99dc4592054a44689dd0af3d76ebe732eeb85a09299a89591db055330b248",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:48:41Z"
+      },
+      "observations": {
+        "mode": "peer",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": "gcc-14",
+        "isa": "AVX2-AESNI",
+        "tool": "GCC 14",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-PLATFORM"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections.",
+        "dependency_diagnostic": "Pinned QSC socketbase.c line 2507, unused read result in wakeup handling. Recorded separately from SATP."
+      }
+    },
+    {
+      "id": "AVX512-AES",
+      "label": "AVX512-AES",
+      "stage": "PA-04",
+      "source_commit": "faa636c036ee572dbd212919b9230d4627e30c12",
+      "workflow": ".github/workflows/satp-public-residual.yml",
+      "profile": "AES-GCM",
+      "run_id": 52162502497,
+      "job_id": 161298556273,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162502497",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52162502497/job/161298556273",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 17997430741,
+        "name": "SATP-residual-AVX512-AES-52162502497-1",
+        "size_bytes": 8178,
+        "sha256": "9fd514e38ba18fc9983c7459ff3fe5ab144e03631efa007f374dc8f580ef83ed",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:51:46Z"
+      },
+      "observations": {
+        "mode": "peer",
+        "platform": "ubuntu-24.04",
+        "architecture": "x86_64",
+        "compiler": "gcc-14",
+        "isa": "AVX512-VAES",
+        "tool": "GCC 14",
+        "verified_ids": [
+          "E01",
+          "E02",
+          "E03",
+          "E04"
+        ],
+        "properties": [
+          "R-05-PEER",
+          "R-05-PLATFORM"
+        ],
+        "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections.",
+        "dependency_diagnostic": "Pinned QSC socketbase.c line 2507, unused read result in wakeup handling. Recorded separately from SATP."
+      }
     }
   ],
   "coverage_reconciliation": {
@@ -1478,43 +2332,29 @@
           }
         ]
       }
-    }
+    },
+    "scope": "Historical input to the RX-TERM calculation. The recovery tool uses these immutable PA-03 and PA-04 file counts. See current_coverage for the final decision."
   },
   "remaining_acceptance": [
     {
       "id": "R-01",
-      "status": "blocked",
-      "scope": "Normative adoption of revised exchange and sequence contract; broader design and formal properties remain."
-    },
-    {
-      "id": "R-02",
-      "status": "blocked",
-      "scope": "Full public per-function source disposition remains; verified changed path and contract-family assessment retained."
-    },
-    {
-      "id": "R-03",
-      "status": "blocked",
-      "scope": "H-03 synchronized clean TSan, H-04 CodeQL known-defect, H-05 uncovered-line control, H-10 solver compatibility; additional applicable formal properties."
+      "status": "scoped_normative_approval_open",
+      "scope": "QRCS must adopt the exact revision-2 text and resolve the scope of pre-transform error-header rejection in the manuscript. Conditional symbolic claims retain their assumptions."
     },
     {
       "id": "R-04",
       "status": "partial",
-      "scope": "Exact QSC inheritance; later AES evidence excluded, broader RCS design and applicable release ISA acceptance remain."
-    },
-    {
-      "id": "R-05",
-      "status": "blocked",
-      "scope": "Residual branch/state obligations, revised applicable platform/ISA scope and independent authenticated endpoint."
+      "scope": "QSC authority must confirm applicability to pinned AES, RCS design and release configurations. The later AES implementation is excluded. The wakeup read diagnostic remains recorded."
     },
     {
       "id": "R-06",
       "status": "deferred",
-      "scope": "Commercial-only SDK qualification is outside the public package."
+      "scope": "Commercial SDK qualification and private execution remain deferred."
     },
     {
       "id": "R-07",
-      "status": "separate",
-      "scope": "Protected custody, trusted monotonic state, recovery and commercial deployment gates."
+      "status": "deployment_specific",
+      "scope": "Deployment operators own custody, trusted monotonic state, recovery, admission and revocation evidence."
     }
   ],
   "references": {
@@ -1524,11 +2364,132 @@
     "release_gates": "RELEASE_GATES.md",
     "reproduction": "Runners/README.md",
     "conformance": "../Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md",
-    "integrity_manifest": "SHA256SUMS"
+    "integrity_manifest": "SHA256SUMS",
+    "campaign_register": "campaign.json",
+    "register_digest": "Residual/campaign.sha256"
   },
   "pa05": {
     "new_product_tests": 0,
     "new_hosted_dispatches": 0,
-    "change_scope": "Documentation and evidence catalogue only; prior signed-off results retained at exact baseline."
-  }
+    "change_scope": "Final documentation, assurance registers and checksums only.",
+    "prior_catalogue_commit": "5ae9f6132e35b194132caaecc882e9c8e534d6b0",
+    "prior_catalogue_sha256": "9231b8eb68a8a4c6f1cdb3eb35807f477a6ff84e4d6c54bf40f23f7e4de073f4",
+    "public_execution": "complete",
+    "public_evidence": "scoped_accepted",
+    "full_qualification_blockers": [
+      "R-01",
+      "R-04"
+    ],
+    "waivers": []
+  },
+  "source_tree": "fdfe5da49403569786795ebb062c879f053ac529",
+  "revision_2_model_commit": "628d58d53b8a7df91540fe116d34231143ee536e",
+  "public_execution": "complete",
+  "publication": "complete",
+  "allocation_evidence": [
+    {
+      "id": "AVX512-RCS",
+      "artifact": {
+        "id": 17996663055,
+        "name": "SATP-residual-AVX512-RCS-52162003615-1",
+        "size_bytes": 3148,
+        "sha256": "f016b407ab8b834ea507c96da9716902a318b9b2ccf02671238cef10349a0e6e",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:47:48Z"
+      },
+      "run_id": 52162003615,
+      "job_id": 161296927037,
+      "result": "host_ineligible_before_build"
+    },
+    {
+      "id": "AVX512-AES",
+      "artifact": {
+        "id": 17997171605,
+        "name": "SATP-residual-AVX512-AES-52162003615-1",
+        "size_bytes": 3151,
+        "sha256": "5f28fac0d29066eb56e53177ae5ae831f960c2866cc974b1460a71620809a5ff",
+        "crc_verified": true,
+        "available_at_review": true,
+        "expires_at": "2027-01-26T19:48:26Z"
+      },
+      "run_id": 52162003615,
+      "job_id": 161296928973,
+      "result": "host_ineligible_before_build"
+    }
+  ],
+  "current_coverage": {
+    "basis": "Conservative cumulative Linux scalar evidence, six production files. See campaign.json coverage and coverage_method for the prior masks, mapped coordinates and added outcomes.",
+    "minimum_percent": {
+      "lines": 95,
+      "branches": 90
+    },
+    "profiles": {
+      "RCS": {
+        "lines": {
+          "covered": 2234,
+          "count": 2350,
+          "percent": 95.06
+        },
+        "branches": {
+          "covered": 788,
+          "count": 870,
+          "percent": 90.57
+        },
+        "decision": "met",
+        "additional_branch_outcomes": 15
+      },
+      "AES-GCM": {
+        "lines": {
+          "covered": 2285,
+          "count": 2401,
+          "percent": 95.17
+        },
+        "branches": {
+          "covered": 813,
+          "count": 896,
+          "percent": 90.74
+        },
+        "decision": "met",
+        "additional_branch_outcomes": 15
+      }
+    }
+  },
+  "gate_dispositions": [
+    {
+      "id": "R-01",
+      "status": "scoped_normative_approval_open",
+      "scope": "QRCS must adopt the exact revision-2 text and resolve the scope of pre-transform error-header rejection in the manuscript. Conditional symbolic claims retain their assumptions."
+    },
+    {
+      "id": "R-02",
+      "status": "scoped_accepted",
+      "scope": "99 definitions and ten headers reviewed. RX-TERM verified on both roles and ciphers."
+    },
+    {
+      "id": "R-03",
+      "status": "scoped_accepted",
+      "scope": "H-03, H-04, H-05 and H-10 verified within recorded tool scope. Eight residual lemmas verified with a witness. Earlier solver warning retained at its own revision."
+    },
+    {
+      "id": "R-04",
+      "status": "partial",
+      "scope": "QSC authority must confirm applicability to pinned AES, RCS design and release configurations. The later AES implementation is excluded. The wakeup read diagnostic remains recorded."
+    },
+    {
+      "id": "R-05",
+      "status": "scoped_accepted",
+      "scope": "Runtime, failure handling, coverage, concurrent sessions, platforms and separately implemented client against native server verified."
+    },
+    {
+      "id": "R-06",
+      "status": "deferred",
+      "scope": "Commercial SDK qualification and private execution remain deferred."
+    },
+    {
+      "id": "R-07",
+      "status": "deployment_specific",
+      "scope": "Deployment operators own custody, trusted monotonic state, recovery, admission and revocation evidence."
+    }
+  ]
 }

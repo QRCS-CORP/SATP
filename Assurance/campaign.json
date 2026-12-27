@@ -4,14 +4,14 @@
   "standard": "QRCS-PSAAS-1.1",
   "date": "2026-12-27",
   "repository": "QRCS-CORP/SATP",
-  "stage": "PA-04 residual engineering within the PA-05 scoped publication",
+  "stage": "PA-05",
   "freeze": "FROZEN_RESULTS_RECONCILED",
   "stage_status": {
     "PA-01": "retained",
     "PA-02": "RX-TERM corrected and verified on both public profiles",
     "PA-03": "15 scoped jobs retained",
     "PA-04": "5 prior jobs retained. Residual results reconciled separately.",
-    "PA-05": "scoped publication retained"
+    "PA-05": "Final scoped public evidence accepted and published. Full qualification blocked."
   },
   "baseline": {
     "public_commit": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
@@ -23,7 +23,7 @@
   },
   "register_references": {
     "catalogue": "Assurance/index.json",
-    "catalogue_sha256": "9231b8eb68a8a4c6f1cdb3eb35807f477a6ff84e4d6c54bf40f23f7e4de073f4",
+    "catalogue_sha256": "454abe17593a506c8179c864a9fedf49c2a6b594f362b75869babb06897fbadc",
     "publication": "Assurance/RELEASE_GATES.md",
     "qsc_catalogue": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/index.json",
     "documentation": {
@@ -165,8 +165,8 @@
       ],
       "reuse_decision": "Retain evaluated wire evidence.",
       "change_impact": "Subsequent specification and formal manuscript revisions align the two-token context and sequence reservation.",
-      "residual_gap": "Owner adoption and remaining proof scope.",
-      "analytical_disposition": "Engineering mapping complete. Authority decision outstanding."
+      "residual_gap": "QRCS must adopt the exact revision-2 text and resolve the scope of pre-transform error-header rejection in the manuscript. Conditional symbolic claims retain their assumptions.",
+      "analytical_disposition": "Revision-2 specification, checked interfaces and transmit reservation reconciled. The manuscript covers RCS only. See the conformance addendum for RX-TERM."
     },
     {
       "property_id": "R-02-SOURCE",
@@ -269,7 +269,7 @@
       "reuse_decision": "Require exact file and configuration match.",
       "change_impact": "Only aes.c differs in the 59-file comparison.",
       "residual_gap": "Authoritative pinned AES and RCS design and release configuration acceptance.",
-      "analytical_disposition": "Keep pin and existing diagnostics. No primitive campaign or dependency change."
+      "analytical_disposition": "58 of 59 files match. Exclude later AES hardening. Retain the GCC unused-result warning on the QSC event-loop wakeup read as a dependency diagnostic. No release approval inferred."
     },
     {
       "property_id": "R-05-COVERAGE",
@@ -1998,10 +1998,10 @@
     "RX-TERM"
   ],
   "blockers": {
-    "R-01": "QRCS approval of exact revised normative text and review of model-to-source limits. Formal manuscript covers RCS.",
-    "R-04": "QSC acceptance for pin-specific AES, broader RCS and applicable release profiles remains with QSC.",
-    "R-06": "Commercial hosted execution deferred. No private paths, code or jobs.",
-    "R-07": "Custody, monotonic state, recovery and production admission policy remain deployment-specific."
+    "R-01": "QRCS must adopt the exact revision-2 text and resolve the scope of pre-transform error-header rejection in the manuscript. Conditional symbolic claims retain their assumptions.",
+    "R-04": "QSC authority must confirm applicability to pinned AES, RCS design and release configurations. The later AES implementation is excluded. The wakeup read diagnostic remains recorded.",
+    "R-06": "Commercial SDK qualification and private execution remain deferred.",
+    "R-07": "Deployment operators own custody, trusted monotonic state, recovery, admission and revocation evidence."
   },
   "workflow": ".github/workflows/satp-public-residual.yml",
   "inputs_sha256": {
@@ -3031,12 +3031,28 @@
   },
   "acceptance": {
     "authority": "QRCS Corporation",
-    "date": null,
-    "disposition": "scoped_public_evidence_retained",
+    "date": "2026-12-27",
+    "disposition": "scoped_public_evidence_accepted",
     "full_public_qualification": "blocked",
     "waivers": [],
     "private_execution": "deferred",
-    "execution_authorized_by_freeze": false
+    "execution_authorized_by_freeze": false,
+    "scope": "Public native SATP evidence at the listed revisions and configurations.",
+    "baseline": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
+    "authority_basis": "Repository owner authorization for final scoped public acceptance and publication.",
+    "full_qualification_blockers": [
+      "R-01",
+      "R-04"
+    ],
+    "deployment_conditions": [
+      "R-07"
+    ],
+    "private_scope": [
+      "R-06"
+    ],
+    "public_jobs_pending": 0,
+    "review": "Single assistant review and challenge pass. Technical results retain the scope of the underlying artifacts.",
+    "integrity": "40 original archive digests, sizes and CRCs verified. 223 residual payload checksums verified. Publication digests in Assurance/SHA256SUMS."
   },
   "supersedes": {
     "commit": "4b33d5de7321eac845c99a53040b715c98c95847",
@@ -3076,5 +3092,16 @@
     },
     "hosted_outcome": "The original GitHub run remains failed. Two reporting exceptions were reconciled using the original LLVM data and both AVX-512 host refusals were resolved on compatible hosts.",
     "reporting_changes": "Manual workflow restored. Current inputs include corrected reporting logic. Resolve the inputs used in each hosted attempt from its recorded revision."
+  },
+  "public_execution": "complete",
+  "publication": "complete",
+  "gate_dispositions": {
+    "R-01": "scoped_normative_approval_open",
+    "R-02": "scoped_accepted",
+    "R-03": "scoped_accepted",
+    "R-04": "partial",
+    "R-05": "scoped_accepted",
+    "R-06": "deferred",
+    "R-07": "deployment_specific"
   }
 }

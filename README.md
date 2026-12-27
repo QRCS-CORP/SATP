@@ -32,7 +32,7 @@ Build the alternate protocol profile in a separate directory with `-DSATP_CIPHER
 
 The earlier [integrated engineering qualification](Assurance/QPA-SATP-04.md) passed four Windows/MSVC and Linux/GCC profiles covering both ciphers, the root and standalone Source CMake test entry points, and the Windows native Visual Studio solution. Six Linux scalar and accelerated configurations passed direct native execution. See [Assurance](Assurance/README.md) for test coverage and reproduction, and the [hosted workflow](https://github.com/QRCS-CORP/SATP/actions/workflows/build.yml) for engineering build execution.
 
-The [SATP public assurance package](Assurance/README.md) records 20 verified hosted jobs across six runs under QRCS-PSAAS-1.1, including targeted revision-2 exchange and symbolic verification. See the [evidence catalogue](Assurance/index.json) for immutable results and [release gates](Assurance/RELEASE_GATES.md) for the scoped acceptance boundary.
+The [SATP public assurance package](Assurance/README.md) records scoped acceptance of 38 hosted job results under QRCS-PSAAS-1.1. Both cipher profiles met the 95% line and 90% branch coverage targets. The [evidence catalogue](Assurance/index.json) links each measurement to its original revision. The [acceptance decision](Assurance/RELEASE_GATES.md) identifies the normative, dependency and deployment limits.
 
 ## Security and operating boundaries
 
@@ -43,7 +43,7 @@ The [SATP public assurance package](Assurance/README.md) records 20 verified hos
 - The optional live loopback test binds the protocol's fixed listener port and is disabled by default. Run only on a disposable isolated host.
 - Protected key custody and a trusted monotonic provider are deployment integration responsibilities. The private SDK provides additional integration interfaces.
 
-The [implementation conformance addendum](Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md) identifies differences between the original papers and the current source. The [assurance release gates](Assurance/RELEASE_GATES.md) record the qualification status and deployment acceptance criteria.
+The [implementation conformance addendum](Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md) maps the revised specification and formal manuscript to the current source. The [assurance release gates](Assurance/RELEASE_GATES.md) record the qualification status and deployment acceptance criteria.
 
 ## Licensing
 
