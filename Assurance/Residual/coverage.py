@@ -112,8 +112,26 @@ def reconcile(profile, fresh):
                     added.append([name, *key, ("true", "false")[side]])
     require([covered, total] == baseline["branches"], "inconsistent baseline")
     lines, line_total = baseline["lines"]
+    # Only the added operand lines and the new status assignment can earn extra line credit.
+    extra_lines = []
+    for f in export["data"][0]["files"]:
+        name = Path(f["filename"]).name
+        line = {"client.c": 248, "server.c": 301, "satp.c": 345}.get(name)
+        if line is None or "/Source/SATP/" not in f["filename"]:
+            continue
+        # If there is no segment on the line, the preceding counted region must span it.
+        segments = f["segments"]
+        if name == "satp.c":
+            prev = [r for r in segments if r[0] <= line][-1]
+            require(prev[:2] == [344, 3] and prev[3:] == [True, True, False], "assignment scope")
+            hit = prev[2] > 0
+        else:
+            hit = any(r[0] == line and r[2] > 0 and r[3:] == [True, True, False] for r in segments)
+        if hit:
+            extra_lines.append([name, line])
+    lines += len(extra_lines)
     passed = (covered + len(added))*100 >= 90*total and lines*100 >= 95*line_total
-    print(json.dumps({"profile": profile, "line_lower_bound": [lines, line_total],
+    print(json.dumps({"profile": profile, "additional_lines": extra_lines, "line_lower_bound": [lines, line_total],
                       "original_branches": [covered, total], "additional_outcomes": added,
                       "cumulative_branches": [covered+len(added), total], "pass": passed}, indent=2))
     return 0 if passed else 1

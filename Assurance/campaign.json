@@ -5,12 +5,12 @@
   "date": "2026-12-27",
   "repository": "QRCS-CORP/SATP",
   "stage": "PA-04 residual engineering within the PA-05 scoped publication",
-  "freeze": "FROZEN_RX_TERM",
+  "freeze": "FROZEN_RESULTS_PENDING_HOST",
   "stage_status": {
     "PA-01": "retained",
-    "PA-02": "residual_preflight",
+    "PA-02": "RX-TERM corrected and verified on both public profiles",
     "PA-03": "15 scoped jobs retained",
-    "PA-04": "5 scoped jobs retained, full qualification open",
+    "PA-04": "5 prior jobs retained. Residual results reconciled separately.",
     "PA-05": "scoped publication retained"
   },
   "baseline": {
@@ -177,12 +177,15 @@
       "evidence_ids": [
         "STATIC-RCS",
         "STATIC-AES-GCM",
-        "52147376971"
+        "52147376971",
+        "17995639514",
+        "17997001070"
       ],
       "reuse_decision": "Reuse static results only within original call paths.",
       "change_impact": "RX-TERM changes three receive-path definitions after the evaluated revision. Preserve prior results at their original revisions. No wire, ABI, build, dependency or key exchange changes.",
-      "residual_gap": "Hosted terminal receive checks in both V2-FAULT jobs.",
-      "analytical_disposition": "99 definitions and ten headers reviewed, including the three revised definitions."
+      "residual_gap": null,
+      "analytical_disposition": "99 definitions and ten headers reviewed, including the three revised definitions.",
+      "assessment": "verified_within_recorded_scope"
     },
     {
       "property_id": "H-03",
@@ -192,12 +195,14 @@
       "rationale": "Synchronized clean thread control",
       "evidence_ids": [
         "DKTP:17739907195",
-        "HKDS:17990912222"
+        "HKDS:17990912222",
+        "17996931831"
       ],
       "reuse_decision": "Retain expected Clang race. Clean DKTP binary had no workers.",
       "change_impact": "HKDS GCC 14 is a different runtime.",
-      "residual_gap": "Clean synchronized Clang 18 result.",
-      "analytical_disposition": "One new clean control."
+      "residual_gap": null,
+      "analytical_disposition": "One new clean control.",
+      "assessment": "verified_within_recorded_scope"
     },
     {
       "property_id": "H-04",
@@ -207,12 +212,14 @@
       "rationale": "Known-defect C/C++ CodeQL control",
       "evidence_ids": [
         "DKTP:17744985192",
-        "52147376971"
+        "52147376971",
+        "17996484717"
       ],
       "reuse_decision": "Inherit extraction and prior Clang analyzer control.",
       "change_impact": "Existing alerts were not predefined synthetic controls.",
-      "residual_gap": "Exact unsigned comparison rule and location.",
-      "analytical_disposition": "Isolate intentional redundant comparison. No SATP product alert upload."
+      "residual_gap": null,
+      "analytical_disposition": "Isolate intentional redundant comparison. No SATP product alert upload.",
+      "assessment": "verified_within_recorded_scope"
     },
     {
       "property_id": "H-05",
@@ -222,12 +229,14 @@
       "rationale": "Independent uncovered source line",
       "evidence_ids": [
         "DKTP:17739576541",
-        "HKDS:17991190503"
+        "HKDS:17991190503",
+        "17996588157"
       ],
       "reuse_decision": "Prior one-line fixture supports branches.",
       "change_impact": "GCC gcov cannot calibrate LLVM 18.",
-      "residual_gap": "Separate covered and uncovered source positions.",
-      "analytical_disposition": "Require exact counts."
+      "residual_gap": null,
+      "analytical_disposition": "Require exact counts.",
+      "assessment": "verified_within_recorded_scope"
     },
     {
       "property_id": "H-10",
@@ -237,12 +246,14 @@
       "rationale": "Tamarin and Maude support",
       "evidence_ids": [
         "DKTP:17741393680",
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain scoped historical results and original warning.",
       "change_impact": "Tamarin 1.10.0 rejected Maude 3.2 as unsupported despite functional execution.",
-      "residual_gap": "Supported version pair plus positive and negative controls before residual proofs.",
-      "analytical_disposition": "Tamarin 1.12.0 lists Maude 3.5.1 in src/Main/Console.hs. New pair requires its own controls. No repeat of earlier product lemmas."
+      "residual_gap": null,
+      "analytical_disposition": "Tamarin 1.12.0 lists Maude 3.5.1 in src/Main/Console.hs. New pair requires its own controls. No repeat of earlier product lemmas.",
+      "assessment": "verified_within_recorded_scope"
     },
     {
       "property_id": "R-04-INHERIT",
@@ -270,12 +281,15 @@
         "RUNTIME-RCS",
         "RUNTIME-AES-GCM",
         "PA04-RUNTIME-RCS",
-        "PA04-RUNTIME-AES-GCM"
+        "PA04-RUNTIME-AES-GCM",
+        "17995639514",
+        "17997001070"
       ],
       "reuse_decision": "All four archive hashes, CRC, source, pin and branch masks verified.",
       "change_impact": "Shift matching source locations for RX-TERM and add four uncredited outcomes per cipher. Preserve current kex.c only.",
-      "residual_gap": "At least 10 additional RCS and 9 additional AES-GCM outcomes.",
-      "analytical_disposition": "Count only matching LLVM branch keys and previously zero sides. Retain full denominators."
+      "residual_gap": null,
+      "analytical_disposition": "Count only matching LLVM branch keys and previously zero sides. Retain full denominators.",
+      "assessment": "reconciled_from_original_exports"
     },
     {
       "property_id": "R-05-FAIL",
@@ -285,12 +299,15 @@
       "rationale": "Check terminal failure on both directions without replaying accepted suites.",
       "evidence_ids": [
         "PA04-RUNTIME-RCS",
-        "PA04-RUNTIME-AES-GCM"
+        "PA04-RUNTIME-AES-GCM",
+        "17995639514",
+        "17997001070"
       ],
       "reuse_decision": "No KX01 through KX05 replay.",
       "change_impact": "Current kex.c has no inherited v1 hits.",
-      "residual_gap": "V2 failure and caller close checks including RX-TERM.",
-      "analytical_disposition": "K01 to K07, S01, RXC and RXS on both profiles."
+      "residual_gap": null,
+      "analytical_disposition": "K01 to K07, S01, RXC and RXS on both profiles.",
+      "assessment": "verified_within_recorded_scope"
     },
     {
       "property_id": "R-05-STATE",
@@ -300,12 +317,15 @@
       "rationale": "Concurrent authentication, pause, resume and shutdown",
       "evidence_ids": [
         "PA04-THREAD-RCS",
-        "PA04-THREAD-AES-GCM"
+        "PA04-THREAD-AES-GCM",
+        "17995804826",
+        "17996238798"
       ],
       "reuse_decision": "Retain single-session IPv4 and IPv6 traces.",
       "change_impact": "No prior overlap or queued admission evidence.",
-      "residual_gap": "Two independently authenticated clients during the same listener lifetime.",
-      "analytical_disposition": "Run a single coordinated client lifecycle per configuration."
+      "residual_gap": null,
+      "analytical_disposition": "Run a single coordinated client lifecycle per configuration.",
+      "assessment": "verified_within_recorded_scope"
     },
     {
       "property_id": "R-05-PEER",
@@ -315,12 +335,24 @@
       "rationale": "Independent protocol endpoint",
       "evidence_ids": [
         "PA04-RUNTIME-RCS",
-        "PA04-RUNTIME-AES-GCM"
+        "PA04-RUNTIME-AES-GCM",
+        "17995804826",
+        "17995599617",
+        "17996851441",
+        "17996841860",
+        "17995889480",
+        "17996238798",
+        "17996004604",
+        "17997645807",
+        "17997027567",
+        "17997266412",
+        "17997430741"
       ],
       "reuse_decision": "Prior same-source live and primitive comparisons remain scoped.",
       "change_impact": "No independent revised protocol client in previous fixtures.",
-      "residual_gap": "Confirm, admit, exchange distinct protected records and drain on both profiles.",
-      "analytical_disposition": "peer.c uses no SATP headers or protocol calls. Same test process and pinned QSC primitives, independent client state and wire encoding. Native server role only."
+      "residual_gap": "Await evidence for MAC-RCS.",
+      "analytical_disposition": "peer.c uses no SATP headers or protocol calls. Same test process and pinned QSC primitives, independent client state and wire encoding. Native server role only.",
+      "assessment": "verified_both_profiles_native_server_only"
     },
     {
       "property_id": "R-05-PLATFORM",
@@ -332,12 +364,22 @@
         "52147376943",
         "52147376971",
         "QPA-SATP-01",
-        "QPA-SATP-04"
+        "QPA-SATP-04",
+        "17995599617",
+        "17996851441",
+        "17996841860",
+        "17995889480",
+        "17996004604",
+        "17997645807",
+        "17997027567",
+        "17997266412",
+        "17997430741"
       ],
       "reuse_decision": "Retain existing core and CodeQL runs.",
       "change_impact": "Neither core CTest entry executes v2 exchange.",
-      "residual_gap": "Per-profile revised wire execution with exact compiler, ISA flags and hardware.",
-      "analytical_disposition": "No fallback from an unavailable instruction set. No repetition of general build or analysis suites."
+      "residual_gap": "Await evidence for MAC-RCS.",
+      "analytical_disposition": "No fallback from an unavailable instruction set. No repetition of general build or analysis suites.",
+      "assessment": "partial"
     },
     {
       "property_id": "FP-01",
@@ -346,12 +388,14 @@
       "applicable": true,
       "rationale": "New witness for admission and completion under partial disclosure. Reuse historical honest reachability only for its own model.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-02",
@@ -360,12 +404,14 @@
       "applicable": true,
       "rationale": "Residual response origin. The client verifies the protected confirmation before publication.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-03",
@@ -374,12 +420,14 @@
       "applicable": true,
       "rationale": "Admission origin is conditional on protected credentials and the application policy. Establishment alone is insufficient.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-04",
@@ -388,12 +436,14 @@
       "applicable": true,
       "rationale": "Direct c2s and s2c secrecy conditional on leaf and branch protection.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-05",
@@ -402,12 +452,14 @@
       "applicable": true,
       "rationale": "Key pairing and context equality between client and server under ideal expansion.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-06",
@@ -430,12 +482,14 @@
       "applicable": true,
       "rationale": "Conditional response and admission origin under the explicitly modeled disclosure events.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-08",
@@ -444,12 +498,14 @@
       "applicable": true,
       "rationale": "Network inputs remain adversarial. Model claims are limited to the stated events and ideal primitives.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-09",
@@ -458,12 +514,14 @@
       "applicable": true,
       "rationale": "Paired keys imply equal KID, context and server branch under provisioned unique identities.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-10",
@@ -472,12 +530,14 @@
       "applicable": true,
       "rationale": "Distinguish disclosure of validation, passphrase, leaf and branch. No unconditional KCI claim for full compromise of a shared credential. Scope requires reviewer acceptance.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-11",
@@ -528,12 +588,14 @@
       "applicable": true,
       "rationale": "Symbolic directions are distinct constructors. Production uses disjoint slices of one expansion, subject to the cSHAKE assumption.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-15",
@@ -556,12 +618,14 @@
       "applicable": true,
       "rationale": "Linear Entry models one reservation. The native client loads a leaf. Persistence and trusted monotonic advancement are external obligations.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-17",
@@ -598,12 +662,14 @@
       "applicable": true,
       "rationale": "Separate leaf, validation, branch and application disclosure events. No claim after full credential or host compromise.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "17996143174"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
-      "residual_gap": "Review residual results and correspondence.",
-      "analytical_disposition": "residual_model"
+      "residual_gap": null,
+      "analytical_disposition": "residual_model",
+      "assessment": "verified_within_symbolic_model"
     },
     {
       "property_id": "FP-20",
@@ -1489,8 +1555,205 @@
       ],
       "lines": [
         2231,
-        2348
-      ]
+        2350
+      ],
+      "observed": {
+        "profile": "RCS",
+        "additional_lines": [
+          [
+            "client.c",
+            248
+          ],
+          [
+            "satp.c",
+            345
+          ],
+          [
+            "server.c",
+            301
+          ]
+        ],
+        "line_lower_bound": [
+          2234,
+          2350
+        ],
+        "original_branches": [
+          773,
+          870
+        ],
+        "additional_outcomes": [
+          [
+            "client.c",
+            247,
+            13,
+            247,
+            72,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "client.c",
+            248,
+            10,
+            248,
+            47,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "client.c",
+            248,
+            10,
+            248,
+            47,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "kex.c",
+            194,
+            7,
+            194,
+            65,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "kex.c",
+            199,
+            12,
+            199,
+            61,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "kex.c",
+            262,
+            7,
+            262,
+            65,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "kex.c",
+            266,
+            12,
+            266,
+            73,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "kex.c",
+            270,
+            12,
+            270,
+            63,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "kex.c",
+            337,
+            7,
+            337,
+            29,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "kex.c",
+            344,
+            8,
+            344,
+            48,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "kex.c",
+            488,
+            8,
+            488,
+            49,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "satp.c",
+            484,
+            8,
+            484,
+            100,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "server.c",
+            300,
+            15,
+            300,
+            74,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "server.c",
+            301,
+            12,
+            301,
+            49,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "server.c",
+            301,
+            12,
+            301,
+            49,
+            0,
+            0,
+            4,
+            "false"
+          ]
+        ],
+        "cumulative_branches": [
+          788,
+          870
+        ],
+        "pass": true
+      }
     },
     "AES-GCM": {
       "files": {
@@ -1525,11 +1788,208 @@
       ],
       "lines": [
         2282,
-        2399
-      ]
+        2401
+      ],
+      "observed": {
+        "profile": "AES-GCM",
+        "additional_lines": [
+          [
+            "client.c",
+            248
+          ],
+          [
+            "satp.c",
+            345
+          ],
+          [
+            "server.c",
+            301
+          ]
+        ],
+        "line_lower_bound": [
+          2285,
+          2401
+        ],
+        "original_branches": [
+          798,
+          896
+        ],
+        "additional_outcomes": [
+          [
+            "client.c",
+            247,
+            13,
+            247,
+            72,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "client.c",
+            248,
+            10,
+            248,
+            47,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "client.c",
+            248,
+            10,
+            248,
+            47,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "kex.c",
+            194,
+            7,
+            194,
+            65,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "kex.c",
+            199,
+            12,
+            199,
+            61,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "kex.c",
+            262,
+            7,
+            262,
+            65,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "kex.c",
+            266,
+            12,
+            266,
+            73,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "kex.c",
+            270,
+            12,
+            270,
+            63,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "kex.c",
+            337,
+            7,
+            337,
+            29,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "kex.c",
+            344,
+            8,
+            344,
+            48,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "kex.c",
+            488,
+            8,
+            488,
+            49,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "satp.c",
+            484,
+            8,
+            484,
+            100,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "server.c",
+            300,
+            15,
+            300,
+            74,
+            0,
+            0,
+            4,
+            "false"
+          ],
+          [
+            "server.c",
+            301,
+            12,
+            301,
+            49,
+            0,
+            0,
+            4,
+            "true"
+          ],
+          [
+            "server.c",
+            301,
+            12,
+            301,
+            49,
+            0,
+            0,
+            4,
+            "false"
+          ]
+        ],
+        "cumulative_branches": [
+          813,
+          896
+        ],
+        "pass": true
+      }
     }
   },
-  "coverage_method": "Reproduce the PA-05 masks from the four indexed archives with coverage.py recover. Shift satp.c from line 345 by one. Move each unchanged receive predicate up one line. Give both sides of each added condition zero initial credit. Retain the conservative prior line numerator and count one new line in satp.c. Require all six files, matching LLVM branch fingerprints and full line totals. No exclusions.",
+  "coverage_method": "Reproduce the PA-05 masks from the four indexed archives with coverage.py recover. Shift satp.c from line 345 by one. Move each unchanged receive predicate up one line. Give both sides of each added condition zero initial credit. Retain the conservative prior line numerator and count three added executable lines. Award these only from current LLVM segments at the two new conditions and the status assignment. Require all six files, matching LLVM branch fingerprints and full line totals. No exclusions.",
   "finding_ids": [
     "F04",
     "F05",
@@ -1537,21 +1997,19 @@
   ],
   "blockers": {
     "R-01": "QRCS approval of exact revised normative text and review of model-to-source limits. Formal manuscript covers RCS.",
-    "R-02": "RX-TERM source corrected. Confirm both receive loops under both ciphers in V2-FAULT.",
-    "R-03": "Hosted controls and residual symbolic results unexecuted. The earlier unsupported solver warning remains on the old evidence. A new successful pair cannot retrospectively certify that run.",
     "R-04": "QSC acceptance for pin-specific AES, broader RCS and applicable release profiles remains with QSC.",
-    "R-05": "Hosted coverage, failure, state, peer and machine evidence pending.",
+    "R-05": "Await MAC-RCS. Keep existing allocations. Do not replay any completed profile.",
     "R-06": "Commercial hosted execution deferred. No private paths, code or jobs.",
     "R-07": "Custody, monotonic state, recovery and production admission policy remain deployment-specific."
   },
   "workflow": ".github/workflows/satp-public-residual.yml",
   "inputs_sha256": {
-    ".github/workflows/satp-public-residual.yml": "dd3c75289ca6f43f1e9719e1bf060560a5367641724c97c2ecfd5e113ba07934",
+    ".github/workflows/satp-public-residual.yml": "a307403a0c619c99485afce68ecc61cb3cb244f7647a236d06138cd97fa01204",
     "Assurance/Residual/CMakeLists.txt": "8b50378e08254232ddfc675eb6c613697f19cfe48075d61e5eb0b56618c414e2",
     "Assurance/Residual/codeql.sh": "7f294e7cfb99e186989389914ff22e39a295d870df0016bcab4cec4877b14228",
     "Assurance/Residual/control.spthy": "1af05c46c0f961feb018a3e54b3db0d402348c2e35d821ba42912ad78ebbc00d",
     "Assurance/Residual/controls.c": "8c793e64e030aa77d00830317a165775388025ae860c9f3fc11485c5e49d8e6b",
-    "Assurance/Residual/coverage.py": "45c5cdf4fd11c62ccc0ac37017cdf939b53c80479525876cb4444ef04a3ea362",
+    "Assurance/Residual/coverage.py": "026ca0288527eb61dacf8f66178c6baecd5a0959e7bc26c9e7faf65c430082c3",
     "Assurance/Residual/formal.sh": "32e906f975774db48306458de5565170b943f86a553dcc6830c7995cfd3a7580",
     "Assurance/Residual/listener.c": "4855177175d4fe17b978bf2f44b2d59aacce9e9c66fef1b96829fa96f8759f67",
     "Assurance/Residual/negative.spthy": "ae2474ec1086651c13d4290f334a0bc1b39aceca44596acb70fcccd4e3756e45",
@@ -1589,11 +2047,26 @@
       ],
       "artifact_name": "SATP-residual-H03-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927006,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17996931831"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927006,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17996931831,
+          "sha256": "a45f78b6ac11af2658e13715d2b7566a7614e5ebf9c58c3a7fca76ea91b2fa6d",
+          "files_verified": 6,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "H05",
@@ -1623,11 +2096,26 @@
       ],
       "artifact_name": "SATP-residual-H05-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927046,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17996588157"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927046,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17996588157,
+          "sha256": "2f216c0c2466ce2de6fb0a7254a30e1369be142df4e6ef995f03c5a51e658ca9",
+          "files_verified": 10,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "H04",
@@ -1657,11 +2145,26 @@
       ],
       "artifact_name": "SATP-residual-H04-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927011,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17996484717"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927011,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17996484717,
+          "sha256": "a0a9130cc43fabab4625593aba19b5854101e1e656c3c45e05f870624a089b5d",
+          "files_verified": 8,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "FORMAL",
@@ -1713,11 +2216,26 @@
       ],
       "artifact_name": "SATP-residual-FORMAL-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927025,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17996143174"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927025,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17996143174,
+          "sha256": "243918451e56b7bf28fd236b71edb60082d680609a34a3d83c746cf96fa323c7",
+          "files_verified": 13,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "V2-FAULT-RCS",
@@ -1758,11 +2276,26 @@
       ],
       "artifact_name": "SATP-residual-V2-FAULT-RCS-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927062,
+      "execution_status": "tests_passed_reporting_failure_reconciled",
+      "evidence_ids": [
+        "17995639514"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927062,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "failure",
+          "artifact_id": 17995639514,
+          "sha256": "5a27b8da34802859443bfc267f11680bf43bed8e9f795aacc248c61f9f26e5ca",
+          "files_verified": 18,
+          "result": "tests_passed_reporting_failure_reconciled"
+        }
+      ]
     },
     {
       "job_id": "OVERLAP-RCS",
@@ -1796,11 +2329,26 @@
       ],
       "artifact_name": "SATP-residual-OVERLAP-RCS-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927016,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17995804826"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927016,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17995804826,
+          "sha256": "af3b3286c42ea43ba9025d923f87e9c5fb6df43a84350d1d08aed5c8fec6888d",
+          "files_verified": 12,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "WIN-RCS",
@@ -1834,11 +2382,26 @@
       ],
       "artifact_name": "SATP-residual-WIN-RCS-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296926988,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17995599617"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296926988,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17995599617,
+          "sha256": "81d1c9d01416f4779a6b15dbba9d35022082b2351f585d7eb5d0bb1a58107b5e",
+          "files_verified": 10,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "MAC-RCS",
@@ -1872,11 +2435,12 @@
       ],
       "artifact_name": "SATP-residual-MAC-RCS-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
+      "run_id": 52162003615,
+      "actual_job_id": 161296927125,
+      "execution_status": "queued",
       "evidence_ids": [],
-      "retention_status": null
+      "retention_status": "awaiting_evidence",
+      "attempts": []
     },
     {
       "job_id": "MACX-RCS",
@@ -1910,11 +2474,26 @@
       ],
       "artifact_name": "SATP-residual-MACX-RCS-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927005,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17996851441"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927005,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17996851441,
+          "sha256": "2f542fe3fcd5fe60c62e600fef0b07b9e31fd88d0521ac6a00d355fa47c51a99",
+          "files_verified": 12,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "AVX2-RCS",
@@ -1948,11 +2527,27 @@
       ],
       "artifact_name": "SATP-residual-AVX2-RCS-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927013,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17996841860"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927013,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17996841860,
+          "sha256": "faeed0a4693865cec6cf265b6c4fe75227b5eb2b8a52754a4fd7933efea46369",
+          "files_verified": 12,
+          "diagnostic": "Pinned QSC socketbase.c line 2507, unused read result in wakeup handling. Recorded separately from SATP.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "AVX512-RCS",
@@ -1986,11 +2581,38 @@
       ],
       "artifact_name": "SATP-residual-AVX512-RCS-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162507727,
+      "actual_job_id": 161298538984,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17995889480"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927037,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "failure",
+          "artifact_id": 17996663055,
+          "sha256": "f016b407ab8b834ea507c96da9716902a318b9b2ccf02671238cef10349a0e6e",
+          "files_verified": 5,
+          "result": "host_ineligible_before_build"
+        },
+        {
+          "run_id": 52162507727,
+          "actual_job_id": 161298538984,
+          "attempt": 1,
+          "revision": "faa636c036ee572dbd212919b9230d4627e30c12",
+          "github_conclusion": "success",
+          "artifact_id": 17995889480,
+          "sha256": "e6c4dc31b54005c9c7192be126a23c0bbe9550b2feebd7ed9ed6531697fbdd36",
+          "files_verified": 12,
+          "diagnostic": "Pinned QSC socketbase.c line 2507, unused read result in wakeup handling. Recorded separately from SATP.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "V2-FAULT-AES",
@@ -2031,11 +2653,26 @@
       ],
       "artifact_name": "SATP-residual-V2-FAULT-AES-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927021,
+      "execution_status": "tests_passed_reporting_failure_reconciled",
+      "evidence_ids": [
+        "17997001070"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927021,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "failure",
+          "artifact_id": 17997001070,
+          "sha256": "3b2436028c384cb4e154d85baf8b5b055a2b0b92e8aba261e62b86a1a8e18926",
+          "files_verified": 18,
+          "result": "tests_passed_reporting_failure_reconciled"
+        }
+      ]
     },
     {
       "job_id": "OVERLAP-AES",
@@ -2069,11 +2706,26 @@
       ],
       "artifact_name": "SATP-residual-OVERLAP-AES-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927143,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17996238798"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927143,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17996238798,
+          "sha256": "b0f4304353e5709b419a9e9b5e5d30d494c7b6b4e1a1e44313f8d71a290afd83",
+          "files_verified": 12,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "WIN-AES",
@@ -2107,11 +2759,26 @@
       ],
       "artifact_name": "SATP-residual-WIN-AES-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927033,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17996004604"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927033,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17996004604,
+          "sha256": "431edabd9572b416333b810689a953f263895da29fdee1d6c124ad9ab57a3d8c",
+          "files_verified": 10,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "MAC-AES",
@@ -2145,11 +2812,26 @@
       ],
       "artifact_name": "SATP-residual-MAC-AES-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927039,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17997645807"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927039,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17997645807,
+          "sha256": "39b56ee2c849c3e39ff1e7f9c4759592c2fe032360ad9b60c68b84002054e862",
+          "files_verified": 12,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "MACX-AES",
@@ -2183,11 +2865,26 @@
       ],
       "artifact_name": "SATP-residual-MACX-AES-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296927093,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17997027567"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296927093,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17997027567,
+          "sha256": "0769bfc1c5f9d82f02e8a5eaa2040ae32fc693a21536b51c32ab96dd7d69cc8b",
+          "files_verified": 12,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "AVX2-AES",
@@ -2221,11 +2918,27 @@
       ],
       "artifact_name": "SATP-residual-AVX2-AES-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162003615,
+      "actual_job_id": 161296928820,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17997266412"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296928820,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17997266412,
+          "sha256": "98e99dc4592054a44689dd0af3d76ebe732eeb85a09299a89591db055330b248",
+          "files_verified": 12,
+          "diagnostic": "Pinned QSC socketbase.c line 2507, unused read result in wakeup handling. Recorded separately from SATP.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "AVX512-AES",
@@ -2259,17 +2972,44 @@
       ],
       "artifact_name": "SATP-residual-AVX512-AES-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
-      "run_id": null,
-      "actual_job_id": null,
-      "execution_status": "prepared_unexecuted",
-      "evidence_ids": [],
-      "retention_status": null
+      "run_id": 52162502497,
+      "actual_job_id": 161298556273,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17997430741"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161296928973,
+          "attempt": 1,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "failure",
+          "artifact_id": 17997171605,
+          "sha256": "5f28fac0d29066eb56e53177ae5ae831f960c2866cc974b1460a71620809a5ff",
+          "files_verified": 5,
+          "result": "host_ineligible_before_build"
+        },
+        {
+          "run_id": 52162502497,
+          "actual_job_id": 161298556273,
+          "attempt": 1,
+          "revision": "faa636c036ee572dbd212919b9230d4627e30c12",
+          "github_conclusion": "success",
+          "artifact_id": 17997430741,
+          "sha256": "9fd514e38ba18fc9983c7459ff3fe5ab144e03631efa007f374dc8f580ef83ed",
+          "files_verified": 12,
+          "diagnostic": "Pinned QSC socketbase.c line 2507, unused read result in wakeup handling. Recorded separately from SATP.",
+          "result": "pass"
+        }
+      ]
     }
   ],
   "execution_policy": {
-    "dispatch": "Authorized single push on qualification/satp-rx-term-20261227 from the pinned production commit. Select all 18 outstanding IDs once. Any subsequent action requires review of retained evidence and selection of one outstanding ID only.",
+    "dispatch": "Execution register locked. No ID eligible for fresh dispatch. Do not replay workflow failures for which complete measurement evidence is retained.",
     "budget": "18 qualification jobs plus one matrix-selection job. Maximum 350 runner-minutes including selector, six simultaneous qualification jobs. Planning estimate 55 to 100 aggregate runner-minutes, dependent on hosted images. No paid or private runners.",
-    "retention": "30-day upload. Recover archives on completion, verify digest, CRC, internal sums, exact source, diagnostics and completeness before recording acceptance. Retain outside expiring Actions storage.",
+    "retention": "GitHub uploads expire after 30 days. Original archives retained separately by numeric artifact ID with SHA-256, ZIP CRC and internal checksum verification.",
     "hosted_limits": "Hosted labels checked against actions/runner-images. Actual CPU, queue availability, tool image and job limits require hosted confirmation. Unavailable ISA, control failure, proof warning, timeout or missing evidence blocks corresponding acceptance.",
     "preflight": "Linux GCC local compile/link and diagnostic runs only for the new eight failure groups and coordinated two-client lifecycle on RCS and AES-GCM. No previous suite executed. Host lacked CMake, Clang 18, Tamarin, CodeQL and target OS images. First hosted execution is also integration validation. Local GCC checks for RXC and RXS alone passed on both profiles after correction. No hosted credit.",
     "dependencies": "H03 gates thread acceptance. H05 gates coverage acceptance. H04 gates selected CodeQL capability. FORMAL checks changed H10 controls before new lemmas. One failing job never invalidates independent passed evidence."
@@ -2287,5 +3027,32 @@
     "commit": "4b33d5de7321eac845c99a53040b715c98c95847",
     "sha256": "f19142a63db132ce60f0c8e78b6778fdd546d22f5a36846e16a268b0ae4efa3f",
     "reason": "Authorized RX-TERM correction. Same 18 job IDs and limits, with receive checks in the two existing terminal-failure jobs."
+  },
+  "execution_record": {
+    "initial_manifest_commit": "78ada3281b6d5c933f9425e23919dddab6e25558",
+    "initial_manifest_sha256": "7c0ef8cf22e719dc3fcaaa08967bbb18cac00d061295b6497449962425a7014c",
+    "launch_revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+    "initial_run": 52162003615,
+    "reallocation_revision": "faa636c036ee572dbd212919b9230d4627e30c12",
+    "reallocation_manifest_sha256": "aa06e00d71f41dec30313fc00e60b3997704ce26a597b9638de94bf28f0e4cbd",
+    "selection_jobs": [
+      161296875941,
+      161298476576,
+      161298493062
+    ],
+    "observed_completed_runner_seconds": 546,
+    "logical_jobs": 18,
+    "github_successes_by_profile": 15,
+    "reporting_failures_reconciled": 2,
+    "pending": [
+      "MAC-RCS"
+    ],
+    "retained_archives": 19,
+    "verified_payload_files": 211,
+    "scope": "Two initial AVX-512 allocations lacked required CPU flags and stopped before compilation. Each recovery selected one unstarted ID with the same source, QSC pin, flags, fixtures and limits. Two additional selection steps only route those profiles. No completed test was repeated.",
+    "RX-TERM": "Both client and server ignored a rejected header then stopped at the first failed protected error transform. Four reads, one failed transform, no callback, unchanged receive sequence and server slot release on both profiles.",
+    "coverage": "Both hosted failure fixtures completed 10 of 10 checks. GitHub recorded failures during subsequent reporting. The initial line forecast omitted the two newly executable condition lines. Reconciled the original LLVM exports offline against all six files, with full raw denominators and no new product execution. Hosted conclusions remain unchanged.",
+    "diagnostics": "Pinned QSC socketbase.c line 2507 discards the wakeup read result. GCC emits an unused-result warning. Kept visible under R-04. No SATP warning suppression or dependency edits.",
+    "reporting_changes": "Manual workflow restored. Current inputs include corrected reporting logic. Resolve the inputs used in each hosted attempt from its recorded revision."
   }
 }
