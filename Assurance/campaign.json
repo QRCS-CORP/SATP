@@ -5,7 +5,7 @@
   "date": "2026-12-27",
   "repository": "QRCS-CORP/SATP",
   "stage": "PA-04 residual engineering within the PA-05 scoped publication",
-  "freeze": "FROZEN_RESULTS_PENDING_HOST",
+  "freeze": "FROZEN_RESULTS_RECONCILED",
   "stage_status": {
     "PA-01": "retained",
     "PA-02": "RX-TERM corrected and verified on both public profiles",
@@ -338,6 +338,7 @@
         "PA04-RUNTIME-AES-GCM",
         "17995804826",
         "17995599617",
+        "17997906503",
         "17996851441",
         "17996841860",
         "17995889480",
@@ -350,7 +351,7 @@
       ],
       "reuse_decision": "Prior same-source live and primitive comparisons remain scoped.",
       "change_impact": "No independent revised protocol client in previous fixtures.",
-      "residual_gap": "Await evidence for MAC-RCS.",
+      "residual_gap": null,
       "analytical_disposition": "peer.c uses no SATP headers or protocol calls. Same test process and pinned QSC primitives, independent client state and wire encoding. Native server role only.",
       "assessment": "verified_both_profiles_native_server_only"
     },
@@ -366,6 +367,7 @@
         "QPA-SATP-01",
         "QPA-SATP-04",
         "17995599617",
+        "17997906503",
         "17996851441",
         "17996841860",
         "17995889480",
@@ -377,9 +379,9 @@
       ],
       "reuse_decision": "Retain existing core and CodeQL runs.",
       "change_impact": "Neither core CTest entry executes v2 exchange.",
-      "residual_gap": "Await evidence for MAC-RCS.",
+      "residual_gap": null,
       "analytical_disposition": "No fallback from an unavailable instruction set. No repetition of general build or analysis suites.",
-      "assessment": "partial"
+      "assessment": "verified_within_recorded_scope"
     },
     {
       "property_id": "FP-01",
@@ -1998,7 +2000,6 @@
   "blockers": {
     "R-01": "QRCS approval of exact revised normative text and review of model-to-source limits. Formal manuscript covers RCS.",
     "R-04": "QSC acceptance for pin-specific AES, broader RCS and applicable release profiles remains with QSC.",
-    "R-05": "Await MAC-RCS. Keep existing allocations. Do not replay any completed profile.",
     "R-06": "Commercial hosted execution deferred. No private paths, code or jobs.",
     "R-07": "Custody, monotonic state, recovery and production admission policy remain deployment-specific."
   },
@@ -2436,11 +2437,25 @@
       "artifact_name": "SATP-residual-MAC-RCS-<run_id>-<attempt>",
       "rerun_rationale": "Only the unmeasured control, property or v2 target named here. No accepted suite. Retry only after identifying a failure in this job.",
       "run_id": 52162003615,
-      "actual_job_id": 161296927125,
-      "execution_status": "queued",
-      "evidence_ids": [],
-      "retention_status": "awaiting_evidence",
-      "attempts": []
+      "actual_job_id": 161302824565,
+      "execution_status": "pass",
+      "evidence_ids": [
+        "17997906503"
+      ],
+      "retention_status": "verified_archive",
+      "attempts": [
+        {
+          "run_id": 52162003615,
+          "actual_job_id": 161302824565,
+          "attempt": 2,
+          "revision": "6a1a4e4d516f18dc1f66fc2abecb2db6b7117e7c",
+          "github_conclusion": "success",
+          "artifact_id": 17997906503,
+          "sha256": "b948587cff1c7c1678592206037639e1fd3ae7b76e22b7c140fb35b60bc29c4b",
+          "files_verified": 12,
+          "result": "pass"
+        }
+      ]
     },
     {
       "job_id": "MACX-RCS",
@@ -3008,7 +3023,7 @@
   ],
   "execution_policy": {
     "dispatch": "Execution register locked. No ID eligible for fresh dispatch. Do not replay workflow failures for which complete measurement evidence is retained.",
-    "budget": "18 qualification jobs plus one matrix-selection job. Maximum 350 runner-minutes including selector, six simultaneous qualification jobs. Planning estimate 55 to 100 aggregate runner-minutes, dependent on hosted images. No paid or private runners.",
+    "budget": "Frozen planning ceiling of 350 aggregate runner minutes and six concurrent qualification jobs. Initial matrix of 18 plus one selector. Two additional single-ID selectors following host refusal, one unassigned macOS cancellation and one targeted allocation. No private or paid runners requested.",
     "retention": "GitHub uploads expire after 30 days. Original archives retained separately by numeric artifact ID with SHA-256, ZIP CRC and internal checksum verification.",
     "hosted_limits": "Hosted labels checked against actions/runner-images. Actual CPU, queue availability, tool image and job limits require hosted confirmation. Unavailable ISA, control failure, proof warning, timeout or missing evidence blocks corresponding acceptance.",
     "preflight": "Linux GCC local compile/link and diagnostic runs only for the new eight failure groups and coordinated two-client lifecycle on RCS and AES-GCM. No previous suite executed. Host lacked CMake, Clang 18, Tamarin, CodeQL and target OS images. First hosted execution is also integration validation. Local GCC checks for RXC and RXS alone passed on both profiles after correction. No hosted credit.",
@@ -3040,19 +3055,26 @@
       161298476576,
       161298493062
     ],
-    "observed_completed_runner_seconds": 546,
+    "observed_completed_runner_seconds": 584,
     "logical_jobs": 18,
-    "github_successes_by_profile": 15,
+    "github_successes_by_profile": 16,
     "reporting_failures_reconciled": 2,
-    "pending": [
-      "MAC-RCS"
-    ],
-    "retained_archives": 19,
-    "verified_payload_files": 211,
+    "pending": [],
+    "retained_archives": 20,
+    "verified_payload_files": 223,
     "scope": "Two initial AVX-512 allocations lacked required CPU flags and stopped before compilation. Each recovery selected one unstarted ID with the same source, QSC pin, flags, fixtures and limits. Two additional selection steps only route those profiles. No completed test was repeated.",
     "RX-TERM": "Both client and server ignored a rejected header then stopped at the first failed protected error transform. Four reads, one failed transform, no callback, unchanged receive sequence and server slot release on both profiles.",
     "coverage": "Both hosted failure fixtures completed 10 of 10 checks. GitHub recorded failures during subsequent reporting. The initial line forecast omitted the two newly executable condition lines. Reconciled the original LLVM exports offline against all six files, with full raw denominators and no new product execution. Hosted conclusions remain unchanged.",
     "diagnostics": "Pinned QSC socketbase.c line 2507 discards the wakeup read result. GCC emits an unused-result warning. Kept visible under R-04. No SATP warning suppression or dependency edits.",
+    "mac_recovery": {
+      "initial_job": 161296927125,
+      "initial_conclusion": "cancelled_before_runner_assignment",
+      "steps": 0,
+      "artifact": null,
+      "selection": "Only MAC-RCS received a job retry. Exclude carried-forward records with identical runner, timestamps, name, revision and conclusion from execution counts.",
+      "carried_forward_records": 18
+    },
+    "hosted_outcome": "The original GitHub run remains failed. Two reporting exceptions were reconciled using the original LLVM data and both AVX-512 host refusals were resolved on compatible hosts.",
     "reporting_changes": "Manual workflow restored. Current inputs include corrected reporting logic. Resolve the inputs used in each hosted attempt from its recorded revision."
   }
 }
