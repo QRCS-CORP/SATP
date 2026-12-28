@@ -2,9 +2,9 @@
 
 QRCS Corporation · 27 December 2026 · QRCS-PSAAS-1.1
 
-**QRCS accepts the public native C evidence for the measured scope.** All 38 planned job results are accounted for. Both cipher profiles met the line and branch coverage targets, passed the revision-2 interoperability workloads and verified terminal receive handling. No public execution remains in the frozen plan.
+**QRCS has completed public qualification of the measured native C configurations.** All 38 planned job results are accounted for. Both cipher profiles met the line and branch coverage targets, passed the revision-2 interoperability workloads and verified terminal receive handling. No public execution remains in the frozen plan.
 
-The [acceptance decision](RELEASE_GATES.md) identifies the remaining normative and QSC decisions for full qualification. The [catalogue](index.json) links each result to its source, job and archive. The [campaign register](campaign.json) records the review, findings, coverage calculation and acceptance limits.
+The [acceptance decision](RELEASE_GATES.md) closes R-01 under the revision-2 contract and R-04 under conditional reliance on RCS-256 and SCB for the measured configurations. QSC’s broader design holds remain in effect. The [catalogue](index.json) links each result to its source, job and archive. The [campaign register](campaign.json) records the review, findings, coverage calculation and acceptance limits.
 
 ## Protocol and assumptions
 
@@ -54,7 +54,7 @@ The [residual model](Residual/residual.spthy) verified eight lemmas with Tamarin
 - **F05** — The sender consumes the sequence before transformation. A failed transform or incomplete transmission ends the session. Both profiles verified terminal transmit behavior.
 - **RX-TERM** — The client and server distinguish header rejection before transformation from a failed protected error transform. The latter terminated processing without a callback or sequence advance in both profiles.
 
-The [pinned QSC revision](https://github.com/QRCS-CORP/QSC/commit/4889ff080750cbbe490b18253040201a38863736) matches 58 of the 59 files compared with the [QSC catalogue baseline](https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/index.json). The pinned AES source differs. Later AES hardening receives no credit at this pin. GCC also reported an ignored wakeup read result in QSC socketbase.c at line 2507. The register preserves this dependency diagnostic. RCS design and release configuration acceptance remain with QSC.
+The [pinned QSC revision](https://github.com/QRCS-CORP/QSC/commit/4889ff080750cbbe490b18253040201a38863736) matches all 59 files in the RCS comparison and 57 in the historical AES comparison. The two AES differences concern the socket client. The [dependency decision](RELEASE_GATES.md#qsc-evidence-applicable-to-satp) maps the GCM and RCS evidence to the actual build profiles, resolves the recorded diagnostics for SATP and preserves QSC’s design limits.
 
 ## Traceability
 

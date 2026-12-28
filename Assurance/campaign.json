@@ -11,7 +11,7 @@
     "PA-02": "RX-TERM corrected and verified on both public profiles",
     "PA-03": "15 scoped jobs retained",
     "PA-04": "5 prior jobs retained. Residual results reconciled separately.",
-    "PA-05": "Final scoped public evidence accepted and published. Full qualification blocked."
+    "PA-05": "Public qualification complete for the measured native C configurations. R-01 and R-04 closed under the revision-2 interpretation and conditional QSC reliance."
   },
   "baseline": {
     "public_commit": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
@@ -23,7 +23,7 @@
   },
   "register_references": {
     "catalogue": "Assurance/index.json",
-    "catalogue_sha256": "454abe17593a506c8179c864a9fedf49c2a6b594f362b75869babb06897fbadc",
+    "catalogue_sha256": "10a2e2f9c57721f7ed4c30dfc89f2011b73f36d8ebb710b1232068518b728b99",
     "publication": "Assurance/RELEASE_GATES.md",
     "qsc_catalogue": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/index.json",
     "documentation": {
@@ -32,7 +32,9 @@
       "docs/pdf/satp_formal.pdf": "15635fbc6a5ec4c2f92cae526ff28ea13ca4bc60",
       "docs/pdf/satp_specification.pdf": "83eefdcfe51b8dec6c79b2bc240f59f4e3ab4247"
     },
-    "prior_findings": "Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md and Assurance/README.md"
+    "prior_findings": "Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md and Assurance/README.md",
+    "normative_addendum_sha256": "98e2a17391437d70ebcc6b654caae8a6bb448c5a78c6df5c17e8684de3aaee41",
+    "dependency_decision_sha256": "bac1df0174296dffa831772f3e34acd54f81e6e893b7c1ce15589dddd7f5b6d0"
   },
   "reuse": {
     "accepted_jobs": [
@@ -161,12 +163,16 @@
       "evidence_ids": [
         "PA04-TAMARIN",
         "PA04-RUNTIME-RCS",
-        "PA04-RUNTIME-AES-GCM"
+        "PA04-RUNTIME-AES-GCM",
+        "FORMAL",
+        "V2-FAULT-RCS",
+        "V2-FAULT-AES"
       ],
       "reuse_decision": "Retain evaluated wire evidence.",
       "change_impact": "Subsequent specification and formal manuscript revisions align the two-token context and sequence reservation.",
-      "residual_gap": "QRCS must adopt the exact revision-2 text and resolve the scope of pre-transform error-header rejection in the manuscript. Conditional symbolic claims retain their assumptions.",
-      "analytical_disposition": "Revision-2 specification, checked interfaces and transmit reservation reconciled. The manuscript covers RCS only. See the conformance addendum for RX-TERM."
+      "residual_gap": null,
+      "analytical_disposition": "Revision 2 and the RX-TERM interpretation of Annex D.1.3 govern both native profiles. The protected error exception is limited to pre-transform rejection of a complete frame. Formal claims retain their model assumptions.",
+      "assessment": "accepted"
     },
     {
       "property_id": "R-02-SOURCE",
@@ -264,12 +270,27 @@
       "evidence_ids": [
         "qsc_catalogue",
         "STATIC-RCS",
-        "STATIC-AES-GCM"
+        "STATIC-AES-GCM",
+        "V2-FAULT-RCS",
+        "OVERLAP-RCS",
+        "WIN-RCS",
+        "MAC-RCS",
+        "MACX-RCS",
+        "AVX2-RCS",
+        "AVX512-RCS",
+        "V2-FAULT-AES",
+        "OVERLAP-AES",
+        "WIN-AES",
+        "MAC-AES",
+        "MACX-AES",
+        "AVX2-AES",
+        "AVX512-AES"
       ],
-      "reuse_decision": "Require exact file and configuration match.",
-      "change_impact": "Only aes.c differs in the 59-file comparison.",
-      "residual_gap": "Authoritative pinned AES and RCS design and release configuration acceptance.",
-      "analytical_disposition": "58 of 59 files match. Exclude later AES hardening. Retain the GCC unused-result warning on the QSC event-loop wakeup read as a dependency diagnostic. No release approval inferred."
+      "reuse_decision": "Inherit matching functional contracts and retain all model, binary and toolchain constraints. Use SATP job identities for platform integration.",
+      "change_impact": "The historical AES implementation matches. Socket client drift has no role in AES primitive comparisons. Exclude later AES hardening and later analyzer results.",
+      "residual_gap": null,
+      "analytical_disposition": "QRCS accepts the historical AES-GCM functional evidence and conditional reliance on stateful RCS-256 and the SCB passphrase helper only for the measured SATP configurations. QSC retains its broader design holds, including QSA-RCS-CL-DESIGN.",
+      "assessment": "accepted"
     },
     {
       "property_id": "R-05-COVERAGE",
@@ -1271,7 +1292,8 @@
     "TM-01/02/05/06 DR-01/06": "Master and branch derivation secrets, per-device inventory and application passphrase have separate owners. Protected provisioning, fresh entropy and clock are assumed. Network delivery is untrusted. Application admission and revocation are external policy.",
     "TM-03/04 DR-02/03/04/08": "Version 2 authenticates confirmation over profile, KID and both tokens. Server publishes candidate identity only after response transmission. Admission checks fixed DID and passphrase before application delivery. No automatic negotiation or downgrade.",
     "TM-07 DR-09/11": "Validate exact bounded bodies before delivery and cap simultaneous workers. Blocking transport, timeouts and cooperative callback exit leave operational availability dependent on the host. RX-TERM ends processing after a failed error transform.",
-    "TM-08/09 DR-05/07/10": "The model assumes a single reserved entry and fresh contributions. Native inventory advancement is caller-managed. No ratchet, unconditional forward secrecy or rollback-resilient storage is inferred. Formal manuscript scope is RCS only. Deployment recovery stays separate."
+    "TM-08/09 DR-05/07/10": "The model assumes a single reserved entry and fresh contributions. Native inventory advancement is caller-managed. No ratchet, unconditional forward secrecy or rollback-resilient storage is inferred. Formal manuscript scope is RCS only. Deployment recovery stays separate.",
+    "normative_interpretation": "QRCS-SATP-TS revision 2 with Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md. The Annex D.1.3 clarification takes precedence over the general Failure Paths wording only for complete protected error records."
   },
   "directional_contract": {
     "wire": "21-byte header. KEX request and response use sequence 0. Native counters advance to 1. Protected admission uses 2 and first application record 3. Complete frames must be serialized.",
@@ -1521,6 +1543,60 @@
         "bc9d66afa0f6204f2b06927cf5c30dcc798a0444",
         "bc9d66afa0f6204f2b06927cf5c30dcc798a0444"
       ]
+    },
+    "evidence_basis": {
+      "catalogue": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/qualification-status.json",
+      "build_inventory": "Source/Test/CMakeLists.txt",
+      "comparison": "Git blob identities under Source/QSC. The first column of files identifies the SATP pin. For each historical baseline all selected blobs match that column except the explicitly listed differences.",
+      "historical_AES": {
+        "source_commit": "9f152147ba5cec62b443753dad9df3e1886da880",
+        "matches": 57,
+        "historical_exceptions": {
+          "socketclient.c": "8d2cb431917a4e745b1078d2221911a4dfd45c54",
+          "socketclient.h": "8789b4166b1c583fc938722e4434ce2cd85b6324"
+        },
+        "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/AES/Results/results.json",
+        "diagnostics": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/AES/Results/Executions-static.md",
+        "inheritance": "partial",
+        "decision": "AES-256-GCM functional contract and matching reference results. The valid scalar path initializes schedule rows 0 through 14 before the reported read. No later analyzer, solver or binary credit."
+      },
+      "RCS": {
+        "source_commit": "6b9f223b84b0614557d4051892786a0fcdbaa914",
+        "matches": 59,
+        "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/claims.json",
+        "inheritance": "partial",
+        "use": "QSA-RCS-CL-FUNC, authenticated RCS-256 default 14 rounds and full-round KMAC.",
+        "held": "QSA-RCS-CL-DESIGN"
+      },
+      "SCB": {
+        "source_commit": "8d2ed568276a8009cf4bea8181640ee149c71a46",
+        "matched_files": [
+          "intutils.c",
+          "intutils.h",
+          "memutils.c",
+          "memutils.h",
+          "qsccommon.h",
+          "scb.c",
+          "scb.h",
+          "sha3.c",
+          "sha3.h"
+        ],
+        "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/SCB/Results/claims.json",
+        "inheritance": "partial",
+        "use": "QSA-05B-CLAIM-EXECUTION for verifier helper behavior. No broader work-factor or design approval."
+      },
+      "diagnostics": {
+        "verified_static_archives": [
+          17937376740,
+          17937435411
+        ],
+        "per_profile": {
+          "unused_assignments": 9,
+          "base64_stream_encoder": 1
+        },
+        "scope": "No calls to qsc_encoding_base64_stream_encode_update or qsc_socket_event_loop_wait found in the six native and 28 dependency C units. Dependency reports preserved."
+      },
+      "platforms": "Use recorded compiler, ISA and cipher in each referenced job. No equivalence of optimized binaries, timing or relational analyses across builds."
     }
   },
   "coverage": {
@@ -1998,8 +2074,6 @@
     "RX-TERM"
   ],
   "blockers": {
-    "R-01": "QRCS must adopt the exact revision-2 text and resolve the scope of pre-transform error-header rejection in the manuscript. Conditional symbolic claims retain their assumptions.",
-    "R-04": "QSC authority must confirm applicability to pinned AES, RCS design and release configurations. The later AES implementation is excluded. The wakeup read diagnostic remains recorded.",
     "R-06": "Commercial SDK qualification and private execution remain deferred.",
     "R-07": "Deployment operators own custody, trusted monotonic state, recovery, admission and revocation evidence."
   },
@@ -3032,18 +3106,15 @@
   "acceptance": {
     "authority": "QRCS Corporation",
     "date": "2026-12-27",
-    "disposition": "scoped_public_evidence_accepted",
-    "full_public_qualification": "blocked",
+    "disposition": "public_qualification_accepted",
+    "full_public_qualification": "accepted",
     "waivers": [],
     "private_execution": "deferred",
     "execution_authorized_by_freeze": false,
     "scope": "Public native SATP evidence at the listed revisions and configurations.",
     "baseline": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
-    "authority_basis": "Repository owner authorization for final scoped public acceptance and publication.",
-    "full_qualification_blockers": [
-      "R-01",
-      "R-04"
-    ],
+    "authority_basis": "QRCS Corporation. On 27 December 2026 the repository owner approved the revision-2 interpretation and accepted conditional reliance on RCS-256 and SCB for the measured SATP configurations. No waiver was granted.",
+    "full_qualification_blockers": [],
     "deployment_conditions": [
       "R-07"
     ],
@@ -3096,10 +3167,10 @@
   "public_execution": "complete",
   "publication": "complete",
   "gate_dispositions": {
-    "R-01": "scoped_normative_approval_open",
+    "R-01": "accepted",
     "R-02": "scoped_accepted",
     "R-03": "scoped_accepted",
-    "R-04": "partial",
+    "R-04": "accepted",
     "R-05": "scoped_accepted",
     "R-06": "deferred",
     "R-07": "deployment_specific"

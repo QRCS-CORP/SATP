@@ -2,7 +2,7 @@
 
 QRCS Corporation · 27 December 2026 · Handshake revision 2
 
-This engineering record maps the [technical specification](../docs/pdf/satp_specification.pdf) and [formal manuscript](../docs/pdf/satp_formal.pdf) to the public [native source](https://github.com/QRCS-CORP/SATP/commit/46d4d2115faba11d2d81759c4436345aeab3a6b5). The [campaign register](../Assurance/campaign.json) identifies the exact source documents and PDFs by Git blob. QRCS retains authority for normative adoption.
+This engineering record maps the [technical specification](../docs/pdf/satp_specification.pdf) and [formal manuscript](../docs/pdf/satp_formal.pdf) to the public [native source](https://github.com/QRCS-CORP/SATP/commit/46d4d2115faba11d2d81759c4436345aeab3a6b5). The [campaign register](../Assurance/campaign.json) identifies the exact source documents and PDFs by Git blob. For the public native profiles, QRCS adopts QRCS-SATP-TS revision 2 with the record rules below. These rules govern the interpretation of Annex D.1.3 and the *Failure Paths* passage of the accompanying analysis. The manuscript supplies the analytical argument. The specification and this addendum define interoperable behavior.
 
 ## Supplied source documents
 
@@ -55,10 +55,26 @@ The server initializes its directional state only after successful fresh-token g
 
 This is a two-message version boundary. Both endpoints must be upgraded together. No automatic downgrade or fallback to the earlier handshake is implemented. ABI cipher profile numbers continue to identify the cipher selection and do not negotiate the handshake revision. Credential provisioning configuration strings remain unchanged to avoid changing the existing credential hierarchy. The 21-byte header gives a 69-byte request and a 117-byte RCS or 101-byte AES-GCM response.
 
-## Correspondence and approval
+## Normative interpretation of Annex D.1.3
 
-The [revision-2 model](../Assurance/PA04/satp_v2_freshness.spthy) represents the two fresh contributions and conditional record properties. The [residual model](../Assurance/Residual/residual.spthy) adds conditional directional secrecy, origin, identity binding, direction separation and single reservation. The provisioning, disclosure and freshness assumptions apply to the symbolic events. The native caller still controls persistent leaf use.
+The caller supplies a complete, readable frame and valid output and session pointers. The native receive loop first checks the transport framing and dispatches the packet by flag. Only a complete protected error record that reaches `satp_decrypt_error_message` is eligible for the following exception to the general termination language in *Failure Paths*.
 
-Annex D.1.3 describes unsuccessful decoding or authentication through the Boolean result. The protected error path also distinguishes the two failure classes through the output status. The formal manuscript’s *Failure Paths* section describes termination more generally. QRCS must confirm the distinction between rejecting the header before transformation and terminating after a failed transform when adopting the normative text. The manuscript’s RCS analysis remains profile-specific.
+| Result | Required action in the established session |
+|---|---|
+| False with `satp_error_invalid_input` before transformation | Discard the rejected record without changing the receive sequence, invoking the record cipher or delivering plaintext. The receiver may continue. |
+| False with `satp_error_cipher_auth_failure` after a transform attempt | Discard the output and terminate the session. Leave the receive sequence unchanged. No retry or further use of this receive state is permitted. |
+| True | Consume one receive sequence and terminate on the authenticated peer error. The status reports the decoded error or the invalid-request fallback. |
+
+The exception excludes incomplete frames, invalid outer lengths, unknown record types and rejected application data. The Boolean result distinguishes authenticated peer status from a locally detected failure. The [decoder](../Source/SATP/satp.c#L327), [client](../Source/SATP/client.c#L247) and [server](../Source/SATP/server.c#L300) implement this rule. The retained RXC and RXS checks in `V2-FAULT-RCS` and `V2-FAULT-AES` cover both roles.
+
+## Formal correspondence
+
+| Model event or assumption | Native contract and evidence |
+|---|---|
+| Fresh contributions and confirmation | [Key exchange](../Source/SATP/kex.c#L111) encodes a 106-byte context in the order specified above. The client verifies the confirmation before accepting the response. The [revision-2 model](../Assurance/PA04/satp_v2_freshness.spthy) includes honest reachability and session separation. |
+| Directional keys and admission | Client transmit corresponds to server receive and conversely. The [residual model](../Assurance/Residual/residual.spthy) distinguishes the two directions, device and branch identities, and disclosure events. Native admission checks the device identity and requires the application callback to approve the credential before delivery. |
+| Reservation and failure | The model consumes one provisioned entry per reservation. A deployment must persist that decision and prevent rollback. Native regression supplies the receive-failure evidence. The symbolic lemmas assume ideal primitives and do not model transport errors, clocks or durable storage. |
+
+The seven revision-2 lemmas and eight residual lemmas retain their own witnesses and disclosure assumptions. The reference manuscript analyzes RCS-256 only. The AES-GCM profile uses the same native error contract and retains its separate implementation evidence.
 
 See the [acceptance decision](../Assurance/RELEASE_GATES.md) for the limits on dependency inheritance, commercial use and deployment recovery.

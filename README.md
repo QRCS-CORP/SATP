@@ -32,7 +32,7 @@ Build the alternate protocol profile in a separate directory with `-DSATP_CIPHER
 
 The earlier [integrated engineering qualification](Assurance/QPA-SATP-04.md) passed four Windows/MSVC and Linux/GCC profiles covering both ciphers, the root and standalone Source CMake test entry points, and the Windows native Visual Studio solution. Six Linux scalar and accelerated configurations passed direct native execution. See [Assurance](Assurance/README.md) for test coverage and reproduction, and the [hosted workflow](https://github.com/QRCS-CORP/SATP/actions/workflows/build.yml) for engineering build execution.
 
-The [SATP public assurance package](Assurance/README.md) records scoped acceptance of 38 hosted job results under QRCS-PSAAS-1.1. Both cipher profiles met the 95% line and 90% branch coverage targets. The [evidence catalogue](Assurance/index.json) links each measurement to its original revision. The [acceptance decision](Assurance/RELEASE_GATES.md) identifies the normative, dependency and deployment limits.
+The [SATP public assurance package](Assurance/README.md) records completion of public qualification under QRCS-PSAAS-1.1 for the measured native C configurations based on 38 hosted job results. Both cipher profiles met the 95% line and 90% branch coverage targets. The [evidence catalogue](Assurance/index.json) links each measurement to its original revision. The [acceptance decision](Assurance/RELEASE_GATES.md) records the revision-2 contract, conditional reliance on RCS-256 and SCB, and deployment requirements.
 
 ## Security and operating boundaries
 

@@ -5,11 +5,11 @@
   "publication_date": "2026-12-27",
   "repository": "QRCS-CORP/SATP",
   "standard": "QRCS-PSAAS-1.1",
-  "status": "scoped_public_evidence_accepted",
-  "full_public_qualification": "blocked",
+  "status": "public_qualification_accepted",
+  "full_public_qualification": "accepted",
   "private_hosted_execution": "deferred",
   "scope": "Public native SATP evidence at the listed revisions and configurations.",
-  "acceptance_authority": "QRCS Corporation, repository owner authorization for scoped acceptance and publication. No risk waiver.",
+  "acceptance_authority": "QRCS Corporation. On 27 December 2026 the repository owner approved the revision-2 interpretation and accepted conditional reliance on RCS-256 and SCB for the measured SATP configurations. No waiver was granted.",
   "evaluated_source_commit": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
   "revision_2_native_commit": "f111de0271a8c1d95ed271707cbb0de9d9466bb2",
   "qsc_pin": "4889ff080750cbbe490b18253040201a38863736",
@@ -2337,16 +2337,6 @@
   },
   "remaining_acceptance": [
     {
-      "id": "R-01",
-      "status": "scoped_normative_approval_open",
-      "scope": "QRCS must adopt the exact revision-2 text and resolve the scope of pre-transform error-header rejection in the manuscript. Conditional symbolic claims retain their assumptions."
-    },
-    {
-      "id": "R-04",
-      "status": "partial",
-      "scope": "QSC authority must confirm applicability to pinned AES, RCS design and release configurations. The later AES implementation is excluded. The wakeup read diagnostic remains recorded."
-    },
-    {
       "id": "R-06",
       "status": "deferred",
       "scope": "Commercial SDK qualification and private execution remain deferred."
@@ -2372,14 +2362,11 @@
     "new_product_tests": 0,
     "new_hosted_dispatches": 0,
     "change_scope": "Final documentation, assurance registers and checksums only.",
-    "prior_catalogue_commit": "5ae9f6132e35b194132caaecc882e9c8e534d6b0",
-    "prior_catalogue_sha256": "9231b8eb68a8a4c6f1cdb3eb35807f477a6ff84e4d6c54bf40f23f7e4de073f4",
+    "prior_catalogue_commit": "d4cfae7860c5fffbbfc4d6baab92abe67113f692",
+    "prior_catalogue_sha256": "454abe17593a506c8179c864a9fedf49c2a6b594f362b75869babb06897fbadc",
     "public_execution": "complete",
-    "public_evidence": "scoped_accepted",
-    "full_qualification_blockers": [
-      "R-01",
-      "R-04"
-    ],
+    "public_evidence": "accepted",
+    "full_qualification_blockers": [],
     "waivers": []
   },
   "source_tree": "fdfe5da49403569786795ebb062c879f053ac529",
@@ -2458,8 +2445,8 @@
   "gate_dispositions": [
     {
       "id": "R-01",
-      "status": "scoped_normative_approval_open",
-      "scope": "QRCS must adopt the exact revision-2 text and resolve the scope of pre-transform error-header rejection in the manuscript. Conditional symbolic claims retain their assumptions."
+      "status": "accepted",
+      "scope": "Revision 2 and the RX-TERM interpretation of Annex D.1.3 govern both native profiles. The protected error exception is limited to pre-transform rejection of a complete frame. Formal claims retain their model assumptions."
     },
     {
       "id": "R-02",
@@ -2473,8 +2460,8 @@
     },
     {
       "id": "R-04",
-      "status": "partial",
-      "scope": "QSC authority must confirm applicability to pinned AES, RCS design and release configurations. The later AES implementation is excluded. The wakeup read diagnostic remains recorded."
+      "status": "accepted",
+      "scope": "QRCS accepts the historical AES-GCM functional evidence and conditional reliance on stateful RCS-256 and the SCB passphrase helper only for the measured SATP configurations. QSC retains its broader design holds, including QSA-RCS-CL-DESIGN."
     },
     {
       "id": "R-05",
