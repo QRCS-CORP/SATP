@@ -356,34 +356,14 @@ static bool client_authentication_request(const client_receiver_state* prcv, con
 }
 
 /*!
- * \brief Send an error code to the remote host.
- *
- * \details
- * This function transmits an SATP error code over the specified socket, thereby informing the remote host
- * of an error condition encountered during communication.
- *
- * \param sock A pointer to the initialized socket structure.
- * \param error The SATP error code to be sent.
+ * \brief Send a plaintext network error before channel establishment.
+ * \param sock Borrowed connected socket. The caller serializes writes and retains ownership.
+ * \param error SATP status encoded in the one-byte error body.
+ * \note Best effort only. No delivery status is returned. Use protected closure for an established session.
  */
 void satp_client_send_error(const qsc_socket* sock, satp_errors error)
 {
-	SATP_ASSERT(sock != NULL);
-
-	if (sock != NULL)
-	{
-		if (qsc_socket_is_connected(sock) == true)
-		{
-			satp_network_packet resp = { 0U };
-			uint8_t spct[SATP_HEADER_SIZE + SATP_ERROR_SIZE] = { 0U };
-
-			resp.flag = satp_error_general_failure;
-			resp.msglen = sizeof(uint8_t);
-			resp.sequence = SATP_SEQUENCE_TERMINATOR;
-			satp_packet_header_serialize(&resp, spct);
-			spct[SATP_HEADER_SIZE] = (uint8_t)error;
-			qsc_socket_send_all(sock, spct, sizeof(spct), qsc_socket_send_flag_none);
-		}
-	}
+	satp_send_network_error(sock, error);
 }
 
 /*!

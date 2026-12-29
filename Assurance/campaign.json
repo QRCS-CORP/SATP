@@ -3174,5 +3174,81 @@
     "R-05": "scoped_accepted",
     "R-06": "deferred",
     "R-07": "deployment_specific"
+  },
+  "transport_review": {
+    "date": "2026-12-28",
+    "status": "prepared",
+    "reviewed_public_commit": "391c333385f197dfcf42281d9df176c64f796324",
+    "source_tree": "a05f9d773ee7fd716f95695d1b1a16b59102564f",
+    "core_tree": "1cb5b11874879b8afcdd38e8ff979d3e27594bca",
+    "qsc_revision": "4889ff080750cbbe490b18253040201a38863736",
+    "workflow": ".github/workflows/satp-transport.yml",
+    "inputs_sha256": {
+      ".github/workflows/satp-transport.yml": "ac2716e5b74522d7897b47862b236ecf24b43b6eea8c5cc09e585c3b82352793",
+      "Source/Test/CMakeLists.txt": "5bfb24cc11aaa30e763ca4188513ab8d42fa2323604e50ce26b21cbf1852e4a7",
+      "Assurance/Residual/transport_regression.c": "052c722b78b39b4760a149cd329cfd9a7ee1cee440c143c125898be937a873c2"
+    },
+    "scope": "Only two corrected transport contracts on the public Linux x64 scalar profiles. The 38 original job records remain locked.",
+    "properties": [
+      "R-02-SOURCE",
+      "R-05-FAIL",
+      "R-05-COVERAGE"
+    ],
+    "findings": [
+      {
+        "id": "TR-01",
+        "severity": "medium",
+        "subject": "Server record buffer allocation",
+        "evidence": "LF51 observes eventual cleanup. The revised worker stops before a second read if resize fails.",
+        "acceptance": "One admission, one header read, one failed resize, no additional read or plaintext delivery, one disconnect and one released slot."
+      },
+      {
+        "id": "TR-02",
+        "severity": "low",
+        "subject": "Pre-session client error encoding",
+        "evidence": "LF55 checks the status byte. The revised helper uses the native network error encoder.",
+        "acceptance": "Exactly 22 bytes with the error flag, one-byte body, standard error sequence, valid UTC and requested status."
+      }
+    ],
+    "jobs": [
+      {
+        "id": "TR-RCS",
+        "profile": "RCS",
+        "runner": "ubuntu-24.04",
+        "compiler": "clang-18",
+        "isa": "SCALAR",
+        "test_ids": [
+          "SATP-TR-01",
+          "SATP-TR-02"
+        ],
+        "tooling": "ASan, UBSan, leak detection, LLVM coverage",
+        "command": "timeout 60 build/transport",
+        "expected": "Two named passes in order, zero failures and no sanitizer errors. Verify coverage separately against the retained exports.",
+        "timeout_minutes": 12,
+        "artifact": "SATP-transport-RCS-<run_id>-<attempt>",
+        "artifact_path": "evidence/",
+        "execution_status": "planned"
+      },
+      {
+        "id": "TR-AES-GCM",
+        "profile": "AES-GCM",
+        "runner": "ubuntu-24.04",
+        "compiler": "clang-18",
+        "isa": "SCALAR",
+        "test_ids": [
+          "SATP-TR-01",
+          "SATP-TR-02"
+        ],
+        "tooling": "ASan, UBSan, leak detection, LLVM coverage",
+        "command": "timeout 60 build/transport",
+        "expected": "Two named passes in order, zero failures and no sanitizer errors. Verify coverage separately against the retained exports.",
+        "timeout_minutes": 12,
+        "artifact": "SATP-transport-AES-GCM-<run_id>-<attempt>",
+        "artifact_path": "evidence/",
+        "execution_status": "planned"
+      }
+    ],
+    "coverage_method": "LLVM 18 production export of all six C units. Retain at most the published line credit on unchanged code, account for all previous misses and any changed-line misses. Retire the legacy helper predicates, reset the resize failure outcome and verify matching branch coordinates against the original V2-FAULT export. Require fresh changed-path hits, at least 95 percent lines and 90 percent branches.",
+    "local_preflight": "GCC 14.2, Linux x64. Direct native build and both regression groups on RCS and AES-GCM. Diagnostic only."
   }
 }

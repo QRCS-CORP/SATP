@@ -318,6 +318,12 @@ static void server_receive_loop(void* prcv)
 									break;
 								}
 							}
+							else
+							{
+								/* The pending body cannot be read as a new header. */
+								satp_log_system_error(satp_error_allocation_failure);
+								break;
+							}
 						}
 						else
 						{

@@ -69,14 +69,10 @@
  */
 
 /*!
- * \brief Send an error code to the remote host.
- *
- * \details
- * This function transmits an SATP error code over the specified socket, thereby informing the remote host
- * of an error condition encountered during communication.
- *
- * \param sock A pointer to the initialized socket structure.
- * \param error The SATP error code to be sent.
+ * \brief Send a plaintext network error before channel establishment.
+ * \param sock Borrowed connected socket. The caller serializes writes and retains ownership.
+ * \param error SATP status encoded in the one-byte error body.
+ * \note Best effort only. No delivery status is returned. Use protected closure for an established session.
  */
 SATP_EXPORT_API void satp_client_send_error(const qsc_socket* sock, satp_errors error);
 
