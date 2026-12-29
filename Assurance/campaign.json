@@ -2,28 +2,30 @@
   "schema_version": "1.1",
   "campaign_id": "SATP-PA",
   "standard": "QRCS-PSAAS-1.1",
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "repository": "QRCS-CORP/SATP",
   "stage": "PA-05",
   "freeze": "FROZEN_RESULTS_RECONCILED",
   "stage_status": {
     "PA-01": "retained",
-    "PA-02": "RX-TERM corrected and verified on both public profiles",
-    "PA-03": "15 scoped jobs retained",
-    "PA-04": "5 prior jobs retained. Residual results reconciled separately.",
-    "PA-05": "Public qualification complete for the measured native C configurations. R-01 and R-04 closed under the revision-2 interpretation and conditional QSC reliance."
+    "PA-02": "All six native translation units and ten headers reviewed. See source_review and transport_review for dispositions.",
+    "PA-03": "15 original job results retained.",
+    "PA-04": "Five exchange jobs, 18 residual jobs and two transport jobs reconciled. See the individual gate decisions.",
+    "PA-05": "Published scoped evidence. TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close."
   },
   "baseline": {
-    "public_commit": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
-    "source_tree": "fdfe5da49403569786795ebb062c879f053ac529",
-    "evaluated_source_commit": "628d58d53b8a7df91540fe116d34231143ee536e",
+    "public_commit": "7df0a507b669a5bd8f110dd89dedf419875d1dd3",
+    "source_tree": "a05f9d773ee7fd716f95695d1b1a16b59102564f",
+    "evaluated_source_commit": "7df0a507b669a5bd8f110dd89dedf419875d1dd3",
     "qsc_revision": "4889ff080750cbbe490b18253040201a38863736",
     "private_commit": null,
-    "impact": "RX-TERM changes three receive-path definitions after the evaluated revision. Preserve prior results at their original revisions. No wire, ABI, build, dependency or key exchange changes."
+    "impact": "The server terminates on receive-buffer resize failure. The legacy client error function delegates to the pre-session encoder. The measured core, profile settings and QSC pin match the current distribution. Earlier evidence remains tied to its execution commit.",
+    "prior_public_commit": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
+    "core_tree": "1cb5b11874879b8afcdd38e8ff979d3e27594bca"
   },
   "register_references": {
     "catalogue": "Assurance/index.json",
-    "catalogue_sha256": "10a2e2f9c57721f7ed4c30dfc89f2011b73f36d8ebb710b1232068518b728b99",
+    "catalogue_sha256": "c840e456c7f71d159bdaf0fa6da17b3c9c87e23906a92a75a586a6144bda52e0",
     "publication": "Assurance/RELEASE_GATES.md",
     "qsc_catalogue": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/index.json",
     "documentation": {
@@ -33,8 +35,8 @@
       "docs/pdf/satp_specification.pdf": "83eefdcfe51b8dec6c79b2bc240f59f4e3ab4247"
     },
     "prior_findings": "Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md and Assurance/README.md",
-    "normative_addendum_sha256": "98e2a17391437d70ebcc6b654caae8a6bb448c5a78c6df5c17e8684de3aaee41",
-    "dependency_decision_sha256": "bac1df0174296dffa831772f3e34acd54f81e6e893b7c1ce15589dddd7f5b6d0"
+    "normative_addendum_sha256": "0fd8967bfc95cdbe8a047f0763489afff26741df2ad697ba5306a39e8982e8b8",
+    "dependency_decision_sha256": "eaf831944d0d7a5ba300de31964487b01a89a7953a023a0ce1d822482d994e5a"
   },
   "reuse": {
     "accepted_jobs": [
@@ -185,13 +187,15 @@
         "STATIC-AES-GCM",
         "52147376971",
         "17995639514",
-        "17997001070"
+        "17997001070",
+        "TR-RCS",
+        "TR-AES-GCM"
       ],
       "reuse_decision": "Reuse static results only within original call paths.",
-      "change_impact": "RX-TERM changes three receive-path definitions after the evaluated revision. Preserve prior results at their original revisions. No wire, ABI, build, dependency or key exchange changes.",
-      "residual_gap": null,
-      "analytical_disposition": "99 definitions and ten headers reviewed, including the three revised definitions.",
-      "assessment": "verified_within_recorded_scope"
+      "change_impact": "Reviewed the worker resize path, legacy client error encoder and its public contract. All other native blobs retain their original identity.",
+      "residual_gap": "TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close.",
+      "analytical_disposition": "99 definitions and ten headers reviewed. Two approved repairs verified for the measured builds.",
+      "assessment": "scoped_accepted"
     },
     {
       "property_id": "H-03",
@@ -304,12 +308,14 @@
         "PA04-RUNTIME-RCS",
         "PA04-RUNTIME-AES-GCM",
         "17995639514",
-        "17997001070"
+        "17997001070",
+        "TR-RCS",
+        "TR-AES-GCM"
       ],
-      "reuse_decision": "All four archive hashes, CRC, source, pin and branch masks verified.",
-      "change_impact": "Shift matching source locations for RX-TERM and add four uncredited outcomes per cipher. Preserve current kex.c only.",
+      "reuse_decision": "Verified the four historical runtime archives, the two RX-TERM exports and the two transport archives. Reconciled the original branch masks, production source, compiler profile and QSC pin.",
+      "change_impact": "LLVM 18 production export of all six C units. Retain at most the published line credit on unchanged code, account for all previous misses and any changed-line misses. Retire the legacy helper predicates, reset the resize failure outcome and verify matching branch coordinates against the original V2-FAULT export. Require fresh changed-path hits, at least 95 percent lines and 90 percent branches.",
       "residual_gap": null,
-      "analytical_disposition": "Count only matching LLVM branch keys and previously zero sides. Retain full denominators.",
+      "analytical_disposition": "LLVM 18 exports meet both cumulative thresholds. All six production C files retained.",
       "assessment": "reconciled_from_original_exports"
     },
     {
@@ -322,13 +328,15 @@
         "PA04-RUNTIME-RCS",
         "PA04-RUNTIME-AES-GCM",
         "17995639514",
-        "17997001070"
+        "17997001070",
+        "TR-RCS",
+        "TR-AES-GCM"
       ],
       "reuse_decision": "No KX01 through KX05 replay.",
-      "change_impact": "Current kex.c has no inherited v1 hits.",
-      "residual_gap": null,
-      "analytical_disposition": "K01 to K07, S01, RXC and RXS on both profiles.",
-      "assessment": "verified_within_recorded_scope"
+      "change_impact": "TR-01 and TR-02 extend the LF51 and LF55 postconditions. S01 remains an explicit silent-close fixture.",
+      "residual_gap": "TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close.",
+      "analytical_disposition": "K01 to K07, S01, RXC and RXS preserved. The two transport groups passed for each profile.",
+      "assessment": "scoped_accepted"
     },
     {
       "property_id": "R-05-STATE",
@@ -496,7 +504,8 @@
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
       "residual_gap": null,
-      "analytical_disposition": "source_or_inherited_scope"
+      "analytical_disposition": "source_or_inherited_scope",
+      "assessment": "scoped_accepted"
     },
     {
       "property_id": "FP-07",
@@ -568,13 +577,12 @@
       "scope": "Unconditional forward secrecy is outside the stated symmetric inventory design. No credit for this property.",
       "applicable": false,
       "rationale": "Unconditional forward secrecy is outside the stated symmetric inventory design. No credit for this property.",
-      "evidence_ids": [
-        "PA04-TAMARIN"
-      ],
+      "evidence_ids": [],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
       "residual_gap": null,
-      "analytical_disposition": "outside_claimed_design"
+      "analytical_disposition": "outside_claimed_design",
+      "assessment": "not_applicable"
     },
     {
       "property_id": "FP-12",
@@ -582,13 +590,12 @@
       "scope": "No post-compromise healing claim. Operational recovery belongs to R-07.",
       "applicable": false,
       "rationale": "No post-compromise healing claim. Operational recovery belongs to R-07.",
-      "evidence_ids": [
-        "PA04-TAMARIN"
-      ],
+      "evidence_ids": [],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
       "residual_gap": null,
-      "analytical_disposition": "outside_claimed_design"
+      "analytical_disposition": "outside_claimed_design",
+      "assessment": "not_applicable"
     },
     {
       "property_id": "FP-13",
@@ -597,12 +604,15 @@
       "applicable": true,
       "rationale": "Context covers profile, full KID and both tokens. Exact byte encoding is checked by the independent endpoint. Header AAD is outside the symbolic abstraction.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "OVERLAP-RCS",
+        "OVERLAP-AES"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
       "residual_gap": null,
-      "analytical_disposition": "source_or_inherited_scope"
+      "analytical_disposition": "source_or_inherited_scope",
+      "assessment": "scoped_accepted"
     },
     {
       "property_id": "FP-14",
@@ -626,13 +636,12 @@
       "scope": "No protocol ratchet. One-time inventory consumption is distinct from ratcheting.",
       "applicable": false,
       "rationale": "No protocol ratchet. One-time inventory consumption is distinct from ratcheting.",
-      "evidence_ids": [
-        "PA04-TAMARIN"
-      ],
+      "evidence_ids": [],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
       "residual_gap": null,
-      "analytical_disposition": "outside_claimed_design"
+      "analytical_disposition": "outside_claimed_design",
+      "assessment": "not_applicable"
     },
     {
       "property_id": "FP-16",
@@ -662,7 +671,8 @@
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
       "residual_gap": null,
-      "analytical_disposition": "source_or_inherited_scope"
+      "analytical_disposition": "source_or_inherited_scope",
+      "assessment": "scoped_accepted"
     },
     {
       "property_id": "FP-18",
@@ -671,12 +681,15 @@
       "applicable": true,
       "rationale": "Retain PA04 fresh-response separation. Add concurrent distinct-device lifecycle evidence.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "OVERLAP-RCS",
+        "OVERLAP-AES"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
       "residual_gap": null,
-      "analytical_disposition": "source_or_inherited_scope"
+      "analytical_disposition": "source_or_inherited_scope",
+      "assessment": "scoped_accepted"
     },
     {
       "property_id": "FP-19",
@@ -701,16 +714,19 @@
       "applicable": true,
       "rationale": "See directional_contract. Verify native state progression against the independent wire implementation. No primitive security bound is inferred from functional agreement.",
       "evidence_ids": [
-        "PA04-TAMARIN"
+        "PA04-TAMARIN",
+        "OVERLAP-RCS",
+        "OVERLAP-AES"
       ],
       "reuse_decision": "Retain applicable original lemmas within their original assumptions.",
       "change_impact": "Refined model separates branch, leaf, validation and admission.",
       "residual_gap": null,
-      "analytical_disposition": "source_or_inherited_scope"
+      "analytical_disposition": "source_or_inherited_scope",
+      "assessment": "scoped_accepted"
     }
   ],
   "source_review": {
-    "method": "Single assistant source inspection with separate challenge pass tracing ownership after failed transforms, pause versus established clients, thread joins and credential consumption. No independent human sign-off. Line anchors refer to the frozen baseline.",
+    "method": "Internal source inspection and separate challenge review. The 99 definition anchors and ten header dispositions refer to the reviewed core. Compare changes from 7ea64f8 through the revision-2 exchange, RX-TERM and transport corrections. No external sign-off.",
     "criteria": {
       "SR-01/02": "Checked and fixed-size framing, serialized widths, inventory and arithmetic limits.",
       "SR-03/04": "Aligned pool lifetime, caller capacity, secret erasure and diagnostic boundary.",
@@ -722,12 +738,12 @@
     },
     "inventory": {
       "Source/SATP/client.c": {
-        "blob": "0e307a3b5f4c0c2f99cead2d0b87ab50f7ea56ca",
+        "blob": "44cf8df110f87b65d46cf97dcd131adb9dcca08d",
         "functions": {
           "client_connection_dispose": {
             "line": 97,
-            "disposition": "reviewed_under_contract",
-            "review": "After worker completion, close then dispose. Callers must serialize closure with transmission."
+            "disposition": "reviewed_with_open_item",
+            "review": "TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close."
           },
           "client_initialize": {
             "line": 113,
@@ -745,29 +761,29 @@
             "review": "Fixed identity and passphrase are protected before send. Exact reply size, decrypted length and branch prefix precede success. Temporary plaintext is erased."
           },
           "satp_client_send_error": {
-            "line": 368,
+            "line": 364,
             "disposition": "reviewed_under_contract",
-            "review": "Connected socket and fixed pre-session notice only. This does not authenticate a peer."
+            "review": "Delegate to the standard network error encoder before channel establishment. TR-02 verifies length, error flag, sequence, time and status."
           },
           "satp_client_connect_ipv4": {
-            "line": 405,
+            "line": 385,
             "disposition": "reviewed_under_contract",
             "review": "IPv4 checks expiry, pointers and port, allocates aligned connection, admits before callback, signals and joins receiver, then frees owned state."
           },
           "satp_client_connect_ipv6": {
-            "line": 569,
+            "line": 549,
             "disposition": "reviewed_under_contract",
             "review": "IPv6 follows the same ownership order and checks its own transport return. The credential remains borrowed."
           },
           "satp_client_connection_close": {
-            "line": 727,
+            "line": 707,
             "disposition": "reviewed_under_contract",
             "review": "Closing disposes state and may send a notification. Requires exclusive ownership with workers stopped."
           }
         }
       },
       "Source/SATP/client.h": {
-        "blob": "de4e5c77744f52063650fefe3a535b3714eef2c8",
+        "blob": "effe05bd4d7e7a71c10daa158708419e040d53af",
         "review": "Borrowed callbacks, owned shutdown, address and credential lifetimes."
       },
       "Source/SATP/connections.c": {
@@ -846,7 +862,7 @@
       },
       "Source/SATP/doxymain.h": {
         "blob": "6f1314f0bd77fa0a61c3fccda876ece8578a06cb",
-        "review": "Documentation-only overview. High-level handshake omits v2 detail. Use the exact versioned contract for wire interpretation."
+        "review": "The introduction describes an earlier application. The addendum and native headers govern revision 2. The caller persists leaf consumption."
       },
       "Source/SATP/kex.c": {
         "blob": "8b91fadccfc36f1a68b74d871f48a439412029d1",
@@ -1208,7 +1224,7 @@
         "review": "Checked issuance, validation, verifier and bound channel obligations."
       },
       "Source/SATP/server.c": {
-        "blob": "3a1aafd55f5b4d1f52324ee82a0bd3588d3f2114",
+        "blob": "7ed8c9627433cbde8d603aab825d1802c4d33dc5",
         "functions": {
           "server_state_initialize": {
             "line": 116,
@@ -1223,60 +1239,60 @@
           "server_receive_loop": {
             "line": 164,
             "disposition": "reviewed_under_contract",
-            "review": "Validate candidate DID and framing before admission. Stop on authenticated error or failed transform. Clear plaintext and release the saved slot."
+            "review": "Check framing and candidate identity before admission. Terminate on failed resize with the original buffer retained for cleanup. Stop on authenticated error or failed transform. Release the saved slot after disconnect."
           },
           "server_start": {
-            "line": 374,
+            "line": 380,
             "disposition": "reviewed_under_contract",
             "review": "Bound worker allocation by pool size, recheck pause after readiness and wait for prior slot worker. Signal and join workers before disposal."
           },
           "satp_server_passphrase_generate_checked": {
-            "line": 514,
+            "line": 520,
             "disposition": "reviewed_under_contract",
             "review": "Sample printable characters from provider bytes. Erase output on entropy failure. Caller supplies capacity."
           },
           "satp_server_passphrase_generate": {
-            "line": 554,
+            "line": 560,
             "disposition": "reviewed_under_contract",
             "review": "Void compatibility wrapper uses the checked generator. Consumers needing failure status use checked form."
           },
           "satp_server_passphrase_hash_generate_checked": {
-            "line": 565,
+            "line": 571,
             "disposition": "reviewed_under_contract",
             "review": "Constrain SCB input sizes, retain fixed output length and clear rejected output."
           },
           "satp_server_passphrase_hash_generate": {
-            "line": 592,
+            "line": 598,
             "disposition": "reviewed_under_contract",
             "review": "Delegate to checked verifier generation. Status unavailable through the void wrapper."
           },
           "satp_server_passphrase_hash_verify": {
-            "line": 603,
+            "line": 609,
             "disposition": "reviewed_under_contract",
             "review": "Compare fixed verifier length via QSC verification and erase temporary hash."
           },
           "satp_server_pause": {
-            "line": 627,
+            "line": 633,
             "disposition": "reviewed_under_contract",
             "review": "Atomically suspend future acceptance. Established workers continue independently."
           },
           "satp_server_quit": {
-            "line": 638,
+            "line": 644,
             "disposition": "reviewed_under_contract",
             "review": "Atomically stop and unpause listener. Callers await blocking start return for completion."
           },
           "satp_server_resume": {
-            "line": 651,
+            "line": 657,
             "disposition": "reviewed_under_contract",
             "review": "Atomically re-enable listener checks. Queued sockets still require admission."
           },
           "satp_server_start_ipv4": {
-            "line": 675,
+            "line": 681,
             "disposition": "reviewed_under_contract",
             "review": "Validate callbacks, credential lifetime and singleton ownership. Close IPv4 listener and release logger and ownership on return."
           },
           "satp_server_start_ipv6": {
-            "line": 771,
+            "line": 777,
             "disposition": "reviewed_under_contract",
             "review": "Apply the same gate and cleanup to IPv6. One listener across both families per process."
           }
@@ -1286,14 +1302,37 @@
         "blob": "503db5e958a0c96aa49c6828f4ffe67469ddaede",
         "review": "Singleton listener, cooperative stop and required admission callback."
       }
-    }
+    },
+    "changes": [
+      {
+        "commit": "f226ef9500d8d7e884cdb7e24617da456b3db589",
+        "scope": "CMake entry points, explicit test discovery, Visual Studio profile isolation and sibling QSC location. No native C behavior change."
+      },
+      {
+        "commit": "80b815c09a4d35176553c4bd4e278b07eda666b5",
+        "scope": "Removed dead assignments in the client, server and exchange. No protocol field change."
+      },
+      {
+        "commit": "f111de0271a8c1d95ed271707cbb0de9d9466bb2",
+        "scope": "Revision 2 retains the client token and binds a fresh server token into the 106-byte context. Both endpoints require the new response layout."
+      },
+      {
+        "commit": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
+        "scope": "Protected status decoding distinguishes header rejection from a failed transform. Both receive loops stop on transform failure."
+      },
+      {
+        "commit": "7df0a507b669a5bd8f110dd89dedf419875d1dd3",
+        "scope": "On receive allocation failure stop the worker. Use the standard pre-session error helper. No cipher, ABI, build, dependency, credential format or handshake change."
+      }
+    ]
   },
   "design_review": {
     "TM-01/02/05/06 DR-01/06": "Master and branch derivation secrets, per-device inventory and application passphrase have separate owners. Protected provisioning, fresh entropy and clock are assumed. Network delivery is untrusted. Application admission and revocation are external policy.",
     "TM-03/04 DR-02/03/04/08": "Version 2 authenticates confirmation over profile, KID and both tokens. Server publishes candidate identity only after response transmission. Admission checks fixed DID and passphrase before application delivery. No automatic negotiation or downgrade.",
     "TM-07 DR-09/11": "Validate exact bounded bodies before delivery and cap simultaneous workers. Blocking transport, timeouts and cooperative callback exit leave operational availability dependent on the host. RX-TERM ends processing after a failed error transform.",
     "TM-08/09 DR-05/07/10": "The model assumes a single reserved entry and fresh contributions. Native inventory advancement is caller-managed. No ratchet, unconditional forward secrecy or rollback-resilient storage is inferred. Formal manuscript scope is RCS only. Deployment recovery stays separate.",
-    "normative_interpretation": "QRCS-SATP-TS revision 2 with Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md. The Annex D.1.3 clarification takes precedence over the general Failure Paths wording only for complete protected error records."
+    "normative_interpretation": "QRCS-SATP-TS revision 2 with Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md. The Annex D.1.3 clarification takes precedence over the general Failure Paths wording only for complete protected error records.",
+    "evidence_limits": "The revision-2 model covers at most two client-to-server records. The residual model separates directional keys and disclosure events under ideal primitives. Reservation is linear in the model. Durable leaf reservation, service recovery and policy remain external."
   },
   "directional_contract": {
     "wire": "21-byte header. KEX request and response use sequence 0. Native counters advance to 1. Protected admission uses 2 and first application record 3. Complete frames must be serialized.",
@@ -2067,15 +2106,19 @@
       }
     }
   },
-  "coverage_method": "Reproduce the PA-05 masks from the four indexed archives with coverage.py recover. Shift satp.c from line 345 by one. Move each unchanged receive predicate up one line. Give both sides of each added condition zero initial credit. Retain the conservative prior line numerator and count three added executable lines. Award these only from current LLVM segments at the two new conditions and the status assignment. Require all six files, matching LLVM branch fingerprints and full line totals. No exclusions.",
+  "coverage_method": "Historical RX-TERM calculation at 391c333. Reproduce the PA-05 masks from the four indexed archives with coverage.py recover. Shift satp.c from line 345 by one. Move each unchanged receive predicate up one line. Give both sides of each added condition zero initial credit. Retain the conservative prior line numerator and count three added executable lines. Award these only from current LLVM segments at the two new conditions and the status assignment. Require all six files, matching LLVM branch fingerprints and full line totals. No exclusions. The current calculation is in transport_review.coverage.",
   "finding_ids": [
     "F04",
     "F05",
-    "RX-TERM"
+    "RX-TERM",
+    "TR-01",
+    "TR-02",
+    "TR-03"
   ],
   "blockers": {
     "R-06": "Commercial SDK qualification and private execution remain deferred.",
-    "R-07": "Deployment operators own custody, trusted monotonic state, recovery, admission and revocation evidence."
+    "R-07": "Deployment operators own custody, trusted monotonic state, recovery, admission and revocation evidence.",
+    "TR-03": "TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close."
   },
   "workflow": ".github/workflows/satp-public-residual.yml",
   "inputs_sha256": {
@@ -3096,7 +3139,7 @@
     }
   ],
   "execution_policy": {
-    "dispatch": "Execution register locked. No ID eligible for fresh dispatch. Do not replay workflow failures for which complete measurement evidence is retained.",
+    "dispatch": "The original execution register and the supplemental transport pair are locked. No measured workload is eligible for replay.",
     "budget": "Frozen planning ceiling of 350 aggregate runner minutes and six concurrent qualification jobs. Initial matrix of 18 plus one selector. Two additional single-ID selectors following host refusal, one unassigned macOS cancellation and one targeted allocation. No private or paid runners requested.",
     "retention": "GitHub uploads expire after 30 days. Original archives retained separately by numeric artifact ID with SHA-256, ZIP CRC and internal checksum verification.",
     "hosted_limits": "Hosted labels checked against actions/runner-images. Actual CPU, queue availability, tool image and job limits require hosted confirmation. Unavailable ISA, control failure, proof warning, timeout or missing evidence blocks corresponding acceptance.",
@@ -3105,16 +3148,18 @@
   },
   "acceptance": {
     "authority": "QRCS Corporation",
-    "date": "2026-12-27",
-    "disposition": "public_qualification_accepted",
-    "full_public_qualification": "accepted",
+    "date": "2026-12-28",
+    "disposition": "scoped_accepted",
+    "full_public_qualification": "blocked",
     "waivers": [],
     "private_execution": "deferred",
     "execution_authorized_by_freeze": false,
     "scope": "Public native SATP evidence at the listed revisions and configurations.",
-    "baseline": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
-    "authority_basis": "QRCS Corporation. On 27 December 2026 the repository owner approved the revision-2 interpretation and accepted conditional reliance on RCS-256 and SCB for the measured SATP configurations. No waiver was granted.",
-    "full_qualification_blockers": [],
+    "baseline": "7df0a507b669a5bd8f110dd89dedf419875d1dd3",
+    "authority_basis": "QRCS Corporation. On 27 December 2026 the repository owner approved the revision-2 interpretation and accepted conditional reliance on RCS-256 and SCB for the measured SATP configurations. No waiver was granted. The 28 December review reports the scope of the additional evidence. No new owner risk acceptance is inferred.",
+    "full_qualification_blockers": [
+      "TR-03"
+    ],
     "deployment_conditions": [
       "R-07"
     ],
@@ -3122,13 +3167,14 @@
       "R-06"
     ],
     "public_jobs_pending": 0,
-    "review": "Single assistant review and challenge pass. Technical results retain the scope of the underlying artifacts.",
-    "integrity": "40 original archive digests, sizes and CRCs verified. 223 residual payload checksums verified. Publication digests in Assurance/SHA256SUMS."
+    "review": "Internal assistant review with separate cross-checks of source, functional contracts and retained results. Original owner decisions remain in force for R-01 and R-04.",
+    "integrity": "42 archives matched their digests, sizes and ZIP CRCs. All 249 entries in 22 internal checksum manifests verified. See Assurance/SHA256SUMS for publication files.",
+    "prior_decision": "https://github.com/QRCS-CORP/SATP/blob/391c333385f197dfcf42281d9df176c64f796324/Assurance/RELEASE_GATES.md"
   },
   "supersedes": {
-    "commit": "4b33d5de7321eac845c99a53040b715c98c95847",
-    "sha256": "f19142a63db132ce60f0c8e78b6778fdd546d22f5a36846e16a268b0ae4efa3f",
-    "reason": "Authorized RX-TERM correction. Same 18 job IDs and limits, with receive checks in the two existing terminal-failure jobs."
+    "commit": "391c333385f197dfcf42281d9df176c64f796324",
+    "sha256": "463b62b61b90ef68cc80c60428dc0938a500494751db62996b782d9e7aefbfe6",
+    "reason": "Transport contract review and targeted evidence. Prior execution IDs retained."
   },
   "execution_record": {
     "initial_manifest_commit": "78ada3281b6d5c933f9425e23919dddab6e25558",
@@ -3150,7 +3196,7 @@
     "retained_archives": 20,
     "verified_payload_files": 223,
     "scope": "Two initial AVX-512 allocations lacked required CPU flags and stopped before compilation. Each recovery selected one unstarted ID with the same source, QSC pin, flags, fixtures and limits. Two additional selection steps only route those profiles. No completed test was repeated.",
-    "RX-TERM": "Both client and server ignored a rejected header then stopped at the first failed protected error transform. Four reads, one failed transform, no callback, unchanged receive sequence and server slot release on both profiles.",
+    "RX-TERM": "Both client and server ignored a rejected header then stopped at the first failed protected error transform. Four reads, one failed transform, no plaintext delivery callback, unchanged receive sequence and server slot release on both profiles.",
     "coverage": "Both hosted failure fixtures completed 10 of 10 checks. GitHub recorded failures during subsequent reporting. The initial line forecast omitted the two newly executable condition lines. Reconciled the original LLVM exports offline against all six files, with full raw denominators and no new product execution. Hosted conclusions remain unchanged.",
     "diagnostics": "Pinned QSC socketbase.c line 2507 discards the wakeup read result. GCC emits an unused-result warning. Kept visible under R-04. No SATP warning suppression or dependency edits.",
     "mac_recovery": {
@@ -3162,7 +3208,8 @@
       "carried_forward_records": 18
     },
     "hosted_outcome": "The original GitHub run remains failed. Two reporting exceptions were reconciled using the original LLVM data and both AVX-512 host refusals were resolved on compatible hosts.",
-    "reporting_changes": "Manual workflow restored. Current inputs include corrected reporting logic. Resolve the inputs used in each hosted attempt from its recorded revision."
+    "reporting_changes": "Manual workflow restored. Current inputs include corrected reporting logic. Resolve the inputs used in each hosted attempt from its recorded revision.",
+    "historical_scope": "The 18 residual jobs preceding the transport correction. See transport_review for the additional two jobs."
   },
   "public_execution": "complete",
   "publication": "complete",
@@ -3177,7 +3224,7 @@
   },
   "transport_review": {
     "date": "2026-12-28",
-    "status": "prepared",
+    "status": "verified",
     "reviewed_public_commit": "391c333385f197dfcf42281d9df176c64f796324",
     "source_tree": "a05f9d773ee7fd716f95695d1b1a16b59102564f",
     "core_tree": "1cb5b11874879b8afcdd38e8ff979d3e27594bca",
@@ -3200,14 +3247,24 @@
         "severity": "medium",
         "subject": "Server record buffer allocation",
         "evidence": "LF51 observes eventual cleanup. The revised worker stops before a second read if resize fails.",
-        "acceptance": "One admission, one header read, one failed resize, no additional read or plaintext delivery, one disconnect and one released slot."
+        "acceptance": "One admission, one header read, one failed resize, no additional read or plaintext delivery, one disconnect and one released slot.",
+        "status": "remediated",
+        "evidence_ids": [
+          "TR-RCS",
+          "TR-AES-GCM"
+        ]
       },
       {
         "id": "TR-02",
         "severity": "low",
         "subject": "Pre-session client error encoding",
         "evidence": "LF55 checks the status byte. The revised helper uses the native network error encoder.",
-        "acceptance": "Exactly 22 bytes with the error flag, one-byte body, standard error sequence, valid UTC and requested status."
+        "acceptance": "Exactly 22 bytes with the error flag, one-byte body, standard error sequence, valid UTC and requested status.",
+        "status": "remediated",
+        "evidence_ids": [
+          "TR-RCS",
+          "TR-AES-GCM"
+        ]
       }
     ],
     "jobs": [
@@ -3227,7 +3284,13 @@
         "timeout_minutes": 12,
         "artifact": "SATP-transport-RCS-<run_id>-<attempt>",
         "artifact_path": "evidence/",
-        "execution_status": "planned"
+        "execution_status": "pass",
+        "actual_job_id": 162228952111,
+        "run_id": 52442559122,
+        "evidence_ids": [
+          "18111771847"
+        ],
+        "retention_status": "verified"
       },
       {
         "id": "TR-AES-GCM",
@@ -3245,10 +3308,308 @@
         "timeout_minutes": 12,
         "artifact": "SATP-transport-AES-GCM-<run_id>-<attempt>",
         "artifact_path": "evidence/",
-        "execution_status": "planned"
+        "execution_status": "pass",
+        "actual_job_id": 162228951731,
+        "run_id": 52442559122,
+        "evidence_ids": [
+          "18110869753"
+        ],
+        "retention_status": "verified"
       }
     ],
     "coverage_method": "LLVM 18 production export of all six C units. Retain at most the published line credit on unchanged code, account for all previous misses and any changed-line misses. Retire the legacy helper predicates, reset the resize failure outcome and verify matching branch coordinates against the original V2-FAULT export. Require fresh changed-path hits, at least 95 percent lines and 90 percent branches.",
-    "local_preflight": "GCC 14.2, Linux x64. Direct native build and both regression groups on RCS and AES-GCM. Diagnostic only."
+    "local_preflight": "GCC 14.2, Linux x64. Direct native build and both regression groups on RCS and AES-GCM. Diagnostic only.",
+    "run_id": 52442559122,
+    "execution_commit": "7df0a507b669a5bd8f110dd89dedf419875d1dd3",
+    "manifest_sha256": "dd3b47293143a26ad043a0625d8a93e57d158362637f55d52900edbee7c77572",
+    "workflow_url": "https://github.com/QRCS-CORP/SATP/blob/7df0a507b669a5bd8f110dd89dedf419875d1dd3/.github/workflows/satp-transport.yml",
+    "coverage": {
+      "RCS": {
+        "profile": "RCS",
+        "baseline": "391c333385f197dfcf42281d9df176c64f796324",
+        "archive_id": 17995639514,
+        "files": {
+          "client.c": {
+            "lines": 429,
+            "changed_DA": {
+              "365": 1,
+              "366": 1,
+              "367": 1
+            },
+            "branches": [
+              131,
+              146
+            ]
+          },
+          "connections.c": {
+            "lines": 242,
+            "changed_DA": {},
+            "branches": [
+              86,
+              92
+            ]
+          },
+          "kex.c": {
+            "lines": 300,
+            "changed_DA": {},
+            "branches": [
+              58,
+              84
+            ]
+          },
+          "logger.c": {
+            "lines": 182,
+            "changed_DA": {},
+            "branches": [
+              66,
+              78
+            ]
+          },
+          "satp.c": {
+            "lines": 695,
+            "changed_DA": {},
+            "branches": [
+              314,
+              318
+            ]
+          },
+          "server.c": {
+            "lines": 493,
+            "changed_DA": {
+              "321": 1,
+              "322": 1,
+              "324": 1,
+              "325": 1,
+              "326": 1
+            },
+            "branches": [
+              129,
+              148
+            ]
+          }
+        },
+        "prior_lines": [
+          2234,
+          2350
+        ],
+        "prior_misses_retained": 116,
+        "changed_line_misses": [],
+        "line_lower_bound": [
+          2225,
+          2341
+        ],
+        "prior_branches": [
+          788,
+          870
+        ],
+        "removed_client_predicates": [
+          [
+            372,
+            6,
+            372,
+            18,
+            0,
+            0,
+            4
+          ],
+          [
+            374,
+            7,
+            374,
+            44,
+            0,
+            0,
+            4
+          ]
+        ],
+        "server_reset_predicate": [
+          220,
+          12,
+          220,
+          24,
+          0,
+          0,
+          4
+        ],
+        "server_false_hit": true,
+        "carried_branch_hits": 783,
+        "fresh_additions": [
+          [
+            "server.c",
+            220,
+            12,
+            220,
+            24,
+            0,
+            0,
+            4,
+            "false"
+          ]
+        ],
+        "cumulative_branches": [
+          784,
+          866
+        ],
+        "pass": true
+      },
+      "AES-GCM": {
+        "profile": "AES-GCM",
+        "baseline": "391c333385f197dfcf42281d9df176c64f796324",
+        "archive_id": 17997001070,
+        "files": {
+          "client.c": {
+            "lines": 429,
+            "changed_DA": {
+              "365": 1,
+              "366": 1,
+              "367": 1
+            },
+            "branches": [
+              131,
+              146
+            ]
+          },
+          "connections.c": {
+            "lines": 242,
+            "changed_DA": {},
+            "branches": [
+              86,
+              92
+            ]
+          },
+          "kex.c": {
+            "lines": 303,
+            "changed_DA": {},
+            "branches": [
+              58,
+              84
+            ]
+          },
+          "logger.c": {
+            "lines": 182,
+            "changed_DA": {},
+            "branches": [
+              66,
+              78
+            ]
+          },
+          "satp.c": {
+            "lines": 743,
+            "changed_DA": {},
+            "branches": [
+              340,
+              344
+            ]
+          },
+          "server.c": {
+            "lines": 493,
+            "changed_DA": {
+              "321": 1,
+              "322": 1,
+              "324": 1,
+              "325": 1,
+              "326": 1
+            },
+            "branches": [
+              128,
+              148
+            ]
+          }
+        },
+        "prior_lines": [
+          2285,
+          2401
+        ],
+        "prior_misses_retained": 116,
+        "changed_line_misses": [],
+        "line_lower_bound": [
+          2276,
+          2392
+        ],
+        "prior_branches": [
+          813,
+          896
+        ],
+        "removed_client_predicates": [
+          [
+            372,
+            6,
+            372,
+            18,
+            0,
+            0,
+            4
+          ],
+          [
+            374,
+            7,
+            374,
+            44,
+            0,
+            0,
+            4
+          ]
+        ],
+        "server_reset_predicate": [
+          220,
+          12,
+          220,
+          24,
+          0,
+          0,
+          4
+        ],
+        "server_false_hit": true,
+        "carried_branch_hits": 808,
+        "fresh_additions": [
+          [
+            "server.c",
+            220,
+            12,
+            220,
+            24,
+            0,
+            0,
+            4,
+            "false"
+          ]
+        ],
+        "cumulative_branches": [
+          809,
+          892
+        ],
+        "pass": true
+      }
+    },
+    "reviewed_core_files": 18,
+    "shared_profile_blob": "e06d9b4e24b07c4b1558fbc3db9beee219556df1",
+    "core_comparison": "Identical native subtree and shared profile settings across editions. Public jobs use only the public repository and pinned dependency.",
+    "follow_up": {
+      "id": "TR-03",
+      "subject": "Automatic client authentication cleanup",
+      "severity": "medium",
+      "status": "open",
+      "basis": "source_inspection",
+      "residual_gap": "TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close.",
+      "required": "Confirm that terminal failure cleanup closes and disposes the session without emitting further records on either address family. Preserve the public API."
+    }
+  },
+  "integrity_review": {
+    "date": "2026-12-28",
+    "original_archives": 40,
+    "original_bytes": 2989042,
+    "original_payload_digests": 223,
+    "historical_manifest": {
+      "path": "Assurance/Evidence/SOURCE-MANIFEST.json",
+      "source_commit": "27e2611b13b3ec6053a4e4695cbf10978cf480c1",
+      "files_verified": 51
+    },
+    "published_artifacts": "Compared GitHub runs, attempts, job identities, conclusions, workflow paths and artifact metadata. Verified each archive digest, byte count and ZIP CRC. Matched all files in each internal checksum manifest.",
+    "historical_results": "Ten JUnit files with 25 test targets. Both runtime.txt files report 56 lifecycle verdicts, while CTest truncates the lifecycle output in XML. Matched proof summaries and model hashes, control outputs, analyzer scopes, fuzz durations, bounded verification counts, timing class totals and the single binary fixture. Reconstructed both prior coverage masks and observed deltas.",
+    "shared_controls": "Verified metadata and digests for the six cited shared archives against the source repositories. No shared product tests were run or counted.",
+    "qsc_files_verified": 59,
+    "total_archives": 42,
+    "total_bytes": 3385257,
+    "total_payload_digests": 249
   }
 }

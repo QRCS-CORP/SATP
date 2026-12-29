@@ -60,9 +60,13 @@
     "profiles_passed": 6
   },
   "codeql": {
-    "status": "awaiting_execution",
+    "status": "completed_on_later_revision",
     "workflow": "https://github.com/QRCS-CORP/SATP/actions/workflows/codeql-analysis.yml",
-    "configured_profiles": 6
+    "configured_profiles": 6,
+    "run_id": 52147376971,
+    "source_commit": "d800996cfd37865ef9cf7bd56e3fa6c261cdbc6f",
+    "successful_profiles": 6,
+    "scope": "Workflow execution on the recorded revision. Diagnostic findings are assessed separately."
   },
-  "engineering_review": "functional_complete_codeql_execution_outstanding"
+  "engineering_review": "functional_complete_later_codeql_execution_verified"
 }

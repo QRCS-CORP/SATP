@@ -1,8 +1,8 @@
 # SATP implementation conformance addendum
 
-QRCS Corporation · 27 December 2026 · Handshake revision 2
+QRCS Corporation · 28 December 2026 · Handshake revision 2
 
-This engineering record maps the [technical specification](../docs/pdf/satp_specification.pdf) and [formal manuscript](../docs/pdf/satp_formal.pdf) to the public [native source](https://github.com/QRCS-CORP/SATP/commit/46d4d2115faba11d2d81759c4436345aeab3a6b5). The [campaign register](../Assurance/campaign.json) identifies the exact source documents and PDFs by Git blob. For the public native profiles, QRCS adopts QRCS-SATP-TS revision 2 with the record rules below. These rules govern the interpretation of Annex D.1.3 and the *Failure Paths* passage of the accompanying analysis. The manuscript supplies the analytical argument. The specification and this addendum define interoperable behavior.
+This engineering record maps the [technical specification](../docs/pdf/satp_specification.pdf) and [formal manuscript](../docs/pdf/satp_formal.pdf) to the public [native source](https://github.com/QRCS-CORP/SATP/commit/7df0a507b669a5bd8f110dd89dedf419875d1dd3). The [campaign register](../Assurance/campaign.json) identifies the exact source documents and PDFs by Git blob. For the public native profiles, QRCS adopts QRCS-SATP-TS revision 2 with the record rules below. These rules govern the interpretation of Annex D.1.3 and the *Failure Paths* passage of the accompanying analysis. The manuscript supplies the analytical argument. The specification and this addendum define interoperable behavior.
 
 ## Supplied source documents
 
@@ -17,7 +17,7 @@ The revised specification covers the two-token exchange, record sequence reserva
 
 | Source/specification property | Cumulative implementation contract | Disposition |
 |---|---|---|
-| Clauses 4 and 8, key hierarchy | 2-byte domain, 4-byte branch, 12-byte device identity, 16-byte KID and 1,024 leaf keys | Credential encoding preserved |
+| Clauses 4 and 8, key hierarchy | 2-byte domain and 2-byte branch form a 4-byte SID. The DID is 12 bytes and the KID is 16 bytes. Each device holds 1,024 leaves. | Credential encoding preserved |
 | Clause 5, packet framing | 21-byte header and authenticated length including the tag | Annex D.1.34 and D.1.35 describe capacity-checked serialization and parsing |
 | Clauses 6 and 7, establishment | Two messages establish the channel before the application decides admission | Verified for the native server with a separately implemented client |
 | Clauses 7 and 8, record protection | RCS-256 or AES-256-GCM, strict sequence processing and a 60-second time window | Each profile has its own wire and runtime evidence |
@@ -26,6 +26,19 @@ The revised specification covers the two-token exchange, record sequence reserva
 | Clause 10, conformance | Record source, configuration, dependency and results | The [catalogue](../Assurance/index.json) identifies Linux, Windows and macOS evidence for both profiles |
 | Annex D, interface scope | Native public C interfaces | Commercial SDK roles, ABI consumers and wrappers remain separate |
 | Annex G, recovery | Spent-leaf tracking, restart policy and revocation | Deployment evidence required |
+
+## Native sizes and record types
+
+The SID consists of the domain and branch. The DID extends that prefix with a 2-byte epoch, 2-byte service and 4-byte device identifier. The KID appends a 4-byte leaf index. Callers reserve a leaf before connecting. The client reads the selected leaf and leaves durable progression to the caller.
+
+The [size definitions](../Source/SATP/satp.h#L190-L221) distinguish the nominal 65,536-byte setting from the implemented maximum body of 65,557 bytes, including the tag. The complete frame adds a 21-byte header.
+
+| Profile | Maximum plaintext | Tag | Maximum frame |
+|---|---:|---:|---:|
+| RCS-256 | 65,525 | 32 | 65,578 |
+| AES-256-GCM | 65,541 | 16 | 65,578 |
+
+The [client helper](../Source/SATP/client.c#L364) and [network error function](../Source/SATP/satp.c#L1356) share the pre-session encoding. Its 22 bytes carry the error flag, a one-byte body length, the reserved error sequence, UTC and a single status byte. This notice conveys no authenticated instruction. The [established close path](../Source/SATP/satp.c#L248-L273) uses a protected status under flag `0xFF`. The enumeration also declares `0x03`, which this path does not emit.
 
 ## Record sequence and failure handling
 
@@ -37,7 +50,9 @@ The following rules apply to both cipher profiles. The revised specification cov
 4. Advance the receive sequence and return a plaintext length only after authentication. Discard failed output.
 5. For a protected error record, `satp_decrypt_error_message` returns true for an authenticated error. A false result with `satp_error_invalid_input` identifies rejection before transformation. A false result with `satp_error_cipher_auth_failure` identifies a failed transform. Both receive loops stop on an authenticated error or failed transform. A rejected error header can be ignored before the transform. Neither failure advances the sequence or delivers plaintext.
 
-The relevant definitions are in [satp.c](../Source/SATP/satp.c), [client.c](../Source/SATP/client.c) and [server.c](../Source/SATP/server.c). RXC and RXS exercised a rejected sequence followed by a failed error transform on each cipher profile.
+The relevant definitions are in [satp.c](../Source/SATP/satp.c), [client.c](../Source/SATP/client.c) and [server.c](../Source/SATP/server.c). RXC and RXS exercised a rejected sequence followed by a failed error transform on each cipher profile. The receiver stops plaintext delivery. The optional server disconnect callback still runs before slot release. The client sender must return cooperatively before its owner can join the worker and release the connection.
+
+A failed server receive-buffer resize ends the worker before any further read. The [transport regression](../Assurance/Residual/transport_regression.c) checks the read count, delivery count, disconnect and slot release. A second case checks the entire pre-session error frame for both profiles.
 
 ## SATP handshake revision 2
 

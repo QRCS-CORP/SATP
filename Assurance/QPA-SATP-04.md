@@ -34,4 +34,4 @@ The QPA-SATP-01 corrections unify the CMake entry points, require nonempty CTest
 
 ## Engineering and release status
 
-The functional engineering findings are resolved and the repaired core is integrated. The [CodeQL workflow](https://github.com/QRCS-CORP/SATP/actions/workflows/codeql-analysis.yml) specifies Linux, Windows and macOS for both ciphers; execution of the updated workflow on the integrated source is the remaining static-analysis workflow acceptance item. The public distribution is governed by QRCS-PREL. Deployment and commercial acceptance are recorded in [Release Gates](RELEASE_GATES.md).
+The four functional results apply to the integrated version above. The later [CodeQL run](https://github.com/QRCS-CORP/SATP/actions/runs/52147376971) completed all six Linux, macOS and Windows jobs across the two ciphers on [d800996](https://github.com/QRCS-CORP/SATP/commit/d800996). That run predates RX-TERM. The [current catalogue](index.json) distinguishes workflow completion from retained analyzer results. Refer to [Release Gates](RELEASE_GATES.md) for the applicable evidence and deployment conditions.

@@ -23,7 +23,7 @@ The native protocol `Source/SATP/client.c` and `Source/SATP/server.c` remain par
 Supply the **external pinned QSC source** containing `qsccommon.h`, revision [`4889ff0`](https://github.com/QRCS-CORP/QSC/commit/4889ff080750cbbe490b18253040201a38863736) used by the public hosted qualification. Do not mix QSC versions or ISA/profile settings within a build.
 
 ```sh
-cmake -S . -B build/rcs -G Ninja -DQSC_ROOT=/absolute/path/to/QSC -DSATP_CIPHER=RCS -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build/rcs -G Ninja -DQSC_ROOT=/absolute/path/to/QSC/Source/QSC -DSATP_CIPHER=RCS -DCMAKE_BUILD_TYPE=Release
 cmake --build build/rcs --parallel
 ctest --test-dir build/rcs --output-on-failure --no-tests=error
 ```
@@ -32,7 +32,11 @@ Build the alternate protocol profile in a separate directory with `-DSATP_CIPHER
 
 The earlier [integrated engineering qualification](Assurance/QPA-SATP-04.md) passed four Windows/MSVC and Linux/GCC profiles covering both ciphers, the root and standalone Source CMake test entry points, and the Windows native Visual Studio solution. Six Linux scalar and accelerated configurations passed direct native execution. See [Assurance](Assurance/README.md) for test coverage and reproduction, and the [hosted workflow](https://github.com/QRCS-CORP/SATP/actions/workflows/build.yml) for engineering build execution.
 
-The [SATP public assurance package](Assurance/README.md) records completion of public qualification under QRCS-PSAAS-1.1 for the measured native C configurations based on 38 hosted job results. Both cipher profiles met the 95% line and 90% branch coverage targets. The [evidence catalogue](Assurance/index.json) links each measurement to its original revision. The [acceptance decision](Assurance/RELEASE_GATES.md) records the revision-2 contract, conditional reliance on RCS-256 and SCB, and deployment requirements.
+## Public assurance
+
+The [SATP assurance review](Assurance/README.md) covers 99 native definitions, ten headers and 40 measured jobs. Both profiles passed the [targeted transport checks](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) and met the cumulative 95% line and 90% branch thresholds. The [catalogue](Assurance/index.json) records the revision behind each result.
+
+The [acceptance decision](Assurance/RELEASE_GATES.md) documents conditional reliance on RCS-256 and SCB. TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close.
 
 ## Security and operating boundaries
 

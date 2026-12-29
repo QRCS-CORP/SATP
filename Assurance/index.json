@@ -1,25 +1,25 @@
 {
   "schema_version": "1.0",
   "campaign_id": "SATP-PA",
-  "publication_id": "SATP-PA-05-20261227",
-  "publication_date": "2026-12-27",
+  "publication_id": "SATP-PA-05-20261228",
+  "publication_date": "2026-12-28",
   "repository": "QRCS-CORP/SATP",
   "standard": "QRCS-PSAAS-1.1",
-  "status": "public_qualification_accepted",
-  "full_public_qualification": "accepted",
+  "status": "scoped_accepted",
+  "full_public_qualification": "blocked",
   "private_hosted_execution": "deferred",
   "scope": "Public native SATP evidence at the listed revisions and configurations.",
   "acceptance_authority": "QRCS Corporation. On 27 December 2026 the repository owner approved the revision-2 interpretation and accepted conditional reliance on RCS-256 and SCB for the measured SATP configurations. No waiver was granted.",
-  "evaluated_source_commit": "46d4d2115faba11d2d81759c4436345aeab3a6b5",
+  "evaluated_source_commit": "7df0a507b669a5bd8f110dd89dedf419875d1dd3",
   "revision_2_native_commit": "f111de0271a8c1d95ed271707cbb0de9d9466bb2",
   "qsc_pin": "4889ff080750cbbe490b18253040201a38863736",
   "qsc_catalogue": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/index.json",
   "counting": {
     "pa03_jobs_passed": 15,
-    "pa04_jobs_passed": 5,
-    "distinct_jobs": 38,
-    "distinct_successful_runs": 8,
-    "archive_count": 40,
+    "pa04_jobs_passed": 23,
+    "distinct_jobs": 40,
+    "distinct_successful_runs": 9,
+    "archive_count": 42,
     "pa04_formal_verified_lemmas": 7,
     "historical_formal_lemmas": 7,
     "targeted_native_ctest_target_executions": 6,
@@ -34,22 +34,28 @@
     "dudect_peak_abs_t": 3.51,
     "binsec_scope": "one completed constrained ELF32 path, 191 control flow and 314 memory checks",
     "counting": "Count each job ID once. Synthetic controls, executable groups, proofs and platform repetitions are separate units. Exclude selectors, pre-build host refusals, unassigned cancellations and carried-forward job metadata from the measurement count.",
-    "distinct_runs": 9,
-    "measurement_archives": 38,
+    "distinct_runs": 10,
+    "measurement_archives": 40,
     "host_refusal_archives": 2,
     "residual_jobs": 18,
-    "github_successful_measurement_jobs": 36,
+    "github_successful_measurement_jobs": 38,
     "reporting_failures_reconciled": 2,
     "residual_verified_lemmas": 8,
     "residual_fault_groups_per_profile": 10,
-    "public_jobs_pending": 0
+    "public_jobs_pending": 0,
+    "pa03_jobs_reconciled": 0,
+    "pa04_jobs_reconciled": 2,
+    "revision_2_jobs_passed": 5,
+    "transport_jobs": 2,
+    "transport_group_executions": 4
   },
   "retention": {
-    "verified_public_origin_archives": 40,
-    "archive_bytes": 2989042,
+    "verified_public_origin_archives": 42,
+    "archive_bytes": 3385257,
     "original_archives": "QRCS evidence custody. GitHub access is subject to retention and permissions.",
     "published_record": "Measurement archives are indexed by job. Host refusals are indexed under allocation_evidence.",
-    "residual_payload_files_verified": 223
+    "residual_payload_files_verified": 223,
+    "transport_payload_files_verified": 26
   },
   "jobs": [
     {
@@ -120,7 +126,8 @@
         },
         "coverage_gate": "pass; raw denominators unchanged, no exclusions",
         "scope": "Public SATP scalar native production, pinned QSC dependency, synthetic credentials, actual hosted Clang execution."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "THREAD-RCS",
@@ -153,7 +160,8 @@
         },
         "live_fixture_groups": 2,
         "scope": "Existing positive IPv4/IPv6 live lifecycle under TSan; isolated adversarial fixture not covered by TSan."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "FUZZ-STATE-RCS",
@@ -183,7 +191,8 @@
         "required_seconds": 1800,
         "crash_artifacts": 0,
         "scope": "Completed retained hosted bounded fuzz campaign; no observed sanitizer failure or crash in the tested budget, not exhaustive security proof."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "STATIC-RCS",
@@ -212,7 +221,8 @@
         "QSC_dependency_diagnostics": 10,
         "unclassified": 0,
         "scope": "SATP analyzer scope; QSC diagnostics retained and separately assessed, no global zero-diagnostic claim."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "MACOS-RCS",
@@ -241,7 +251,8 @@
         "ctest_passed": 1,
         "sarif_results": 0,
         "scope": "macos-15 x86_64 compiler target; ARM64 host kernel noted but not native ARM64 binary qualification. Native regression and CodeQL on selected target only."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "RUNTIME-AES-GCM",
@@ -311,7 +322,8 @@
         },
         "coverage_gate": "pass; raw denominators unchanged, no exclusions",
         "scope": "Public SATP scalar native production, pinned QSC dependency, synthetic credentials, actual hosted Clang execution."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "THREAD-AES-GCM",
@@ -344,7 +356,8 @@
         },
         "live_fixture_groups": 2,
         "scope": "Existing positive IPv4/IPv6 live lifecycle under TSan; isolated adversarial fixture not covered by TSan."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "FUZZ-STATE-AES-GCM",
@@ -374,7 +387,8 @@
         "required_seconds": 1800,
         "crash_artifacts": 0,
         "scope": "Completed retained hosted bounded fuzz campaign; no observed sanitizer failure or crash in the tested budget, not exhaustive security proof."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "STATIC-AES-GCM",
@@ -403,7 +417,8 @@
         "QSC_dependency_diagnostics": 10,
         "unclassified": 0,
         "scope": "SATP analyzer scope; QSC diagnostics retained and separately assessed, no global zero-diagnostic claim."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "MACOS-AES-GCM",
@@ -432,7 +447,8 @@
         "ctest_passed": 1,
         "sarif_results": 0,
         "scope": "macos-15 x86_64 compiler target; ARM64 host kernel noted but not native ARM64 binary qualification. Native regression and CodeQL on selected target only."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "FUZZ-HEADER",
@@ -462,7 +478,8 @@
         "required_seconds": 1800,
         "crash_artifacts": 0,
         "scope": "Completed retained hosted bounded fuzz campaign; no observed sanitizer failure or crash in the tested budget, not exhaustive security proof."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "CBMC",
@@ -491,7 +508,8 @@
         "failed": 0,
         "explicit_harness_assertions": 9,
         "scope": "Actual checked decoder, non-deterministic lengths/data, body at most 32 bytes, unwind 65 and enabled bounds, pointer, arithmetic and unwinding checks. Reported total includes other instrumented code; not 5637 distinct protocol properties."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "TAMARIN",
@@ -550,7 +568,8 @@
         "model_sha256": "5a9a278440a0aac62d9ac046eb6dce100923312a5d8202a74fdb71c50f215334",
         "maude": "3.2 vendor compatibility warning retained. H-10 functional scope only.",
         "scope": "Finite two-record abstraction with ideal AEAD, distinct admission credential and conditional assumptions; honest trace and duplicate server-state witness reached. Historical version-1 F04 witness; revision-2 remediation verified separately; not an assertion of full replay protection or concrete protocol verification."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "DUDECT-SHARED",
@@ -604,7 +623,8 @@
         "measurements": 749835,
         "peak_reported_abs_t": 3.51,
         "scope": "Actual satp_extract_device_key, fixed public KID, secret branch-key classes, RCS scalar build, three repetitions; no timing evidence above selected threshold. No general constant-time proof."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "BINSEC-AES-INIT",
@@ -658,7 +678,8 @@
           "wall_seconds": 1200
         },
         "scope": "Constrained scalar ELF32 i386 valid AES directional-state initialization/disposal; fixed public lengths and addresses; synthetic secret key+nonce global; explicit scalar memcpy model. One feasible path fully explored. Not AES encryption internals, arbitrary API arguments, full protocol or native x64/ARM64 release binary."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "PA04-RUNTIME-RCS",
@@ -778,7 +799,8 @@
             }
           }
         }
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "PA04-RUNTIME-AES-GCM",
@@ -898,7 +920,8 @@
             }
           }
         }
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "PA04-THREAD-RCS",
@@ -937,7 +960,8 @@
           "TSan"
         ],
         "reported_sanitizer_findings": 0
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "PA04-THREAD-AES-GCM",
@@ -976,7 +1000,8 @@
           "TSan"
         ],
         "reported_sanitizer_findings": 0
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "PA04-TAMARIN",
@@ -1048,7 +1073,8 @@
         "package_sha256": "538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c",
         "package_check": "OK",
         "scope": "Ideal symbolic freshness, KDF and encryption, fixed abstract profile, conditional leaf compromise and at most two client-to-server records; direct key secrecy, KCI/UKS and full concrete correspondence not established. Maude compatibility warning remains."
-      }
+      },
+      "github_conclusion": "success"
     },
     {
       "id": "H03",
@@ -1893,6 +1919,110 @@
         "result": "E01 to E04 passed. Independent client and native server, two admissions, three replies and two disconnections.",
         "dependency_diagnostic": "Pinned QSC socketbase.c line 2507, unused read result in wakeup handling. Recorded separately from SATP."
       }
+    },
+    {
+      "id": "TR-RCS",
+      "label": "Transport RCS",
+      "stage": "PA-04",
+      "source_commit": "7df0a507b669a5bd8f110dd89dedf419875d1dd3",
+      "workflow": ".github/workflows/satp-transport.yml",
+      "profile": "RCS",
+      "run_id": 52442559122,
+      "job_id": 162228952111,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52442559122",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52442559122/job/162228952111",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 18111771847,
+        "name": "SATP-transport-RCS-52442559122-1",
+        "size_bytes": 193000,
+        "sha256": "e0a4153735af020a00f7affdcb328d5c41d8c3bfdda1d75e8f2fc261c927e1b4",
+        "expires_at": "2027-01-28T03:39:07Z",
+        "crc_verified": true,
+        "available_at_review": true,
+        "payload_files_verified": 13
+      },
+      "observations": {
+        "platform": "Ubuntu 24.04 x86_64",
+        "compiler": "Clang 18.1.3",
+        "isa": "SCALAR",
+        "mode": "isolated transport",
+        "verified_ids": [
+          "SATP-TR-01",
+          "SATP-TR-02"
+        ],
+        "properties": [
+          "R-02-SOURCE",
+          "R-05-FAIL",
+          "R-05-COVERAGE"
+        ],
+        "sanitizers": [
+          "ASan",
+          "UBSan",
+          "LSan"
+        ],
+        "reported_sanitizer_findings": 0,
+        "binary_sha256": "0f30f11124b91cba753d9a536111627039712d67aa723fc1f3ec129d33b5ca31",
+        "result_log_sha256": "057b625ca811b8e81933eeb9603cdd2b5f8be74e36367fce3aa499c146f9e54f",
+        "export_sha256": "f69c25de43055c55e1d3b3dc7672404638395896b1d658e49ba8e7d07e21b4eb",
+        "lcov_sha256": "d594bf964b4af6387903823dc42952e45a85a164dfcd28facaed53989e1d0ca2",
+        "result": "After admission one header read, one failed resize, no delivery, one disconnect and a released slot. One 22-byte pre-session error with flag 255, length one, reserved sequence, valid UTC and status 14. The initial channel is a fixture."
+      }
+    },
+    {
+      "id": "TR-AES-GCM",
+      "label": "Transport AES-GCM",
+      "stage": "PA-04",
+      "source_commit": "7df0a507b669a5bd8f110dd89dedf419875d1dd3",
+      "workflow": ".github/workflows/satp-transport.yml",
+      "profile": "AES-GCM",
+      "run_id": 52442559122,
+      "job_id": 162228951731,
+      "run_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52442559122",
+      "job_url": "https://github.com/QRCS-CORP/SATP/actions/runs/52442559122/job/162228951731",
+      "attempt": 1,
+      "github_conclusion": "success",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "artifact": {
+        "id": 18110869753,
+        "name": "SATP-transport-AES-GCM-52442559122-1",
+        "size_bytes": 203215,
+        "sha256": "386f3524f3d46bd3dc6265987ad3e3ba38bcd51467430dbdc91ba8917428b48f",
+        "expires_at": "2027-01-28T03:39:09Z",
+        "crc_verified": true,
+        "available_at_review": true,
+        "payload_files_verified": 13
+      },
+      "observations": {
+        "platform": "Ubuntu 24.04 x86_64",
+        "compiler": "Clang 18.1.3",
+        "isa": "SCALAR",
+        "mode": "isolated transport",
+        "verified_ids": [
+          "SATP-TR-01",
+          "SATP-TR-02"
+        ],
+        "properties": [
+          "R-02-SOURCE",
+          "R-05-FAIL",
+          "R-05-COVERAGE"
+        ],
+        "sanitizers": [
+          "ASan",
+          "UBSan",
+          "LSan"
+        ],
+        "reported_sanitizer_findings": 0,
+        "binary_sha256": "6df86e060e40efe12807bd733ff3162d50b7a444ea3804a467bb45d6e9c72e34",
+        "result_log_sha256": "fd774409dcf4e9da63761878276ae3fd5989516d14d27c8c1be0fe86d2065d35",
+        "export_sha256": "7f0ff06eabea145876a9020a31770098c08e0812e9223052d14193fbefc1b31f",
+        "lcov_sha256": "6bd59edf2d05b5c93bdfd8af67a7fddc662eab0567d59a8b34ae84b7b0dfdd36",
+        "result": "After admission one header read, one failed resize, no delivery, one disconnect and a released slot. One 22-byte pre-session error with flag 255, length one, reserved sequence, valid UTC and status 14. The initial channel is a fixture."
+      }
     }
   ],
   "coverage_reconciliation": {
@@ -2337,6 +2467,11 @@
   },
   "remaining_acceptance": [
     {
+      "id": "TR-03",
+      "status": "open",
+      "scope": "TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close."
+    },
+    {
       "id": "R-06",
       "status": "deferred",
       "scope": "Commercial SDK qualification and private execution remain deferred."
@@ -2356,20 +2491,24 @@
     "conformance": "../Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md",
     "integrity_manifest": "SHA256SUMS",
     "campaign_register": "campaign.json",
-    "register_digest": "Residual/campaign.sha256"
+    "register_digest": "Residual/campaign.sha256",
+    "transport_reconciliation": "Residual/transport_coverage.py",
+    "transport_fixture": "Residual/transport_regression.c"
   },
   "pa05": {
-    "new_product_tests": 0,
-    "new_hosted_dispatches": 0,
-    "change_scope": "Final documentation, assurance registers and checksums only.",
-    "prior_catalogue_commit": "d4cfae7860c5fffbbfc4d6baab92abe67113f692",
-    "prior_catalogue_sha256": "454abe17593a506c8179c864a9fedf49c2a6b594f362b75869babb06897fbadc",
+    "new_product_tests": 2,
+    "new_hosted_dispatches": 1,
+    "change_scope": "Server receive allocation, pre-session error encoding, targeted regression and evidence reconciliation.",
+    "prior_catalogue_commit": "391c333385f197dfcf42281d9df176c64f796324",
+    "prior_catalogue_sha256": "10a2e2f9c57721f7ed4c30dfc89f2011b73f36d8ebb710b1232068518b728b99",
     "public_execution": "complete",
-    "public_evidence": "accepted",
-    "full_qualification_blockers": [],
+    "public_evidence": "scoped_accepted",
+    "full_qualification_blockers": [
+      "TR-03"
+    ],
     "waivers": []
   },
-  "source_tree": "fdfe5da49403569786795ebb062c879f053ac529",
+  "source_tree": "a05f9d773ee7fd716f95695d1b1a16b59102564f",
   "revision_2_model_commit": "628d58d53b8a7df91540fe116d34231143ee536e",
   "public_execution": "complete",
   "publication": "complete",
@@ -2406,7 +2545,7 @@
     }
   ],
   "current_coverage": {
-    "basis": "Conservative cumulative Linux scalar evidence, six production files. See campaign.json coverage and coverage_method for the prior masks, mapped coordinates and added outcomes.",
+    "basis": "Cumulative Linux scalar measurement across six production units. See campaign.json transport_review.coverage for the post-repair calculation. The original coverage_reconciliation and campaign.coverage are earlier inputs.",
     "minimum_percent": {
       "lines": 95,
       "branches": 90
@@ -2414,31 +2553,29 @@
     "profiles": {
       "RCS": {
         "lines": {
-          "covered": 2234,
-          "count": 2350,
-          "percent": 95.06
+          "covered": 2225,
+          "count": 2341,
+          "percent": 95.04
         },
         "branches": {
-          "covered": 788,
-          "count": 870,
-          "percent": 90.57
+          "covered": 784,
+          "count": 866,
+          "percent": 90.53
         },
-        "decision": "met",
-        "additional_branch_outcomes": 15
+        "decision": "met"
       },
       "AES-GCM": {
         "lines": {
-          "covered": 2285,
-          "count": 2401,
-          "percent": 95.17
+          "covered": 2276,
+          "count": 2392,
+          "percent": 95.15
         },
         "branches": {
-          "covered": 813,
-          "count": 896,
-          "percent": 90.74
+          "covered": 809,
+          "count": 892,
+          "percent": 90.7
         },
-        "decision": "met",
-        "additional_branch_outcomes": 15
+        "decision": "met"
       }
     }
   },
@@ -2451,7 +2588,7 @@
     {
       "id": "R-02",
       "status": "scoped_accepted",
-      "scope": "99 definitions and ten headers reviewed. RX-TERM verified on both roles and ciphers."
+      "scope": "99 definitions and ten headers reviewed. Both approved transport repairs verified. TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close."
     },
     {
       "id": "R-03",
@@ -2466,7 +2603,7 @@
     {
       "id": "R-05",
       "status": "scoped_accepted",
-      "scope": "Runtime, failure handling, coverage, concurrent sessions, platforms and separately implemented client against native server verified."
+      "scope": "Original platform and interoperability evidence retained at its own revisions. Two new scalar Linux jobs passed the two targeted contracts. TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close."
     },
     {
       "id": "R-06",
@@ -2478,5 +2615,6 @@
       "status": "deployment_specific",
       "scope": "Deployment operators own custody, trusted monotonic state, recovery, admission and revocation evidence."
     }
-  ]
+  ],
+  "core_tree": "1cb5b11874879b8afcdd38e8ff979d3e27594bca"
 }

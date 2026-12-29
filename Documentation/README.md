@@ -1,13 +1,7 @@
-# SATP public protocol documentation
+# SATP protocol documentation
 
-This directory contains original, author-supplied research documents alongside the implementation-conformance addendum produced during the SATP-02/SATP-11 review.
+Use the [revision-2 specification](../docs/pdf/satp_specification.pdf) with the [implementation addendum](IMPLEMENTATION_CONFORMANCE_ADDENDUM.md) for the native wire and lifecycle contracts. Both peers select the same cipher and handshake revision. The [formal manuscript](../docs/pdf/satp_formal.pdf) analyzes the RCS-256 reference profile. The [assurance catalogue](../Assurance/index.json) records AES-GCM measurements separately.
 
-- `SATP Technical Specification.docx`: source design and wire-format description.
-- `SATP Executive Summary.docx`: introductory protocol literature.
-- `SATP Technology Integration.docx`: integration background.
-- `SATP Formal.tex`: author-supplied formal-analysis manuscript; publication/peer-review acceptance has not been established.
-- `IMPLEMENTATION_CONFORMANCE_ADDENDUM.md`: source/current-implementation differences and outstanding proof conditions.
+The authoring sources are [SATP Technical Specification.docx](SATP%20Technical%20Specification.docx) and [SATP Formal.tex](SATP%20Formal.tex). The [executive summary](SATP%20Executive%20Summary.docx) and [integration guide](SATP%20Technology%20Integration.docx) supply background.
 
-The **current `Source/SATP/*.h` headers** define implemented API capacities, status behavior and profile choices. Claims about absolute forward secrecy, under-one-millisecond latency or embedded minimum footprints are not independently established by this public release. Reconcile documentation before citing such claims as qualified results.
-
-The separate private SATPE project contains the enterprise SDK operational manual and its provider-specific qualification material.
+The [native headers](../Source/SATP/) specify capacities and lifetimes. The native client borrows the selected credential. Applications must reserve each leaf durably before use and implement recovery outside the core. See [acceptance conditions](../Assurance/RELEASE_GATES.md) for the boundaries on deployment and reliance on QSC.
