@@ -2,7 +2,7 @@
 
 QRCS Corporation · 28 December 2026 · Handshake revision 2
 
-This engineering record maps the [technical specification](../docs/pdf/satp_specification.pdf) and [formal manuscript](../docs/pdf/satp_formal.pdf) to the public [native source](https://github.com/QRCS-CORP/SATP/commit/7df0a507b669a5bd8f110dd89dedf419875d1dd3). The [campaign register](../Assurance/campaign.json) identifies the exact source documents and PDFs by Git blob. For the public native profiles, QRCS adopts QRCS-SATP-TS revision 2 with the record rules below. These rules govern the interpretation of Annex D.1.3 and the *Failure Paths* passage of the accompanying analysis. The manuscript supplies the analytical argument. The specification and this addendum define interoperable behavior.
+This engineering record maps the [technical specification](../docs/pdf/satp_specification.pdf) and [formal manuscript](../docs/pdf/satp_formal.pdf) to the public [native source](https://github.com/QRCS-CORP/SATP/commit/ead4c6709e3c99b7ffe7dd37aa81197d0a29fb86). The [campaign register](../Assurance/campaign.json) identifies the exact source documents and PDFs by Git blob. For the public native profiles, QRCS adopts QRCS-SATP-TS revision 2 with the record rules below. These rules govern the interpretation of Annex D.1.3 and the *Failure Paths* passage of the accompanying analysis. The manuscript supplies the analytical argument. The specification and this addendum define interoperable behavior.
 
 ## Supplied source documents
 
@@ -53,6 +53,8 @@ The following rules apply to both cipher profiles. The revised specification cov
 The relevant definitions are in [satp.c](../Source/SATP/satp.c), [client.c](../Source/SATP/client.c) and [server.c](../Source/SATP/server.c). RXC and RXS exercised a rejected sequence followed by a failed error transform on each cipher profile. The receiver stops plaintext delivery. The optional server disconnect callback still runs before slot release. The client sender must return cooperatively before its owner can join the worker and release the connection.
 
 A failed server receive-buffer resize ends the worker before any further read. The [transport regression](../Assurance/Residual/transport_regression.c) checks the read count, delivery count, disconnect and slot release. A second case checks the entire pre-session error frame for both profiles.
+
+After an unsuccessful application authentication request or response, the native client automatically closes the transport and disposes the connection without issuing a close notification. The [TR-03 fixture](../Assurance/Residual/cleanup_regression.c) measures failed request transforms and incomplete request writes through both IPv4 and IPv6 client entry points, on both cipher profiles. The reserved transmit sequence is retained until disposal. There is no subsequent record attempt.
 
 ## SATP handshake revision 2
 

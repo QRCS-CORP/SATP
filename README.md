@@ -34,9 +34,9 @@ The earlier [integrated engineering qualification](Assurance/QPA-SATP-04.md) pas
 
 ## Public assurance
 
-The [SATP assurance review](Assurance/README.md) covers 99 native definitions, ten headers and 40 measured jobs. Both profiles passed the [targeted transport checks](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) and met the cumulative 95% line and 90% branch thresholds. The [catalogue](Assurance/index.json) records the revision behind each result.
+The [SATP assurance review](Assurance/README.md) covers 99 native definitions, ten headers and 42 measured jobs. Both profiles passed the [targeted transport checks](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) and the [cleanup checks](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266). Both met the cumulative 95% line and 90% branch thresholds. The [catalogue](Assurance/index.json) records the revision behind each result.
 
-The [acceptance decision](Assurance/RELEASE_GATES.md) documents conditional reliance on RCS-256 and SCB. TR-03 remains open. The client requests a close notification after unsuccessful application authentication. The existing test verifies only an explicit silent close.
+Public qualification is accepted for the measured native configurations. The [acceptance decision](Assurance/RELEASE_GATES.md) documents conditional reliance on RCS-256 and SCB and the remaining deployment obligations.
 
 ## Security and operating boundaries
 
