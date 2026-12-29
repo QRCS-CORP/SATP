@@ -90,14 +90,14 @@ typedef struct client_receiver_state
 	void (*callback)(satp_connection_state*, const uint8_t*, size_t); /*!< Borrowed callback; connection, bytes and length are valid during invocation only. */
 } client_receiver_state; /*!< Client receiver context type. */
 
-/*!
- * \brief Close and dispose the client connection.
- * \param prcv Owner of the connection; call only after the receiving worker has stopped.
+/*! \brief Close and dispose the client connection.
+ * \param prcv Exclusive owner of the connection after any receive worker has stopped.
+ * \param notify False on authentication failure to prevent another record on the failed session.
  */
-static void client_connection_dispose(client_receiver_state* prcv)
+static void client_connection_dispose(client_receiver_state* prcv, bool notify)
 {
 	/* The caller owns final socket closure after receiver completion. */
-	satp_connection_close(prcv->pcns, satp_error_none, true);
+	satp_connection_close(prcv->pcns, satp_error_none, notify);
 
 	/* dispose of resources */
 	satp_connection_dispose(prcv->pcns);
@@ -484,7 +484,7 @@ satp_errors satp_client_connect_ipv4(satp_device_key* ckey,
 					err = satp_error_connection_failure;
 				}
 
-				client_connection_dispose(prcv);
+				client_connection_dispose(prcv, err != satp_error_authentication_failure);
 			}
 			else
 			{
@@ -648,7 +648,7 @@ satp_errors satp_client_connect_ipv6(satp_device_key* ckey,
 					err = satp_error_connection_failure;
 				}
 
-				client_connection_dispose(prcv);
+				client_connection_dispose(prcv, err != satp_error_authentication_failure);
 			}
 			else
 			{

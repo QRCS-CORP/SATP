@@ -4,7 +4,7 @@
   "standard": "QRCS-PSAAS-1.1",
   "date": "2026-12-28",
   "repository": "QRCS-CORP/SATP",
-  "stage": "PA-05",
+  "stage": "PA-04",
   "freeze": "FROZEN_RESULTS_RECONCILED",
   "stage_status": {
     "PA-01": "retained",
@@ -3139,7 +3139,7 @@
     }
   ],
   "execution_policy": {
-    "dispatch": "The original execution register and the supplemental transport pair are locked. No measured workload is eligible for replay.",
+    "dispatch": "The 40 measured jobs remain locked. This freeze authorizes only the two new TR-03 jobs.",
     "budget": "Frozen planning ceiling of 350 aggregate runner minutes and six concurrent qualification jobs. Initial matrix of 18 plus one selector. Two additional single-ID selectors following host refusal, one unassigned macOS cancellation and one targeted allocation. No private or paid runners requested.",
     "retention": "GitHub uploads expire after 30 days. Original archives retained separately by numeric artifact ID with SHA-256, ZIP CRC and internal checksum verification.",
     "hosted_limits": "Hosted labels checked against actions/runner-images. Actual CPU, queue availability, tool image and job limits require hosted confirmation. Unavailable ISA, control failure, proof warning, timeout or missing evidence blocks corresponding acceptance.",
@@ -3611,5 +3611,77 @@
     "total_archives": 42,
     "total_bytes": 3385257,
     "total_payload_digests": 249
+  },
+  "cleanup_review": {
+    "date": "2026-12-28",
+    "status": "prepared",
+    "reviewed_public_commit": "7bf82ce41c7ba6e70f73c3d47475462e8912f866",
+    "source_tree": "739abaa730418e93eddbfd0052b1ce4aaf2a5fcd",
+    "core_tree": "ab59d90b7439eb451d5ff432dd0ae46b49e7b725",
+    "qsc_revision": "4889ff080750cbbe490b18253040201a38863736",
+    "workflow": ".github/workflows/satp-cleanup.yml",
+    "inputs_sha256": {
+      ".github/workflows/satp-cleanup.yml": "d23b2b2790f2cdbd8fd2be19a04841956bc23f3f4e94417ba53cf94d5af1d5c6",
+      "Source/Test/CMakeLists.txt": "5bfb24cc11aaa30e763ca4188513ab8d42fa2323604e50ce26b21cbf1852e4a7",
+      "Assurance/Residual/cleanup_regression.c": "aae78bdb03b80e36cf3f4bc227a1d22eafe7dd31b5e9882873a3ca6f56de4ed5"
+    },
+    "scope": "Only TR-03, four new automatic client cleanup cases for each public Linux scalar cipher profile. Preserve all 40 previously measured jobs. No private execution.",
+    "properties": [
+      "R-02-SOURCE",
+      "R-05-FAIL",
+      "R-05-COVERAGE"
+    ],
+    "finding": {
+      "id": "TR-03",
+      "severity": "medium",
+      "subject": "Automatic client authentication cleanup",
+      "status": "corrected_pending_execution",
+      "acceptance": "One failed request transform or one incomplete request write, followed by exactly one silent close, retained sequence, disposal, peer EOF, no further transform or send and no application callback, through each IPv4 and IPv6 entry point."
+    },
+    "coverage_method": "Retain all previous misses and prior branch outcomes on unchanged coordinates. Require new LLVM 18 observations at the three changed lines, then union matched branch outcomes. Maintain at least 95% line and 90% branch coverage.",
+    "local_preflight": "GCC 14.2 Linux scalar, both cipher builds linked with no diagnostics. No local executions.",
+    "authorization": "Repository owner instructed implementation, public targeted regression and publication of TR-03 on both cores.",
+    "jobs": [
+      {
+        "id": "TR03-RCS",
+        "profile": "RCS",
+        "runner": "ubuntu-24.04",
+        "compiler": "clang-18",
+        "isa": "SCALAR",
+        "test_ids": [
+          "SATP-TR-03-V4-TRANSFORM",
+          "SATP-TR-03-V4-WRITE",
+          "SATP-TR-03-V6-TRANSFORM",
+          "SATP-TR-03-V6-WRITE"
+        ],
+        "tooling": "ASan, UBSan, leak detection, LLVM coverage",
+        "command": "timeout 60 build/cleanup",
+        "expected": "Four named passes in order, and no sanitizer reports. Verify coverage separately against the retained exports.",
+        "timeout_minutes": 12,
+        "artifact": "SATP-cleanup-RCS-<run_id>-<attempt>",
+        "artifact_path": "evidence/",
+        "execution_status": "planned"
+      },
+      {
+        "id": "TR03-AES-GCM",
+        "profile": "AES-GCM",
+        "runner": "ubuntu-24.04",
+        "compiler": "clang-18",
+        "isa": "SCALAR",
+        "test_ids": [
+          "SATP-TR-03-V4-TRANSFORM",
+          "SATP-TR-03-V4-WRITE",
+          "SATP-TR-03-V6-TRANSFORM",
+          "SATP-TR-03-V6-WRITE"
+        ],
+        "tooling": "ASan, UBSan, leak detection, LLVM coverage",
+        "command": "timeout 60 build/cleanup",
+        "expected": "Four named passes in order, and no sanitizer reports. Verify coverage separately against the retained exports.",
+        "timeout_minutes": 12,
+        "artifact": "SATP-cleanup-AES-GCM-<run_id>-<attempt>",
+        "artifact_path": "evidence/",
+        "execution_status": "planned"
+      }
+    ]
   }
 }
