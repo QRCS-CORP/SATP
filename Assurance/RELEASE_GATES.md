@@ -1,6 +1,8 @@
 # SATP public acceptance decision
 
-QRCS Corporation · 28 December 2026 · QRCS-PSAAS-1.1 · PA-05
+QRCS Corporation · PA-05 results of 28 December 2026 · QRCS-PSAAS-1.1
+
+**Engineering audit closed under scoped acceptance on 30 December 2026.** The [reference decision](#retained-rcs-reference-evidence) records the retained evidence supporting R-04. No source, testing or acceptance thresholds changed.
 
 **Public qualification accepted for the measured native C configurations.** All 42 job records have acceptance dispositions. The earlier two transport jobs passed four group executions. Both [TR-03 jobs](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266) passed all eight additional group executions. The [campaign register](campaign.json) identifies the [final measured source](https://github.com/QRCS-CORP/SATP/commit/ead4c6709e3c99b7ffe7dd37aa81197d0a29fb86) and exact dependency pin.
 
@@ -47,6 +49,14 @@ The two archived Clang reports contain the same ten QSC findings per profile. Ni
 | Linux x64, GCC 14 | AVX2-AESNI and AVX512-VAES peer jobs establish the measured integrations. The [QSC profile matrix](https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/results.json) supplies backend-specific reference results. |
 | Windows x64, MSVC | Scalar peer jobs and historical scalar component comparisons. |
 | macOS Intel and ARM64, Apple Clang | Native peer jobs establish interoperability. Linux ARM results carry no Apple binary or timing claim. |
+
+### Retained RCS reference evidence
+
+On 30 December, QRCS credited the [independent Python comparisons](https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/Tests/QSA-RCS-FUNC-003.json) and [RCS-256 known answers](https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/Tests/QSA-RCS-FUNC-001.json) under `QSA-RCS-CL-FUNC`. The [QSC report](https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/README.md) identifies the independent fixture generator. All 59 selected files at the [RCS baseline](https://github.com/QRCS-CORP/QSC/commit/6b9f223b84b0614557d4051892786a0fcdbaa914) match the [SATP dependency pin](https://github.com/QRCS-CORP/QSC/commit/4889ff080750cbbe490b18253040201a38863736). Credit covers the authenticated RCS-256 functional contract with 14 rounds and full-round KMAC.
+
+The [component matrix](https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/results.json) counts 2,912 reference comparisons across 26 profiles, both key widths and both round settings. For each test ID, 52 current observations cover release and sanitizer builds. Six superseded observations per ID are excluded. The 13 default-round profiles account for 26 passing observations per ID and share one fixture digest. The comparison record combines both widths. The SATP catalogue still counts 42 jobs.
+
+The [campaign register](campaign.json) lists the 13 artifact IDs and fixture digest under `qsc_inheritance.evidence_basis.RCS.reference_reconciliation`. Each result preserves its flags and binary digests. For example, the [GCC AES-NI record](https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/Executions/16561115724/results.json) uses `-mno-avx`. It supports the component comparison only. SATP's AVX2 integration relies on its own job record. This reconciliation grants no target timing, binary equivalence or wider design approval.
 
 ### RCS design boundary
 

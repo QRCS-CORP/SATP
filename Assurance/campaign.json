@@ -25,7 +25,7 @@
   },
   "register_references": {
     "catalogue": "Assurance/index.json",
-    "catalogue_sha256": "e390c5338e30adf1cbcb433804196e11d9482890eced0524202ca3d6d1848e9c",
+    "catalogue_sha256": "488cfcea63175f122da5e5c52fdf1f0992c1ac8afb865f9d683640177cd93f1d",
     "publication": "Assurance/RELEASE_GATES.md",
     "qsc_catalogue": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/index.json",
     "documentation": {
@@ -36,7 +36,7 @@
     },
     "prior_findings": "Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md and Assurance/README.md",
     "normative_addendum_sha256": "6d6a6f39b6982155fef472000fca504b93c98274e071cf46841c87a51d732cca",
-    "dependency_decision_sha256": "36fe156601becebfaa10b7c83b88875c850b529505d24819202742e5fab2e64b"
+    "dependency_decision_sha256": "2e36f0de04f0ee7d28cbf7730899c7b417c096486708500764921cd921b4ebd2"
   },
   "reuse": {
     "accepted_jobs": [
@@ -1615,7 +1615,63 @@
         "record": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/claims.json",
         "inheritance": "partial",
         "use": "QSA-RCS-CL-FUNC, authenticated RCS-256 default 14 rounds and full-round KMAC.",
-        "held": "QSA-RCS-CL-DESIGN"
+        "held": "QSA-RCS-CL-DESIGN",
+        "reference_reconciliation": {
+          "date": "2026-12-30",
+          "decision": "accepted_for_matching_functional_contracts",
+          "claim": "QSA-RCS-CL-FUNC",
+          "claim_status": "reviewed_scoped",
+          "dependency_pin": "4889ff080750cbbe490b18253040201a38863736",
+          "identity": "All 59 selected Source/QSC blobs match the RCS source_commit. Compare the first column of qsc_inheritance.files.",
+          "component_report": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/README.md",
+          "matrix": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/results.json",
+          "known_answer": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/Tests/QSA-RCS-FUNC-001.json",
+          "reference": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/Tests/QSA-RCS-FUNC-003.json",
+          "origin": "Independent Python fixtures and RCS-256 known answers retained by QSC. Credit authenticated RCS-256 with default 14 rounds and full-round KMAC only.",
+          "denominator": {
+            "component_reference_records": 2912,
+            "component_profiles": 26,
+            "component_modes": [
+              "release",
+              "sanitizer"
+            ],
+            "aggregate_scope": "Both key widths and default and extended rounds. Reused fixtures recur across builds. No SATP jobs added.",
+            "current_rows_per_test_id": 52,
+            "excluded_superseded_rows_per_test_id": 6,
+            "default_profiles": 13,
+            "default_rows_per_test_id": 26,
+            "default_result": "All selected observations report pass for each test ID. The independent comparison covers both widths. No width-specific count is inferred."
+          },
+          "provenance": {
+            "run": "https://github.com/QRCS-CORP/QSC/actions/runs/48855734450",
+            "attempt": 1,
+            "harness_commit": "1c1ec1242e9d82b0bfb399e859e388c0bfa2e985",
+            "fixture": "fixtures.bin",
+            "fixture_sha256": "657990931886785e28b92fb8a68d118fcb1ac9c049a21ef94eaab1cccd9c1095",
+            "result_template": "https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance/Components/RCS/Results/Executions/{artifact_id}/results.json",
+            "locators": "commands contains the recorded ISA flags and fixture generation. results gives the mode and binary digest. artifacts identifies the shared fixture.",
+            "default_artifacts_by_compiler_and_backend": {
+              "clang/aesni": 16561565077,
+              "clang/arm": 16561450118,
+              "clang/arm-preconvert": 16559574128,
+              "clang/scalar": 16559714082,
+              "clang/vaes256": 16560471288,
+              "clang/vaes512": 16559649211,
+              "gcc/aesni": 16561115724,
+              "gcc/arm": 16559719079,
+              "gcc/arm-preconvert": 16560318102,
+              "gcc/scalar": 16561275625,
+              "gcc/vaes256": 16559694188,
+              "gcc/vaes512": 16561250710,
+              "msvc/scalar": 16560038427
+            }
+          },
+          "limits": [
+            "Source-level functional agreement only. SATP execution remains tied to the jobs in index.json.",
+            "No inference of matching optimized binaries, timing, Apple targets, wrapper qualification or independent commercial review.",
+            "QSA-RCS-CL-DESIGN remains held. R-04 retains the existing composition conditions."
+          ]
+        }
       },
       "SCB": {
         "source_commit": "8d2ed568276a8009cf4bea8181640ee149c71a46",
@@ -3969,5 +4025,16 @@
     },
     "shared_profile_blob": "e06d9b4e24b07c4b1558fbc3db9beee219556df1",
     "core_comparison": "Both editions share the entire native tree and common profile settings. Only the public project was tested."
+  },
+  "engineering_closeout": {
+    "date": "2026-12-30",
+    "status": "closed_scoped_engineering_acceptance",
+    "basis": "QRCS owner authorized engineering closure from retained evidence. PA-05 remains the measured baseline.",
+    "scope": "Public SATP native C in the recorded configurations. R-04 remains conditional for RCS-256 and SCB.",
+    "additional_jobs": 0,
+    "source_changes": 0,
+    "tests_run": 0,
+    "waivers": [],
+    "details": "index.json#/engineering_closeout"
   }
 }

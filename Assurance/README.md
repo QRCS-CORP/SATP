@@ -1,6 +1,8 @@
 # SATP public protocol assurance
 
-QRCS Corporation · 28 December 2026 · QRCS-PSAAS-1.1
+QRCS Corporation · 30 December 2026 · QRCS-PSAAS-1.1
+
+**Engineering audit closed under scoped acceptance.** The [RCS reference reconciliation](RELEASE_GATES.md#retained-rcs-reference-evidence) confirms the applicable QSC functional evidence. The 28 December results, source and qualification boundaries are unchanged. No tests ran during closeout.
 
 **Public qualification accepted under QRCS-PSAAS-1.1 for the measured native C configurations.** Both RCS-256 and AES-256-GCM passed the [transport regression](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) and the [automatic client cleanup regression](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266). The final native source meets both cumulative coverage targets. All three findings TR-01, TR-02 and TR-03 are remediated. The review reconciles 42 measured jobs across eleven runs, and all mandatory public acceptance conditions are resolved within the recorded scope.
 

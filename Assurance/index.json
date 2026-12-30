@@ -2722,5 +2722,25 @@
       "scope": "Deployment operators own custody, trusted monotonic state, recovery, admission and revocation evidence."
     }
   ],
-  "core_tree": "ab59d90b7439eb451d5ff432dd0ae46b49e7b725"
+  "core_tree": "ab59d90b7439eb451d5ff432dd0ae46b49e7b725",
+  "engineering_closeout": {
+    "date": "2026-12-30",
+    "status": "closed_scoped_engineering_acceptance",
+    "basis": "QRCS owner authorized engineering closure from retained evidence. PA-05 remains the measured baseline.",
+    "scope": "Public SATP native C in the recorded configurations. R-04 remains conditional for RCS-256 and SCB.",
+    "prior_publication": {
+      "commit": "c424a56ae445417e9215d48d9eab90358f5d3290",
+      "catalogue_sha256": "e390c5338e30adf1cbcb433804196e11d9482890eced0524202ca3d6d1848e9c",
+      "campaign_sha256": "635b4d9b690d82885979e949a95a418ce5da84d8d254df7eb4a5edc8c8fc191c"
+    },
+    "rcs_reference": "campaign.json#/qsc_inheritance/evidence_basis/RCS/reference_reconciliation",
+    "retained_jobs": 42,
+    "additional_jobs": 0,
+    "tests_run": 0,
+    "repeated_tests": 0,
+    "source_changes": 0,
+    "waivers": [],
+    "commercial_interfaces": "R-06 deferred",
+    "deployment": "R-07 deployment-specific"
+  }
 }
