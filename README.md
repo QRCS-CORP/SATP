@@ -1,56 +1,50 @@
 # SATP | Symmetric Authenticated Tunneling Protocol
 
-**Public protocol library and research/evaluation qualification.** This repository is the public SATP proof-of-concept distribution. The private commercial SATPE SDK is maintained separately.
+SATP is a native C library for establishing authenticated, encrypted sessions with pre-provisioned symmetric credentials. It provides the client and server protocol functions, record handling, connection management and logging.
 
-SATP uses pre-provisioned symmetric credentials for authenticated encrypted sessions. The native library includes the client and server **protocol functions**, key establishment, packet handling, connection management and logging; it does **not** include interactive Client/Server demonstration applications, commercial credential storage providers, a stable foreign-language ABI or SDK wrappers.
+**QRCS accepted public qualification for both measured cipher profiles on 28 December 2026 and closed the engineering audit on 30 December.** Both profiles passed the [transport regressions](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) and [automatic client cleanup checks](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266). The server stopped after a failed buffer resize, the client encoded the expected pre-session error and unsuccessful authentication ended without another record attempt.
 
-## Repository layout
+| Native profile | Line coverage, lower bound | Branch coverage |
+|---|---:|---:|
+| RCS-256 | 95.04% | 90.76% |
+| AES-256-GCM | 95.15% | 90.92% |
 
-| Path | Purpose |
-|---|---|
-| `Source/SATP/` | Native SATP core C library (including client/server protocol functions). |
-| `Source/Test/` | Native regression harness and optional live loopback suite. |
-| `Source/Assurance/` | Core-only framing, RCS source-vector and optional independent AES-GCM reference checks. |
-| `Source/SATP.sln` | Visual Studio solution with SATP library, SATPTest and external QSC only. |
-| `Documentation/` | Technical specification, summary, integration document, formal-analysis manuscript and current implementation addendum. |
-| `Assurance/` | Public assurance runbooks, execution evidence and deployment acceptance criteria. |
-| `License.txt` | QRCS-PREL 1.0 (evaluation only; no commercial/production rights). |
+These cumulative Linux scalar results cover all six production C files. Both meet the 95% line and 90% branch targets. The [assurance review](Assurance/README.md) traces the results to 99 reviewed definitions, ten headers and 42 measured jobs. The [acceptance decision](Assurance/RELEASE_GATES.md) records the revision-2 contract and conditional reliance on RCS-256 and SCB for the measured configurations. The [evidence catalogue](Assurance/index.json) identifies the revision behind each result.
 
-The native protocol `Source/SATP/client.c` and `Source/SATP/server.c` remain part of the library. The excluded `Source/Client/appclt.c` and `Source/Server/appsrv.c` were **interactive demonstration applications**, not the protocol implementation.
+## How the tunnel works
 
-## Build and test
+Both peers must use handshake revision 2 and the same compile-time cipher profile. RCS is the default. AES-GCM uses a different wire profile. Upgrade both endpoints together. There is no automatic fallback.
 
-Supply the **external pinned QSC source** containing `qsccommon.h`, revision [`4889ff0`](https://github.com/QRCS-CORP/QSC/commit/4889ff080750cbbe490b18253040201a38863736) used by the public hosted qualification. Do not mix QSC versions or ISA/profile settings within a build.
+Revision 2 binds the version, cipher, full key identity and a fresh 32-byte contribution from each peer to key derivation and confirmation. The application decides whether to admit a peer after channel confirmation.
+
+Each device credential has 1,024 single-use leaves. Reserve each leaf before use. Protect credential storage and maintain a trusted monotonic counter independently of that storage. The application owns provisioning, restart recovery, revocation and key erasure. Protection after compromise depends on the secrets exposed and the state retained.
+
+## Build the native library
+
+Use CMake 3.20 or later, a C11 compiler and an external QSC checkout. The measured builds used [QSC 4889ff0](https://github.com/QRCS-CORP/QSC/commit/4889ff080750cbbe490b18253040201a38863736). Set `QSC_ROOT` to the directory containing `qsccommon.h`. From the repository root with Ninja installed, build the default profile as follows.
 
 ```sh
 cmake -S . -B build/rcs -G Ninja -DQSC_ROOT=/absolute/path/to/QSC/Source/QSC -DSATP_CIPHER=RCS -DCMAKE_BUILD_TYPE=Release
 cmake --build build/rcs --parallel
-ctest --test-dir build/rcs --output-on-failure --no-tests=error
 ```
 
-Build the alternate protocol profile in a separate directory with `-DSATP_CIPHER=AES-GCM`. The default is RCS. For accelerated evaluation, select `-DSATP_ISA=AVX2-AESNI` or `-DSATP_ISA=AVX512-VAES` with a compatible x64 CPU and matching QSC settings. On Windows, the supported Visual Studio 2022 layout is a sibling QSC checkout with native sources at `../QSC/Source/QSC`. Run `msbuild Source/SATP.sln /m /p:Configuration=Release /p:Platform=x64 /p:SATPCipher=RCS` or use `/p:SATPCipher=AES-GCM`; profile-specific output is under `build/msvc/x64/Release/`. CMake also supports Windows/MSVC. For a standalone Source entry, configure with `cmake -S Source` and the same QSC and cipher arguments. See [Assurance](Assurance/README.md) for executed tests and reproduction instructions.
+For AES-GCM, use `-DSATP_CIPHER=AES-GCM` and a separate directory such as `build/aes-gcm`. The standalone CMake entry point uses `-S Source`. Select `-DSATP_ISA=AVX2-AESNI` or `-DSATP_ISA=AVX512-VAES` only on compatible x64 hosts. Match the QSC revision and instruction set throughout each build.
 
-The earlier [integrated engineering qualification](Assurance/QPA-SATP-04.md) passed four Windows/MSVC and Linux/GCC profiles covering both ciphers, the root and standalone Source CMake test entry points, and the Windows native Visual Studio solution. Six Linux scalar and accelerated configurations passed direct native execution. See [Assurance](Assurance/README.md) for test coverage and reproduction, and the [hosted workflow](https://github.com/QRCS-CORP/SATP/actions/workflows/build.yml) for engineering build execution.
+On Windows, place the QSC checkout alongside SATP at `../QSC/Source/QSC`. From a Visual Studio 2022 developer shell, build the [native solution](Source/SATP.sln) with the following command.
 
-## Public assurance
+```powershell
+msbuild Source/SATP.sln /m /p:Configuration=Release /p:Platform=x64 /p:SATPCipher=RCS
+```
 
-The [SATP assurance review](Assurance/README.md) covers 99 native definitions, ten headers and 42 measured jobs. Both profiles passed the [targeted transport checks](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) and the [cleanup checks](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266). Both met the cumulative 95% line and 90% branch thresholds. The [catalogue](Assurance/index.json) records the revision behind each result.
+Use `/p:SATPCipher=AES-GCM` for the other profile. The solution writes profile-specific output under `build/msvc/x64/Release/`. CMake also supports MSVC.
 
-Public qualification is accepted for the measured native configurations. The [acceptance decision](Assurance/RELEASE_GATES.md) documents conditional reliance on RCS-256 and SCB and the remaining deployment obligations.
+## Integration and evaluation
 
-## Security and operating boundaries
+- Start with the [protocol summary](docs/pdf/satp_summary.pdf), [specification](docs/pdf/satp_specification.pdf) and [implementation addendum](Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md). The [formal manuscript](docs/pdf/satp_formal.pdf) addresses RCS-256.
+- The [native library](Source/SATP/) exposes client and server functions for embedding in an application. The public distribution excludes interactive demonstration programs, credential storage providers and language bindings.
+- The [regression guide](Source/Test/README.md) describes the native harness. For a local evaluation of the build above, the command is `ctest --test-dir build/rcs --output-on-failure --no-tests=error`. The optional [live loopback suite](Source/Test/Live/README.md) binds a fixed port and requires an isolated host.
+- The [engineering build record](Assurance/QPA-SATP-04.md) covers earlier Windows and Linux configurations. See the [documentation index](Documentation/README.md) for integration material and the [assurance runbook](Assurance/Runners/README.md) for measurement methods.
 
-- Device credentials contain 1,024 consumable leaves. Operational rollback protection requires an independently protected, monotonic counter and secure storage outside the public core.
-- Credential lifetime, provisioning, compromise scope and key erasure are deployment-dependent. Do not interpret single-use leaves as unconditional perfect forward secrecy.
-- SATP channel establishment and application authorization are distinct.
-- RCS and AES-GCM are compile-time wire profiles; both peers must use the same cipher profile and handshake revision 2. Revision 2 requires a coordinated endpoint upgrade; no downgrade or fallback is provided.
-- The optional live loopback test binds the protocol's fixed listener port and is disabled by default. Run only on a disposable isolated host.
-- Protected key custody and a trusted monotonic provider are deployment integration responsibilities. The private SDK provides additional integration interfaces.
+## License
 
-The [implementation conformance addendum](Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md) maps the revised specification and formal manuscript to the current source. The [assurance release gates](Assurance/RELEASE_GATES.md) record the qualification status and deployment acceptance criteria.
-
-## Licensing
-
-This public source is released under the repository-authorized **QRCS Public Research and Evaluation License (QRCS-PREL)** in [License.txt](License.txt). Commercial use requires a separate written QRCS license. The private SATPE SDK, wrappers, provisioning modules and commercial evidence are not part of this public distribution.
-
-Technical inquiries: https://qrcscorp.ca/.
+[QRCS Public Research and Evaluation License (QRCS-PREL) 1.0](License.txt) governs this distribution. Commercial use requires a separate written license from [QRCS Corporation](https://qrcscorp.ca/).
