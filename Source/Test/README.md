@@ -2,6 +2,12 @@
 
 This native Visual Studio and independent CMake/CTest project exercises the integrated SATP native implementation with the pinned QSC source. The [integrated qualification](../../Assurance/QPA-SATP-04.md) records exact revisions and results.
 
+## What the results show
+
+The twelve [named checks](#test-contract) follow a credential through issuance and exhaustion, compare protected records and check the resources that a connection uses. The [direct Linux builds](../../Assurance/QPA-SATP-01.md) passed all twelve checks on each of six configurations. The [integrated builds](../../Assurance/QPA-SATP-04.md) passed the registered native target on both ciphers under Linux and Windows.
+
+These results describe the December engineering baseline. The [revision-2 assessment](../../Assurance/README.md) reports later protocol measurements. The optional [live checks](Live/README.md) use two processes and have their own results.
+
 ## Layout and prerequisites
 
 The repository contains `Source/Test/` beside `Source/SATP/`. The `Source/SATP.sln` solution includes `SATPTest`. The standalone CMake build remains available. `QSC_ROOT` must name the native QSC source directory containing `qsccommon.h` (not its parent directory). It is never downloaded or edited by the build. `SATP_ROOT` defaults to the sibling `SATP/` directory. CMake 3.20 or later and a C11 compiler are required. The test build compiles a fixed list of 28 QSC dependency modules, not the complete QSC library or its wrappers.

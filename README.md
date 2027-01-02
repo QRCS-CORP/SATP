@@ -1,23 +1,38 @@
-# SATP | Symmetric Authenticated Tunneling Protocol
+# SATP · Symmetric Authenticated Tunneling Protocol
 
-SATP is a native C library for establishing authenticated, encrypted sessions with pre-provisioned symmetric credentials. It provides the client and server protocol functions, record handling, connection management and logging.
+SATP lets a device and server establish an encrypted connection using credentials issued in advance. They confirm the channel before the application decides whether to admit the device. QRCS provides the native C library, record handling, connection management and logging in this repository.
 
-**QRCS accepted public qualification for both measured cipher profiles on 28 December 2026 and closed the engineering audit on 30 December.** Both profiles passed the [transport regressions](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) and [automatic client cleanup checks](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266). The server stopped after a failed buffer resize, the client encoded the expected pre-session error and unsuccessful authentication ended without another record attempt.
+**QRCS accepted both measured native profiles on 28 December 2026 and closed the engineering audit on 30 December.** The results cover RCS-256 and AES-256-GCM under the [recorded conditions](Assurance/RELEASE_GATES.md). Operators remain responsible for credential storage, recovery and access policy.
 
-| Native profile | Line coverage, lower bound | Branch coverage |
-|---|---:|---:|
-| RCS-256 | 95.04% | 90.76% |
-| AES-256-GCM | 95.15% | 90.92% |
-
-These cumulative Linux scalar results cover all six production C files. Both meet the 95% line and 90% branch targets. The [assurance review](Assurance/README.md) traces the results to 99 reviewed definitions, ten headers and 42 measured jobs. The [acceptance decision](Assurance/RELEASE_GATES.md) records the revision-2 contract and conditional reliance on RCS-256 and SCB for the measured configurations. The [evidence catalogue](Assurance/index.json) identifies the revision behind each result.
+[How the tunnel works](#how-the-tunnel-works) · [Tests and results](#assurance-tests-and-results) · [Build](#build-the-native-library) · [Evidence](Assurance/README.md)
 
 ## How the tunnel works
 
-Both peers must use handshake revision 2 and the same compile-time cipher profile. RCS is the default. AES-GCM uses a different wire profile. Upgrade both endpoints together. There is no automatic fallback.
+Both peers must use handshake revision 2 and the same cipher profile selected at build time. RCS is the default. AES-GCM uses a different wire profile. Upgrade both endpoints together. There is no automatic fallback.
 
 Revision 2 binds the version, cipher, full key identity and a fresh 32-byte contribution from each peer to key derivation and confirmation. The application decides whether to admit a peer after channel confirmation.
 
-Each device credential has 1,024 single-use leaves. Reserve each leaf before use. Protect credential storage and maintain a trusted monotonic counter independently of that storage. The application owns provisioning, restart recovery, revocation and key erasure. Protection after compromise depends on the secrets exposed and the state retained.
+Each device credential has 1,024 single-use keys, called leaves. Reserve one before a connection attempt. A failed attempt still spends the reserved leaf. Protect credential storage and maintain a trusted monotonic counter independently of that storage. The application owns provisioning, restart recovery, revocation and key erasure. Protection after compromise depends on the secrets exposed and the state retained.
+
+## Assurance tests and results
+
+The review followed a connection from the first credential reservation through admission, protected traffic and cleanup. It distinguished a rejected packet from a session that must stop.
+
+| Question | How the team checked it | Recorded result |
+|---|---|---|
+| Do both peers establish the intended session? | The revision-2 tests compared fresh server contributions and checked altered tokens, missing entropy and incomplete replies. The [symbolic models](Assurance/README.md#symbolic-evidence-and-implementation-correspondence) examined confirmation and separation between sessions. | The four targeted native jobs passed 18 group executions. The two later models verified seven and eight statements under their own assumptions. |
+| What happens to invalid records? | The fixtures supplied incomplete and altered records and checked receive state and delivery. The [decoder check](Assurance/README.md#results-by-discipline) used a bounded body. | All ten fault checks passed for each cipher. The bounded checker reported zero failures in 5,637 checks. |
+| Can separate sessions share a server? | An independently written client exchanged protected records with the native server. The tests paused and resumed admission while another session was active. | [Both profiles passed](Assurance/README.md#interoperability-and-platform-limits). Client and server used the same QSC primitives. |
+| Does an error end the connection cleanly? | The [transport tests](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) forced a failed resize and checked the client error record. The [cleanup tests](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266) interrupted authentication and writes. | Four transport and eight cleanup group executions passed. After failed authentication the client closed without another record or application callback. |
+
+The [evidence catalogue](Assurance/index.json) covers 42 measured jobs in 11 runs. GitHub marked 40 successful. Two reporting steps failed after the fault checks passed. Reviewers recovered coverage from the original logs and compiler exports. Two host allocations stopped before compilation and are excluded.
+
+| Linux scalar profile | Line coverage, lower bound | Branch coverage |
+|---|---:|---:|
+| RCS-256 | 2,225 of 2,341 (95.04%) | 786 of 866 (90.76%) |
+| AES-256-GCM | 2,276 of 2,392 (95.15%) | 811 of 892 (90.92%) |
+
+**Conclusion.** Both profiles met the 95% line and 90% branch targets across all six production C files. The [assurance assessment](Assurance/README.md) connects those cumulative measurements to the review of 99 definitions and ten headers. Acceptance retains the revision-2 contract and conditional reliance on RCS-256 and the SCB passphrase helper. Deployment and commercial interfaces have separate requirements.
 
 ## Build the native library
 

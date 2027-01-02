@@ -1,6 +1,14 @@
-# SATP hosted evidence and reproduction
+# SATP measurement methods and reporting exceptions
 
-The [catalogue](../index.json) identifies the exact workflow revision, host, job and artifact for each result. Review the recorded inputs at their execution commits. The [register](../campaign.json) records the source tree, dependency, compiler, profile, expected observations and allocation history. No job remains eligible for dispatch under the completed plan.
+**The public campaign is complete.** The procedures below explain the original measurements and how QRCS reconciled the saved outputs. No selection remains eligible for execution.
+
+| Question | Record to use |
+|---|---|
+| Which checks passed? | Use the verdicts for the exact job and attempt. For example, both fault jobs completed ten checks before reporting failed. |
+| Was coverage sufficient? | The [reconstruction](#reconcile-coverage-from-retained-data) retained prior misses and included the observed changes. Both profiles met the line and branch targets. |
+| What did the last jobs exercise? | The [transport](#transport-regression) and [cleanup](#automatic-client-cleanup) checks exercised failure handling. Four and eight group executions passed respectively. |
+
+The [catalogue](../index.json) identifies the exact workflow revision, host, job and artifact for each result. Review the recorded inputs at their execution commits. The [register](../campaign.json) records the source tree, dependency, compiler, profile, expected observations and allocation history. The [acceptance decision](../RELEASE_GATES.md) sets the limits on reuse.
 
 | Workflow | Evidence scope |
 |---|---|

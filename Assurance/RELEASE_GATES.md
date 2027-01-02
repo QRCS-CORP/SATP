@@ -1,10 +1,17 @@
 # SATP public acceptance decision
 
-QRCS Corporation · PA-05 results of 28 December 2026 · QRCS-PSAAS-1.1
+**QRCS Corporation · Public qualification accepted 28 December 2026 · Engineering review closed 30 December 2026**
 
-**Engineering audit closed under scoped acceptance on 30 December 2026.** The [reference decision](#retained-rcs-reference-evidence) records the retained evidence supporting R-04. No source, testing or acceptance thresholds changed.
+SATP establishes a channel from provisioned symmetric credentials. QRCS accepted the measured native C builds of RCS-256 and AES-256-GCM under QRCS-PSAAS 1.1. The decision covers the tested exchange, record handling and connection lifecycle. The operator still decides who can use the channel and how to protect credentials across restarts.
 
-**Public qualification accepted for the measured native C configurations.** All 42 job records have acceptance dispositions. The earlier two transport jobs passed four group executions. Both [TR-03 jobs](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266) passed all eight additional group executions. The [campaign register](campaign.json) identifies the [final measured source](https://github.com/QRCS-CORP/SATP/commit/ead4c6709e3c99b7ffe7dd37aa81197d0a29fb86) and exact dependency pin.
+## Basis for acceptance
+
+| Evidence | Decision |
+|---|---|
+| [Measured jobs](Evidence/README.md) | All 42 have dispositions. Forty GitHub jobs succeeded. Two reporting steps failed after their workloads passed. The original compiler exports support the recovered coverage. |
+| [Transport](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) and [automatic cleanup](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266) | The server stopped after failed buffer growth. The client sent the correct early error and closed silently when authentication failed. Four transport and eight cleanup group executions passed. |
+| [Coverage](README.md#production-coverage) | Both profiles met the 95% line and 90% branch criteria on the [final measured source](https://github.com/QRCS-CORP/SATP/commit/ead4c6709e3c99b7ffe7dd37aa81197d0a29fb86). |
+| [Dependency review](#retained-rcs-reference-evidence) | The recorded QSC comparison supports R-04 for the specified profiles and assumptions. The [register](campaign.json) identifies the exact pin. |
 
 The [27 December decision](https://github.com/QRCS-CORP/SATP/blob/391c333385f197dfcf42281d9df176c64f796324/Assurance/RELEASE_GATES.md) retains QRCS approval of the revision-2 interpretation and conditional reliance on RCS-256 and SCB within its stated bounds. The owner authorized the cleanup correction, targeted regression and final publication. No risk waiver was granted.
 
@@ -18,7 +25,7 @@ The [27 December decision](https://github.com/QRCS-CORP/SATP/blob/391c333385f197
 | R-04 · QSC inheritance | Accepted with conditions | QRCS accepts the historical AES-GCM functional evidence and conditional reliance on stateful RCS-256 and the SCB passphrase helper only for the measured SATP configurations. QSC retains its broader design holds, including QSA-RCS-CL-DESIGN. |
 | R-05 · Runtime, coverage and interoperability | Scoped acceptance | Both ciphers met the line and branch targets. The independent client exercised a native server, overlapping sessions, pause, resume and shutdown. Results cover Linux scalar and accelerated profiles, Windows x64 and both macOS architectures. |
 | TR-03 · Automatic client cleanup | Remediated | Both address-family entry points closed silently and disposed their connections after a failed authentication transform or incomplete write in all eight group executions. |
-| R-06 · Commercial interfaces | Deferred | Private execution and commercial SDK acceptance remain separate. |
+| R-06 · Commercial interfaces | Deferred | The public decision gives no commercial SDK qualification or distribution authority. |
 | R-07 · Deployment | Deployment-specific | Production operators must establish protected custody, independent monotonic state, interruption and rollback recovery, and admission and revocation policy. Loopback results confer no deployment approval. |
 
 ## QSC evidence applicable to SATP
@@ -64,6 +71,6 @@ The [QSC claim register](https://github.com/QRCS-CORP/QSC/blob/afa3f060f58397181
 
 ## Qualification boundary
 
-R-01 and R-04 retain their original conditions. The four targeted Linux scalar jobs establish the three corrected transport and cleanup contracts. Key establishment, credential derivation, protected record format and ABI are unchanged. Earlier platform and formal evidence retains its measured scope. The public campaign is closed. Commercial qualification remains deferred under R-06. Each deployment requires its own R-07 assessment.
+R-01 and R-04 retain their original conditions. The four targeted Linux scalar jobs establish the three corrected transport and cleanup contracts. Key establishment, credential derivation, protected record format and ABI are unchanged. Earlier platform and formal evidence retains its measured scope. The public campaign is closed. R-06 reserves commercial qualification for the separate SDK assessment. Each deployment requires its own R-07 assessment.
 
 The [assurance overview](README.md) explains the results. The [evidence catalogue](index.json) preserves the GitHub conclusions separately from the engineering decisions, including two coverage reports reconciled from the original exports.

@@ -2742,5 +2742,30 @@
     "waivers": [],
     "commercial_interfaces": "R-06 deferred",
     "deployment": "R-07 deployment-specific"
+  },
+  "editorial_revision": {
+    "date": "2027-01-01",
+    "standard": "QRCS-CLIPS-1.0",
+    "previous_commit": "d5112e980ddf22922196c6189da6de830ba4bbbb",
+    "previous_inventory_sha256": "6268c07067027f77e696a21d3e011b0e355e0aa5c2e85482627900a11b222695",
+    "document_sha256": {
+      "Assurance/Evidence/README.md": "231673880e4a6bfc4e7c7e2b9f3b92b79a602e53a18528cc2d5a7a4a851fda75",
+      "Assurance/Evidence/RESULTS.md": "217aec5a77f4d704a5a3dbe5e6df39cb8901f64465cea6239d850ecb893caaa0",
+      "Assurance/QPA-SATP-01.md": "f4e942e9023dd50a1098d63eff9a77d26e594bdcdfa990d368846a98b22f8aec",
+      "Assurance/QPA-SATP-04.md": "fe08cbaeeb8f9c6983c947e5dcd4a442f62da351948111db672b8cb33b2b46e0",
+      "Assurance/README.md": "7a11eec773bc373922e09a9c396054c08c1efefae3ca8d206a007dde033744a4",
+      "Assurance/RELEASE_GATES.md": "5bcee32828242891f2702384d954e3d710378b99bbc66ac8ec1d461eebafbd41",
+      "Assurance/Runners/README.md": "f1c57de8570d93ffa0577a7cd869845875a8e2f0be6deae4faf0962d0109fd99",
+      "Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md": "2e186f229fe7c7701438161ed2940679b136acaa6003dce9b5daa16c9f79e1a2",
+      "Documentation/README.md": "fe715e67060f13b165565eaf8f9e515ee8dc6864656760d22d9d81aedcdadeb2",
+      "README.md": "12eedfb0c9f41de7e0ae3b5c46177bd13e307a35113429ad9e2d840c8026757b",
+      "Source/README.md": "d42017a059ddb58c742fc9bf17426d5c9a5a3214e6bf1f714d1536e1382177ee",
+      "Source/Test/Live/README.md": "0c07ecd0375a5035453dd5916c42f886314eaeb53237c14a7de2f6bf2bf469af",
+      "Source/Test/README.md": "9da5656310f2ae5b526e9788a016e9e3ed3ee0cf1c56e10784691419f0678187"
+    },
+    "new_executions": 0,
+    "engineering_acceptance_changed": false,
+    "release_approval_changed": false,
+    "campaign_sha256": "bccf83f7aa4132de74db6b554722d5f12809f4dab8d9b7d999b731f2615cb104"
   }
 }

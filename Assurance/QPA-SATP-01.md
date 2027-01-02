@@ -1,8 +1,10 @@
-# QPA-SATP-01 — Engineering repair qualification
+# SATP direct native qualification
 
-22 December 2026. Verified live baseline: SATP `7ea64f8cd998ace074e22c079fb8cf963dde86b5`. External QSC: `4889ff080750cbbe490b18253040201a38863736` (unchanged pinned dependency).
+**QPA-SATP-01 · 22 December 2026 · Six Linux x64 configurations passed**
 
-The current public source contains the public native regression, public-core assurance, RCS source-vector and OpenSSL AES-GCM reference tests. All common native protocol sources match the private baseline byte-for-byte. No protocol code or notices changed.
+The direct builds checked whether the same protocol behavior survived a change of cipher or CPU instructions. Each build issued disposable credentials, processed records, checked frame handling and compared outputs with fixed RCS answers and OpenSSL AES-GCM. The [native guide](../Source/Test/README.md#test-contract) describes the twelve native cases.
+
+The review used SATP `7ea64f8cd998ace074e22c079fb8cf963dde86b5` and QSC `4889ff080750cbbe490b18253040201a38863736`. The common native files matched the companion implementation. These checks predate revision 2.
 
 | Local GCC 14.2.0 Linux x64 profile | Native | Public core | RCS vectors | OpenSSL reference |
 |---|---:|---:|---:|---:|
@@ -13,4 +15,6 @@ The current public source contains the public native regression, public-core ass
 | AVX512-VAES RCS | 12/12 | 5/5 | 3/3 | 3/3 |
 | AVX512-VAES AES-GCM | 12/12 | 5/5 | 3/3 | 3/3 |
 
-Direct compilation and execution used the unchanged native core and pinned dependency modules with the selected cipher and ISA compile definitions. The repository-root and Source CMake entry points and Visual Studio profile property passed hosted qualification. The public build workflow requires a nonempty CTest suite and captures CTest XML independently of test status. The [integrated qualification record](QPA-SATP-04.md) provides the hosted run identities and CodeQL workflow execution status. This local campaign exercised direct non-network regression.
+## Conclusion
+
+Each row contains 23 passing groups. Across two cipher choices and three CPU configurations the same groups ran 138 times. These direct builds used no network. They establish the behavior of the selected modules and compile definitions. The [integrated qualification](QPA-SATP-04.md) separately checks both CMake entry points, the Visual Studio profiles, nonempty test registration and evidence capture. The [current decision](RELEASE_GATES.md) covers the later campaign.

@@ -1,6 +1,12 @@
-# SATP-03B — Linux native live regression
+# SATP live session checks on Linux
 
-This optional independent CMake project builds the unchanged SATP-03 regression suite and a Linux native live-session test against the cumulative SATP-02F source and the pinned QSC dependency. The existing Visual Studio solution and SATPTest project are not modified. The live supervisor uses Linux process ownership APIs (`fork`, `waitpid`, and a parent-death signal); it is not a Windows test executable.
+**SATP-03B · IPv4 and IPv6 loopback**
+
+A parent and child process take the two endpoint roles. The test checks credential issuance, application admission, the exact binary reply and cooperative shutdown. One payload includes a zero byte and the other reaches the selected profile’s maximum size.
+
+The [14 December results](../../../Assurance/Evidence/RESULTS.md) show one passing live target per cipher. Each target covers both address families. Those runs used the same native implementation on both sides. The [later independent-client checks](../../../Assurance/README.md#interoperability-and-platform-limits) used a different client implementation and have a separate scope.
+
+The original independent CMake project combined the SATP-03 suite with the Linux supervisor on the cumulative SATP-02F source. Its process controls use `fork`, `waitpid` and a parent-death signal. The live executable is Linux-specific.
 
 ## Scope and safe execution
 
@@ -32,7 +38,9 @@ The independent runner invokes these two named groups explicitly and sequentiall
 
 ## Limitations
 
-The [integrated native functional qualification](../../../Assurance/QPA-SATP-04.md) covers Windows/MSVC and Linux/GCC. This separate live supervisor targets Linux loopback. Additional live-network acceptance covers Windows supervision, ARM64, cross-host/interoperability, concurrent clients, active shutdown and fault injection. Earlier sanitizer runs exercised ASan/UBSan in both processes; the forked child terminates through `_exit`.
+The [integrated native qualification](../../../Assurance/QPA-SATP-04.md) covers other Windows and Linux workloads. The [four revision-2 native jobs](../../../Assurance/index.json) also exercised IPv4 and IPv6 with each cipher under separate runtime and thread instrumentation. The original sanitizer runs covered both processes. The child exits through `_exit`.
+
+This supervisor supplies Linux loopback evidence. Separate tests address session overlap, failure handling and shutdown. A deployment needs its own evidence for host boundaries and the listener environment.
 
 ## SATP-03C — SIMD-alignment coverage
 

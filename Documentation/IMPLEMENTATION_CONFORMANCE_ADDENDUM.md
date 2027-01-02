@@ -4,6 +4,12 @@ QRCS Corporation · 28 December 2026 · Handshake revision 2
 
 This engineering record maps the [technical specification](../docs/pdf/satp_specification.pdf) and [formal manuscript](../docs/pdf/satp_formal.pdf) to the public [native source](https://github.com/QRCS-CORP/SATP/commit/ead4c6709e3c99b7ffe7dd37aa81197d0a29fb86). The [campaign register](../Assurance/campaign.json) identifies the exact source documents and PDFs by Git blob. For the public native profiles, QRCS adopts QRCS-SATP-TS revision 2 with the record rules below. These rules govern the interpretation of Annex D.1.3 and the *Failure Paths* passage of the accompanying analysis. The manuscript supplies the analytical argument. The specification and this addendum define interoperable behavior.
 
+## Reading the evidence
+
+The native implementation establishes a protected channel before application admission. The implementation review traced the exchange and the first record in each direction. The [runtime results](../Assurance/README.md#results-by-discipline) cover both cipher profiles. The [formal correspondence](#formal-correspondence) identifies the narrower model assumptions.
+
+The critical distinction for an application is when rejection occurs. A complete error frame can be rejected before the transform under the rule below. After a failed authentication transform the receiver stops. The two fault jobs each passed ten checks. The [cleanup tests](../Assurance/Runners/README.md#automatic-client-cleanup) also observed automatic closure without another record attempt.
+
 ## Supplied source documents
 
 - `SATP Technical Specification.docx`: *Symmetric Authenticated Tunneling Protocol Specification*, QRCS-SATP-TS.

@@ -1,14 +1,21 @@
 # SATP public protocol assurance
 
-QRCS Corporation · QRCS-PSAAS 1.1 and the QRCS Assurance Project Template · Evidence reconciled 31 December 2026
+**QRCS Corporation · Public qualification accepted 28 December 2026 · Engineering review closed 30 December 2026**
 
-**QRCS accepted the measured native C configurations on 28 December 2026 and closed the engineering audit under scoped acceptance on 30 December.** Both RCS-256 and AES-256-GCM passed the [transport](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) and [automatic cleanup](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266) regressions. These results close TR-01 through TR-03. The [final measured source](https://github.com/QRCS-CORP/SATP/commit/ead4c6709e3c99b7ffe7dd37aa81197d0a29fb86) meets both cumulative coverage targets.
+The Symmetric Authenticated Tunneling Protocol (SATP) connects a provisioned device to a server. This review asked whether the peers confirm the same channel, reject invalid records, keep sessions separate and release resources when a connection fails. It covers the native C implementation under QRCS-PSAAS 1.1 and the QRCS Assurance Project Template.
 
-The [PA-05 decision](RELEASE_GATES.md#acceptance-decisions) resolves R-01 under the revision-2 contract and R-04 under conditional reliance on RCS-256 and SCB for those configurations. The [campaign register](campaign.json) records the source review, criteria and dispositions. The [evidence catalogue](index.json) maps each observation to its revision, job and archive. This reconciliation preserves those decisions and uses only retained records.
+| What a reader needs to know | Evidence and outcome |
+|---|---|
+| Which builds did QRCS accept? | [RCS-256 and AES-256-GCM](#production-coverage) met both coverage targets on the final measured Linux scalar source. Earlier platform results keep their own revisions. |
+| What changed after testing? | [TR-01 through TR-03](#findings-and-dependency-scope) addressed buffer growth, pre-session errors and cleanup after unsuccessful authentication. All twelve targeted group executions passed across the two profiles. |
+| How were exceptions handled? | The [job reconciliation](#how-to-count-the-results) preserves two failed reporting steps, the passing checks before them and two hosts that could not run the workload. |
+| What is the decision? | [PA-05](RELEASE_GATES.md#acceptance-decisions) applies the revision-2 contract under R-01 and retains conditional reliance on RCS-256 and SCB under R-04. |
+
+The [campaign register](campaign.json) records the source review, criteria and dispositions. The [catalogue](index.json) links each observation to a revision, job and archive. The [evidence guide](Evidence/README.md) explains how to trace a result.
 
 ## Protocol and assumptions
 
-SATP establishes a symmetric authenticated tunnel using pre-provisioned credentials. Each credential supplies 1,024 consumable leaves. The revision-2 exchange binds the version, cipher configuration, complete key identity and two fresh 32-byte contributions to directional derivation and confirmation. Both peers must use the same revision and profile. Channel establishment precedes application admission.
+SATP establishes a symmetric authenticated tunnel using pre-provisioned credentials. Each credential supplies 1,024 single-use keys, called leaves. A device reserves one before attempting a connection. A failed attempt still spends that leaf. The revision-2 exchange binds the version, cipher configuration, complete key identity and two fresh 32-byte contributions to directional derivation and confirmation. Both peers must use the same revision and profile. After the peers confirm the channel, the application applies its own admission policy. A valid exchange alone gives a device no right to use a service.
 
 The [revision-2 specification](../docs/pdf/satp_specification.pdf) defines the exchange. The review considered active network interference, replay, malformed and incomplete frames, sequence exhaustion, credential disclosure, state loss and concurrency. Secret custody, independent monotonic state, fresh entropy and a trustworthy clock are assumptions. Persistent reservation, restart recovery and revocation depend on the deployment. The [conformance addendum](../Documentation/IMPLEMENTATION_CONFORMANCE_ADDENDUM.md) maps the revised documents to the native implementation.
 
@@ -27,6 +34,8 @@ The review covers six native C translation units, ten headers and the CMake and 
 
 ## Results by discipline
 
+The native suites check what the application can observe. Instrumented builds also watch memory use, arithmetic and concurrent operations. A tool control checks the measurement setup against a known case. The [runner guide](Runners/README.md) identifies the inputs behind each observation.
+
 | Area | Measured result |
 |---|---|
 | Source and state handling | Review dispositions for 99 definitions and ten headers. The review traces frame bounds, authentication, counters, lifecycle, disposal and ownership. |
@@ -41,7 +50,7 @@ The review covers six native C translation units, ten headers and the CMake and 
 
 ### How to count the results
 
-The [catalogue](index.json) contains **42 measured jobs across 11 runs**. The total comprises 15 original, five revision-2, 18 residual, two transport and two cleanup jobs. Of these, 39 include product workloads or analysis. H-03, H-04 and H-05 are standalone tool controls. H-10 shares the [residual model job](https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927025) and adds no job to the total.
+The [catalogue](index.json) contains **42 measured jobs across 11 runs**. A job can run several test groups. A repeated group on a second cipher gives another observation of the same behavior. The total comprises 15 original, five revision-2, 18 residual, two transport and two cleanup jobs. Of these, 39 include product workloads or analysis. H-03, H-04 and H-05 are standalone tool controls. H-10 shares the [residual model job](https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927025) and adds no job to the total.
 
 GitHub recorded 40 successful conclusions. The [RCS](https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927062) and [AES-GCM](https://github.com/QRCS-CORP/SATP/actions/runs/52162003615/job/161296927021) fault jobs each passed all ten checks before the coverage reporting step failed. Reviewers recovered the measurements from the original logs and [LLVM exports](Runners/README.md#reconcile-coverage-from-retained-data). The catalogue preserves both GitHub failure conclusions. Two AVX-512 host allocations stopped before compilation and contribute no product result.
 
@@ -51,7 +60,7 @@ GitHub recorded 40 successful conclusions. The [RCS](https://github.com/QRCS-COR
 |---|---:|---:|---|
 | RCS-256 | 2,225 / 2,341 (95.04%) | 786 / 866 (90.76%) | Met |
 | AES-256-GCM | 2,276 / 2,392 (95.15%) | 811 / 892 (90.92%) | Met |
-| Required | 95% | 90% | |
+| Required | 95% | 90% | Both profiles met both targets |
 
 These cumulative Linux scalar figures cover all six production files. The [final calculation](Residual/cleanup_coverage.py) reconstructs the previous transport branch counts, retains all 116 prior line misses per profile and verifies fresh observations at all three changed cleanup statements. The cleanup runs added two previously unobserved branch outcomes per profile. The [reproduction instructions](Runners/README.md#reconcile-coverage-from-retained-data) distinguish the new measurements from inherited coverage.
 
@@ -77,6 +86,12 @@ Tamarin 1.12.0 and Maude 3.5.1 [verified eight lemmas](https://github.com/QRCS-C
 - **TR-03** — The [automatic cleanup path](../Source/SATP/client.c#L97) suppresses notification after unsuccessful authentication. Four cases per cipher verified closure and disposal after failed authentication transforms and incomplete writes. Each case terminated with peer EOF, no further record attempt and no application callback.
 
 The [pinned QSC revision](https://github.com/QRCS-CORP/QSC/commit/4889ff080750cbbe490b18253040201a38863736) matches all 59 files in the RCS comparison and 57 in the historical AES comparison. The two AES differences concern the socket client. The [dependency decision](RELEASE_GATES.md#qsc-evidence-applicable-to-satp) maps the GCM and RCS evidence to the actual build profiles, resolves the recorded diagnostics for SATP and preserves QSC’s design limits. The [RCS reference reconciliation](RELEASE_GATES.md#retained-rcs-reference-evidence) credits the matching authenticated RCS-256 configuration with 14 rounds and full-round KMAC. QSC’s 2,912 reference comparisons span multiple profiles and remain component evidence.
+
+## Conclusion
+
+The measured builds established protected sessions, enforced the tested admission and record checks, and closed the affected connections on the observed failures. The [transport results](https://github.com/QRCS-CORP/SATP/actions/runs/52442559122) and [cleanup results](https://github.com/QRCS-CORP/SATP/actions/runs/52447587266) support closure of TR-01 through TR-03. The [final measured source](https://github.com/QRCS-CORP/SATP/commit/ead4c6709e3c99b7ffe7dd37aa81197d0a29fb86) meets the cumulative coverage criteria.
+
+The public decision applies to the measured native configurations. A deployed service must protect its keys and prevent reuse of a reserved leaf after a restart. The [acceptance conditions](RELEASE_GATES.md#qualification-boundary) retain those operator responsibilities and the limits of the component evidence.
 
 ## Traceability
 
